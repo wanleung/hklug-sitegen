@@ -1,0 +1,44 @@
+Date: 2026-11-29 18:03:00
+Author: HKLUG Team
+Title: Linux NFS 伺服器潛伏 12 年漏洞 NFS2ROOT：未經驗證遠端直取 root
+Content:
+<h3>Linux NFS 伺服器潛伏 12 年漏洞 NFS2ROOT：未經驗證遠端直取 root</h3>
+<p>Linux 核心的 NFS 伺服器元件存在一個可回溯至 2014 年的嚴重缺陷，追蹤編號 <strong>CVE-2026-99362</strong>，CVSS 評分 9.8，安全社群暱稱 <strong>NFS2ROOT</strong>。OpenSec 的研究由 Security Affairs 於 2026 年 11 月 29 日報導：遠端攻擊者只要能連線到目標 NFS 服務，無需密碼、帳戶或任何使用者互動，即可取得 root 權限。<strong>來源未披露修補狀態，須向各發行版供應商確認。</strong></p>
+<h4>成熟子系統的審計缺口</h4>
+<p>這則通告的啟示不只在於分數。NFS 伺服器代碼承載了逾十年的生產負載，號稱「已穩定」，卻仍藏有可直取 root 的缺陷——這正是成熟、低活躍度核心子系統 audit 密度不足的實證案例，也說明持續的模糊測試（fuzzing）與安全審計資助對基礎設施軟體不可或缺。修補責任同樣不止於上游：LTS 發行版、嵌入式裝置與硬體 appliance 的核心多經下游回移（backport），各分支的進度本就不一致。</p>
+<h4>攻擊面與嚴重性</h4>
+<p>與許多需要釣魚、憑證外洩或本機立足點的漏洞不同，NFS2ROOT 的前置條件幾乎只有「能連上目標 NFS 服務」。9.8 的評分已落在 CVSS 最高區間，反映其遠端、未經驗證的特性；至於向量細節，來源僅给出評分，未列出完整 vector。漏洞原始碼可回溯至 2014 年，代表它在核心樹中潛伏約十二年才被揭露；這段期間的暴露情況難以追溯，不宜斷言未被察覺。</p>
+<p>（背景：NFS 是 Unix/Linux 環境常見的網路檔案分享協定，標準埠為 2049，並依賴一系列 RPC 服務——此為一般技術背景，非 OpenSec 評論。）任何將 NFS 直接暴露於不受信任網路（校園網、跨機構互聯、雲端 VPC 誤配置等）的主機，都在潛在攻擊面上。</p>
+<h4>建議的因應措施</h4>
+<ul>
+<li><strong>盤點暴露面</strong>：確認哪些主機執行 <code>nfsd</code>，或對外提供 2049 埠及相關 RPC 服務。</li>
+<li><strong>收緊存取、縮小攻擊面</strong>：未使用的系統直接停用 NFS 伺服器元件；仍需使用者僅允許受信任網段連線，跨不受信任網路時改用 VPN 或 IPsec。</li>
+<li><strong>查詢並套用已修補的核心版本</strong>：來源未披露修補狀態，應向所用發行版供應商查詢權威公告，確認是否已有修補版本及回移時程。</li>
+<li><strong>監控異常跡象</strong>：留意針對 NFS 服務的異常連線與權限提升活動。</li>
+</ul>
+<h4>對香港環境的一般觀察</h4>
+<p>NFS 在企業檔案伺服器、研究運算叢集與大專院校教學／科研環境中仍是常見基礎設施；NFS2ROOT「僅需連線、無需憑證、直取 root」的特性，使這類部署值得納入盤點優先序。本文並未引述任何本地特定機構受影響的資料，實際修補狀態仍須以各分銷商公告為準。</p>
+<hr />
+<p><strong>來源</strong>：Security Affairs（OpenSec 研究），〈NFS2ROOT: 12-Year-Old Linux NFS Flaw Gives Attackers Root〉，2026-11-29。
+https://securityaffairs.com/204204/security/nfs2root-12-year-old-linux-nfs-flaw-gives-attackers-root.html</p>
+<hr>
+<h3>Linux NFS 伺服器潛伏 12 年漏洞 NFS2ROOT：未經驗證遠端直取 root</h3>
+<p>Linux 核心的 NFS 伺服器元件存在一個可回溯至 2014 年的嚴重缺陷，追蹤編號 <strong>CVE-2026-99362</strong>，CVSS 評分 9.8，安全社群暱稱 <strong>NFS2ROOT</strong>。OpenSec 的研究由 Security Affairs 於 2026 年 11 月 29 日報導：遠端攻擊者只要能連線到目標 NFS 服務，無需密碼、帳戶或任何使用者互動，即可取得 root 權限。<strong>來源未披露修補狀態，須向各發行版供應商確認。</strong></p>
+<h4>成熟子系統的審計缺口</h4>
+<p>這則通告的啟示不只在於分數。NFS 伺服器代碼承載了逾十年的生產負載，號稱「已穩定」，卻仍藏有可直取 root 的缺陷——這正是成熟、低活躍度核心子系統 audit 密度不足的實證案例，也說明持續的模糊測試（fuzzing）與安全審計資助對基礎設施軟體不可或缺。修補責任同樣不止於上游：LTS 發行版、嵌入式裝置與硬體 appliance 的核心多經下游回移（backport），各分支的進度本就不一致。</p>
+<h4>攻擊面與嚴重性</h4>
+<p>與許多需要釣魚、憑證外洩或本機立足點的漏洞不同，NFS2ROOT 的前置條件幾乎只有「能連上目標 NFS 服務」。9.8 的評分已落在 CVSS 最高區間，反映其遠端、未經驗證的特性；至於向量細節，來源僅給出評分，未列出完整 vector。漏洞原始碼可回溯至 2014 年，代表它在核心樹中潛伏約十二年才被揭露；這段期間的暴露情況難以追溯，不宜斷言未被察覺。</p>
+<p>（背景：NFS 是 Unix/Linux 環境常見的網路檔案分享協定，標準埠為 2049，並依賴一系列 RPC 服務——此為一般技術背景，非 OpenSec 評論。）任何將 NFS 直接暴露於不受信任網路（校園網、跨機構互聯、雲端 VPC 誤配置等）的主機，都在潛在攻擊面上。</p>
+<h4>建議的因應措施</h4>
+<ul>
+<li><strong>盤點暴露面</strong>：確認哪些主機執行 <code>nfsd</code>，或對外提供 2049 埠及相關 RPC 服務。</li>
+<li><strong>收緊存取、縮小攻擊面</strong>：未使用的系統直接停用 NFS 伺服器元件；仍需使用者僅允許受信任網段連線，跨不受信任網路時改用 VPN 或 IPsec。</li>
+<li><strong>查詢並套用已修補的核心版本</strong>：來源未披露修補狀態，應向所用發行版供應商查詢權威公告，確認是否已有修補版本及回移時程。</li>
+<li><strong>監控異常跡象</strong>：留意針對 NFS 服務的異常連線與權限提升活動。</li>
+</ul>
+<h4>對香港環境的一般觀察</h4>
+<p>NFS 在企業檔案伺服器、研究運算叢集與大專院校教學／科研環境中仍是常見基礎設施；NFS2ROOT「僅需連線、無需憑證、直取 root」的特性，使這類部署值得納入盤點優先序。本文並未引述任何本地特定機構受影響的資料，實際修補狀態仍須以各分銷商公告為準。</p>
+<hr />
+<p><strong>來源</strong>：Security Affairs（OpenSec 研究），〈NFS2ROOT: 12-Year-Old Linux NFS Flaw Gives Attackers Root〉，2026-11-29。
+https://securityaffairs.com/204204/security/nfs2root-12-year-old-linux-nfs-flaw-gives-attackers-root.html</p>
+<p><a href="https://securityaffairs.com/204204/security/nfs2root-12-year-old-linux-nfs-flaw-gives-attackers-root.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
