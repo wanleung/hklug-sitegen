@@ -1,0 +1,48 @@
+Date: 2026-11-30 16:27:00
+Author: HKLUG Team
+Title: openSUSE to decommission code.opensuse.org forge on 7 December
+Content:
+<p>```</p>
+<p>The openSUSE project will permanently shut down its code.opensuse.org hosting service on 7 December, according to an announcement quoted by LWN.net in a report published 30 November. The announcement offered a blunt rationale: the forge "has long been in violation of our policy, and is likely already of limited usefulness to the community due to stability and security issues."</p>
+<p>What makes the shutdown notable is not that a code-hosting instance is being retired — services like this turn off regularly — but that openSUSE is closing its own infrastructure on its own admission that it failed internal standards. With a track record of running its own infrastructure, the project nonetheless concludes that its self-hosted forge could no longer meet policy requirements or deliver reliable service. It is a rare, quotable instance of a distribution project publicly declaring its own forge past saving rather than quietly letting it decay.</p>
+<p>Crucially for anyone still hosting code there, the announcement quoted by LWN does not name a replacement. Each affected project administrator will need to decide independently where their repositories land — whether that means another self-hosted instance, a hosted platform such as GitHub or GitLab, or a community-run alternative.</p>
+<p>That makes 7 December a hard deadline rather than a target. Anything still resolving against the code.opensuse.org domain — clone URLs, submodules, packaging scripts, CI pipelines, or automation pulling from the host — stops working when the service goes dark. LWN's 30 November report leaves roughly a week to act.</p>
+<hr />
+<p><em>The following is analysis and practical guidance from the editorial team, not part of LWN's report.</em></p>
+<h5>A migration checklist for maintainers</h5>
+<p>Projects with a presence on the platform should treat the coming week as active migration work:</p>
+<ul>
+<li><strong>Mirror properly.</strong> Clone repositories with full history and tags intact rather than exporting snapshots. Losing tag history breaks version pinning and packaging workflows downstream.</li>
+<li><strong>Verify integrity after the move.</strong> Compare commit hashes, tags, and release artifacts between the old and new locations to confirm the migration is complete and untampered.</li>
+<li><strong>Repoint every reference.</strong> Search packaging files, CI configurations, submodule definitions, and internal tooling for the code.opensuse.org domain and update each occurrence before the deadline.</li>
+<li><strong>Publish the new canonical location.</strong> Announce where the project now lives so contributors, downstream packagers, and mirrors are not left chasing dead links after 7 December.</li>
+<li><strong>Set a freeze point.</strong> Decide when the old repository stops accepting changes so work is not split across two diverging histories during the transition.</li>
+</ul>
+<h5>What this signals beyond openSUSE</h5>
+<p>The shutdown carries two lessons that reach well past a single distribution.</p>
+<p>First is the maintenance burden of self-hosted forges. Running a Git service in production means patching, monitoring, securing, and staffing it indefinitely. When a project with openSUSE's track record concludes that burden is no longer tenable, that is a meaningful data point for smaller teams — volunteer groups, startups, university labs — operating their own Gitea or GitLab instances on thin margins. Self-hosting remains perfectly viable, but it is a commitment, not a one-time deployment.</p>
+<p>Second is third-party dependency risk in the opposite direction. Anyone pulling source, packages, or binaries from infrastructure they do not control inherits a removal schedule they did not set. The practical takeaway for teams of any size: do not let free third-party code hosting be the single point of failure for your build pipeline. Mirror critical dependencies internally, keep local clones of repositories you depend on, and assume any hosted service can publish a shutdown notice with little warning.</p>
+<p>With no replacement named in the announcement, each team needs to pick a destination, migrate, verify, and repoint — all before 7 December.</p>
+<hr>
+<p>```</p>
+<p>根據 LWN.net 於 11 月 30 日報道所引述的公告，openSUSE 項目將於 12 月 7 日永久關閉其 code.opensuse.org 託管服務。公告直言不諱地道出原因：這個 forge「一直違反我們的政策，而且由於穩定性和安全性問題，相信對社群而言其用途已經有限。」</p>
+<p>本次關閉之所以值得關注，並非因為一個程式碼託管平台退役——此類服務停運並不罕見——而是 openSUSE 在承認自身未能達標的情況下，主動關閉自己的基礎設施。儘管該項目素有自行運營基礎設施的經驗，最終仍得出結論，認為其自架 forge 已無法符合政策要求，亦不能提供可靠服務。這是一個罕見而可引述的案例：一個發行版項目公開宣告自家 forge 已無藥可救，而非任由其悄悄衰敗。</p>
+<p>對於仍在該處託管程式碼的人士而言，至關重要的是 LWN 引述的公告並未指明替代方案。每個受影響項目的管理員需要各自決定其儲存庫的去向——無論是另一個自架實例、GitHub 或 GitLab 等託管平台，還是社群營運的替代方案。</p>
+<p>這意味著 12 月 7 日是一個硬性期限，而非目標日期。任何仍在解析 code.opensuse.org 網域的資源——clone URL、submodule、打包腳本、CI pipeline，或從該主機拉取代碼的自動化流程——在服務停止後便會失效。LWN 於 11 月 30 日的報道留給各方大約一星期的行動時間。</p>
+<hr />
+<p><em>以下內容為編輯團隊的分析及實用指引，並非 LWN 報道的一部分。</em></p>
+<h5>給維護者的遷移清單</h5>
+<p>在該平台上有項目的團隊，應將未來一星期視為積極進行遷移工作的時期：</p>
+<ul>
+<li><strong>正確建立 mirror。</strong> 以完整歷史記錄和 tag 進行 clone，而非僅匯出快照。遺失 tag 歷史會破壞下游的版本鎖定（version pinning）和打包流程。</li>
+<li><strong>遷移後驗證完整性。</strong> 比較新舊位置之間的 commit hash、tag 和 release artifacts，確認遷移已完成且未遭竄改。</li>
+<li><strong>重新指向所有引用。</strong> 搜尋打包檔案、CI 設定、submodule 定義及內部工具中有關 code.opensuse.org 網域的字眼，並在限期前更新每一處。</li>
+<li><strong>公布新的 canonical 位置。</strong> 公告項目現時的所在地，以免貢獻者、下游打包者及 mirror 在 12 月 7 日後追趕失效連結。</li>
+<li><strong>設定凍結點。</strong> 決定舊儲存庫何時停止接收變更，以免過渡期間工作分散於兩條分歧的歷史之中。</li>
+</ul>
+<h5>對 openSUSE 以外的啟示</h5>
+<p>本次關閉帶來兩點教訓，影響遠超單一發行版。</p>
+<p>其一是自架 forge 的維護負擔。在生產環境運行 Git 服務，意味著要無限期地進行修補、監控、保安和配備人手。當一個擁有 openSUSE 這般往績的項目亦認為該負擔已難以承受時，對於在微薄資源下自行運作 Gitea 或 GitLab 實例的較小型團隊——志願團體、初創企業、大學實驗室——而言，這是一個有意義的數據點。自架依然完全可行，但這是一項長期承諾，而非一次性部署。</p>
+<p>其二是第三方依賴風險的另一面。任何人從自己無法控制的基礎設施拉取源碼、軟件包或二進制檔案，便等於承受一份自己從未訂立的下線時間表。對任何規模團隊的實際啟示是：切勿讓免費的第三方程式碼託管成為 build pipeline 的單一故障點（single point of failure）。應在內部建立關鍵依賴的 mirror、保留所依賴儲存庫的本地 clone，並假設任何託管服務隨時可能在極少預警下發出關閉通知。</p>
+<p>由於公告未指明替代方案，每個團隊都需要選定目的地、遷移、驗證及重新指向——全部須在 12 月 7 日前完成。</p>
+<p><a href="https://lwn.net/Articles/1110585/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
