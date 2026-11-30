@@ -1,0 +1,54 @@
+Date: 2026-11-30 14:04:00
+Author: HKLUG Team
+Title: RubyGems.org Patches Critical Flaw Linking Publish Keys to Registry Code Execution
+Content:
+<p>```</p>
+<h3>RubyGems.org Patches Critical Flaw Linking Publish Keys to Registry Code Execution</h3>
+<p>RubyGems.org, the central registry that the Ruby community trusts to distribute its gems, has fixed a critical vulnerability that allowed any account holding a push-capable API key to inject an attacker-controlled regular expression into the metadata of a gem upload — and, in the maintainers' own testing, to chain that input into remote code execution on the registry itself.</p>
+<p>According to The Hacker News, which reported the flaw, the maintainers said they reached code execution in local testing; the source does not report exploitation in the wild.</p>
+<h4>What happened</h4>
+<p>The attack chain begins with a routine privilege: the ability to publish a gem. An account with a push-capable API key could embed a malicious regular expression in uploaded gem metadata. When the registry processed that metadata, the pattern was handed to Ruby's regexp compiler. The maintainers said that compiler contains a memory corruption bug, and that they successfully chained the two issues to achieve remote code execution in local testing.</p>
+<p>The source does not report known exploitation of the flaw.</p>
+<p>Two boundaries matter for anyone assessing their own exposure. First, this was not anonymous internet-facing code execution — the prerequisite was a publisher credential, an API key permitted to push. Second, the code execution was demonstrated by maintainers in local testing rather than reported as observed in production.</p>
+<p>The flaw has since been fixed at the registry, The Hacker News reported on 30 November.</p>
+<h4>Why this is a trust-model problem</h4>
+<p>For teams building Ruby or Rails systems, the significance goes beyond a single buggy component. Code execution on the registry sits upstream of every gem download, every internal mirror, and every CI build that resolves dependencies from it. A compromised registry is materially worse than a single poisoned gem: the poisoned package is one artefact, while registry-level execution could reshape whatever the registry serves next.</p>
+<p>The bug also illustrates a gap common to registry operators' threat models. The vulnerable code was not in the registry's application logic but in the language runtime beneath it — untrusted metadata parsing exercised Ruby's own regexp compiler. An operator that reviews only its own code can still miss the interpreter handling attacker-supplied input.</p>
+<p>This is part of a wider pattern across package registries. RubyGems joins npm and PyPI in facing threats where publishing credentials or malicious uploads become a path to compromising the distribution infrastructure itself — a class of supply-chain risk that has drawn sustained attention across ecosystems.</p>
+<h4>A two-runtime remediation</h4>
+<p>Because the chain spans two components, the fix does too. The vulnerability involves both the RubyGems registry input path and Ruby's regexp compiler. Teams should confirm that their Ruby version's regexp compiler has been patched separately from the RubyGems registry-side fix; the source does not detail the upstream Ruby remediation.</p>
+<h4>What Ruby teams should do now</h4>
+<p>As defensive hygiene — not a response to any reported incident — the following checklist applies:</p>
+<ul>
+<li><strong>Enable multi-factor authentication</strong> on every account that holds push-capable API keys, and audit which accounts those are.</li>
+<li><strong>Rotate API keys</strong>, particularly any that have been shared, stored in long-lived CI configuration, or held by departed maintainers.</li>
+<li><strong>Audit <code>Gemfile.lock</code></strong> across active projects: confirm resolved gem versions against known-good sources, and flag unexpected or unfamiliar entries before they reach production builds.</li>
+</ul>
+<p>These steps close the credential half of the attack chain while teams verify the interpreter half.</p>
+<p>The absence of a reported CVE identifier, disclosure timeline, or detail on Ruby's upstream fix status reflects the limits of the available source material; if those details emerge, a follow-up update could revisit them.</p>
+<hr>
+<p>```</p>
+<h3>RubyGems.org 修補重大漏洞：發佈金鑰可連接至 registry 遠端代碼執行</h3>
+<p>Ruby 社群用來分發 gems 的中央倉庫 RubyGems.org 已修補一項重大漏洞。該漏洞容許任何持有具 push 權限 API key 的帳戶，將攻擊者可控的正規表示式注入上載 gem 的中繼資料之中；而根據維護者本身的測試，更可將該輸入串連至 registry 本身的遠端代碼執行。</p>
+<p>據率先報導此漏洞的 The Hacker News，維護者表示他們在本地測試中達成代碼執行；相關來源並未報導野外（in the wild）利用的情況。</p>
+<h4>事件經過</h4>
+<p>攻擊鏈始於一項例行權限：發佈 gem 的能力。持有具 push 權限 API key 的帳戶，可在上載的 gem 中繼資料中嵌入惡意正規表示式。當 registry 處理該中繼資料時，該模式會被交給 Ruby 的 regexp compiler 處理。維護者指出，該 compiler 存在記憶體損毀漏洞，並成功將兩項問題串連，在本地測試中實現遠端代碼執行。</p>
+<p>相關來源未報導已知的漏洞利用個案。</p>
+<p>評估自身風險時，有兩個界線值得注意。第一，這並非匿名的對外網絡代碼執行——前提是必須擁有發佈者憑證，即獲准 push 的 API key。第二，代碼執行是由維護者在本地測試中示範，而非在生產環境中實際觀測到。</p>
+<p>The Hacker News 於 11 月 30 日報導，該漏洞其後已在 registry 獲修補。</p>
+<h4>為何這是信任模式的問題</h4>
+<p>對開發 Ruby 或 Rails 系統的團隊而言，此事意義遠超單一有缺陷的元件。registry 上的代碼執行，位置處於每一次 gem 下載、每一個內部 mirror，以及每一個從該倉庫解析依賴的 CI build 的上游。被攻陷的 registry 遠比單一被投毒的 gem 嚴重：被投毒的只是一個套件產物，而 registry 層面的代碼執行則可重塑此後 registry 提供的一切內容。</p>
+<p>此漏洞亦揭示了 registry 營運者威脅模型中常見的一個盲點。易受攻擊的代碼並不在 registry 的應用邏輯之中，而在其下的語言 runtime——不受信任的中繼資料解析觸發了 Ruby 自身的 regexp compiler。只審查自身代碼的營運者，仍可能忽略處理攻擊者輸入的 interpreter。</p>
+<p>這是套件倉庫普遍存在的模式之一。RubyGems 與 npm、PyPI 一樣，正面對同類威脅：發佈憑證或惡意上載可成為攻陷分發基礎設施本身的途徑——這類供應鏈風險已引起各個生態系統的持續關注。</p>
+<h4>涉及兩個 runtime 的修補</h4>
+<p>由於攻擊鏈橫跨兩個元件，修補亦然。該漏洞同時涉及 RubyGems registry 的輸入路徑及 Ruby 的 regexp compiler。各團隊應確認其 Ruby 版本的 regexp compiler 已獨立於 RubyGems registry 端修補之外另行更新；相關來源並未詳述 Ruby 上游的修補情況。</p>
+<h4>Ruby 團隊現階段應採取的措施</h4>
+<p>作為防禦性保安衛生——而非對任何已通報事故的回應——以下清單適用：</p>
+<ul>
+<li><strong>啟用多重身份驗證（multi-factor authentication）</strong>於所有持有具 push 權限 API key 的帳戶，並審核哪些帳戶屬於此類。</li>
+<li><strong>輪換 API key</strong>，尤其是曾被分享、儲存於長期 CI 設定之中，或由已離任維護者持有的金鑰。</li>
+<li><strong>審核活躍項目中的 <code>Gemfile.lock</code></strong>：對照已知良好來源核實已解析的 gem 版本，並在任何不預期或陌生的條目進入生產 build 之前加以標記。</li>
+</ul>
+<p>上述措施可在團隊核實 interpreter 部分的同時，先行封堵攻擊鏈中的憑證環節。</p>
+<p>目前缺乏已通報的 CVE 編號、披露時間表，以及 Ruby 上游修補狀態的詳情，反映了現有來源材料的局限；若日後出現相關細節，或可另行跟進報導。</p>
+<p><a href="https://thehackernews.com/2026/11/critical-rubygems-flaw-could-have-let.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
