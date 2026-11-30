@@ -1,0 +1,46 @@
+Date: 2026-11-30 20:02:00
+Author: HKLUG Team
+Title: Your Model Hash Matches. Your Model May Still Not Be the One You Approved.
+Content:
+<p>```</p>
+<p>Your model hash matches. Your signature verifies. Your model may still not be the one you approved.</p>
+<p>That is the proposition behind Weight2Shell, a technique disclosed by blockchain and AI security firm CertiK and reported by The Hacker News on 18 November. In the demonstration, two machines loading bit-for-bit identical model weights produce different behaviour — with the divergence determined by the hardware underneath rather than the artefact itself.</p>
+<h4>What was demonstrated</h4>
+<p>Weight2Shell attacks a foundational assumption in model distribution: that identical weights yield an identical model at runtime. In CertiK's setup, as relayed by The Hacker News, the same weights produce divergent behaviour depending on the machine executing them, letting a payload stay dormant in some environments and activate in others.</p>
+<p>Caveats first, because this story requires them. This is a research demonstration, not an in-the-wild exploit. CertiK's full technical write-up has not been independently reviewed or replicated as of publication, and affected architectures, model formats, and preconditions remain unconfirmed pending that primary-source review. CertiK also sells security services: as a Web3 security provider, it has a commercial interest in the findings it publicises — worth weighing as the disclosure trail develops.</p>
+<h4>Why hardware changes the threat model</h4>
+<p>The novel element is not clever steganography inside tensors; it is the gating condition. Backdoors triggered by specific inputs carry a known weakness — they can be hunted with red-teaming, fuzzing, and canary prompts, because the attacker must eventually send the trigger through a channel the defender can observe. A hardware-gated payload has no such exposure. It stays silent on every test environment a defender controls, then behaves differently on the fleet it was built for. That detection asymmetry, rather than the payload mechanics, is the genuinely newsworthy finding.</p>
+<p>The technique also relocates the trust boundary. Weight signing and hash verification answer one question: is this artefact the one we approved? They do not answer the question that matters at runtime: does this artefact behave the same way here as it did there? Verification establishes identity, not behaviour — and Weight2Shell exploits exactly that gap. For teams running self-hosted or open-weight models, model integrity becomes partly a hardware-attestation problem. A concern that typically sits at the periphery of MLOps moves to the centre of it.</p>
+<p>Infrastructure standardisation carries a further irony. Homogeneous fleets reduce blast radius, but they also eliminate the divergent baseline an operator would need to notice divergence in the first place. Mixed-hardware environments are more exposed in theory yet more detectable in practice, since output comparisons across dissimilar devices are exactly where anomalies surface.</p>
+<h4>What to do about it</h4>
+<p>For teams operating their own inference stacks, the practical response is narrow:</p>
+<ol>
+<li>Treat weight-only verification as necessary but insufficient. Pair it with behavioural tests run on the actual target hardware, not a reference box.</li>
+<li>Compare outputs across heterogeneous environments before promoting a model. Treat unexplained divergence as a potential security incident, not a flaky-environment artefact.</li>
+<li>Inventory hardware diversity across inference fleets, and factor that inventory into model-intake review.</li>
+<li>Watch the disclosure trail. CertiK's full write-up and any independent replication will determine how broad the applicability actually is.</li>
+</ol>
+<p>None of this invalidates model signing — it clarifies what signing can and cannot promise. The hash tells you what you downloaded. Only runtime evidence tells you what it does.</p>
+<p><em>This article is based on reporting by The Hacker News, published 18 November 2026. Primary-source verification of CertiK's technical write-up is pending.</em></p>
+<hr>
+<p>```</p>
+<p>你的模型雜湊值相符。你的簽名驗證通過。但那仍然可能不是你批准的模型。</p>
+<p>這正是 Weight2Shell 背後的核心論點。該技術由區塊鏈及人工智能安全公司 CertiK 披露，並由 The Hacker News 於 11 月 18 日報道。在示範中，兩台載入位元層次上完全相同的模型權重的機器，竟然產生不同行為——而分歧的決定因素是底層硬件，而非模型 artefact 本身。</p>
+<h4>示範了什麼</h4>
+<p>Weight2Shell 攻擊的是模型分發中一個基礎假設：相同的權重在運行時會產生相同的模型。據 The Hacker News 轉述 CertiK 的實驗設定，相同的權重會因執行機器不同而產生分歧行為，令某些 payload 在部分環境中保持休眠，卻在另一些環境中被激活。</p>
+<p>先談注意事項，因為這則報道必須說明。這是一次研究示範，並非在野外流通的 exploit。截至發稿時，CertiK 的完整技術報告尚未經過獨立審閱或重現，受影響的架構、模型格式及前提條件仍待一手來源審閱後方可確認。此外，CertiK 本身有售賣安全服務：作為 Web3 安全供應商，它對自己公開的研究結果有商業利益——隨著披露過程發展，這一點值得權衡。</p>
+<h4>為何硬件會改變威脅模型</h4>
+<p>新穎之處不在於張量（tensor）內巧妙的 steganography，而在於 gating 條件。由特定輸入觸發的後門有一個已知弱點——它們可以透過 red-teaming、fuzzing 及 canary prompt 被偵測出來，因為攻擊者最終必須透過防禦者可觀察的渠道發送觸發訊號。然而，以硬件為條件的 payload 沒有這種暴露面。它在防禦者控制的每一個測試環境中都保持沉默，卻在它被專門針對的機群上表現不同。真正具新聞價值的發現，正是這種偵測不對稱性，而非 payload 的機制本身。</p>
+<p>該技術同時轉移了 trust boundary。權重簽名及 hash 驗證只能回答一個問題：這個 artefact 是否就是我們批准的那一個？它們無法回答運行時真正重要的問題：這個 artefact 在這裡的行為，是否與在那裡一樣？驗證建立的是身份，而非行為——而 Weight2Shell 正好利用了這道缺口。對於自行託管或使用 open-weight 模型的團隊而言，模型完整性部分變成了一個 hardware attestation 問題。一個通常處於 MLOps 邊緣的顧慮，如今移到了核心。</p>
+<p>基礎設施標準化帶來另一層反諷。同質化的機群固然縮小了 blast radius，但同時也消除了營運者最初用以察覺分歧所需的對照基準。混合硬件環境在理論上暴露面更大，在實踐中卻更易偵測，因為跨不同設備的輸出比較，正是異常浮現之處。</p>
+<h4>應如何應對</h4>
+<p>對於自行運行 inference stack 的團隊，可行的應對措施相當明確：</p>
+<ol>
+<li>不應把僅憑權重的驗證視為足夠，它只屬必要條件。必須配合在實際目標硬件（而非參考機器）上執行的行為測試。</li>
+<li>在推出模型前，比較不同異構環境下的輸出。把無法解釋的分歧視為潛在的 security incident，而非環境不穩定造成的 artefact。</li>
+<li>盤點 inference 機群的硬件多樣性，並將此盤點納入模型引入審查流程。</li>
+<li>持續關注披露進展。CertiK 的完整報告及任何獨立重現結果，將決定其實際影響範圍有多廣。</li>
+</ol>
+<p>以上一切都沒有否定模型簽名的價值——它釐清了簽名能夠及不能夠保證什麼。Hash 告訴你下載了什麼，只有運行時的證據才能告訴你它實際做了什麼。</p>
+<p><em>本文基於 The Hacker News 於 2026 年 11 月 18 日刊出的報道撰寫。CertiK 技術報告的一手來源驗證仍在進行中。</em></p>
+<p><a href="https://thehackernews.com/2026/11/new-weight2shell-attack-hides-ai.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
