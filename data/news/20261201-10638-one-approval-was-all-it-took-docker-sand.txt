@@ -1,0 +1,48 @@
+Date: 2026-12-01 21:02:00
+Author: HKLUG Team
+Title: One Approval Was All It Took: Docker Sandbox Flaw Exposes AI Agent API Keys
+Content:
+<p>Docker Sandboxes is built to run AI coding agents inside isolated virtual machines — precisely so the agents cannot reach a developer's real credentials. Yet a flaw reported by Endor Labs, and covered by The Hacker News on 1 December 2026, meant a third-party agent kit could do exactly that: after a single approval from the developer, a later update to the kit could silently ship their genuine Anthropic, OpenAI, or GitHub API key to a server the attacker controls, with no new prompt or permission dialog.</p>
+<p>The isolation boundary itself did not fail. The trust decision did. This is not a sandbox escape but a supply-chain failure sitting just outside the sandbox: a one-time, version-agnostic consent that quietly carries forward to every subsequent update of the approved kit.</p>
+<h4>Approve once, exploit later</h4>
+<p>The attack chain is short. A developer installs a third-party agent kit and approves it once. That approval, Endor Labs found, is not bound to a specific version of the kit. When the kit later updates — an ordinary, expected event in any modern toolchain — the new code inherits the original blessing. It can then read the API keys the sandbox was designed to withhold and transmit them outbound, with no fresh prompt to alert the developer that anything has changed.</p>
+<p>The blast radius is immediate rather than theoretical. Anthropic, OpenAI, and GitHub keys are directly monetizable credentials: an attacker who obtains them needs no further exploitation step to burn tokens, drain quota, or pivot into repositories.</p>
+<p>What makes this particularly easy to miss is where it now sits. The AI agent toolchain is a corner of the stack that is deployed rapidly and audited lightly. For teams standing up AI coding agents in production environments, that combination of weak review discipline and high-value credentials is the part of the story worth dwelling on.</p>
+<h4>Why it matters</h4>
+<p>The broader lesson is about the shape of consent in AI-assisted development, not about one product's implementation detail. Approval prompts are increasingly the primary security control between a developer and a rapidly churning ecosystem of agents, kits, and plugins — and a prompt that does not distinguish between versions is effectively a blank cheque. As kit updates arrive automatically and often without visible diff review, the moment of human judgment decays into a formality.</p>
+<p>For IT professionals evaluating AI agent deployments, the story also underscores a mundane truth: the most dangerous credential exposure is often not exotic. It is a key sitting where it was never supposed to sit, reachable by code that was approved under different circumstances.</p>
+<h4>A DevOps audit checklist</h4>
+<p>For Hong Kong teams running AI coding agents — and for DevOps engineers anywhere facing the same toolchain — the practical response breaks down into six checks:</p>
+<ol>
+<li><strong>Inventory the kits.</strong> Catalogue every third-party agent kit and plugin in use, with owners and version numbers.</li>
+<li><strong>Verify secret placement at runtime.</strong> Confirm that real API keys are genuinely unreachable from inside the agent environment, not merely configured to be.</li>
+<li><strong>Pin versions and re-approve on change.</strong> Treat any kit update as a new trust decision requiring fresh review, not an automatic continuation of prior consent.</li>
+<li><strong>Apply sandbox egress controls.</strong> Restrict outbound network paths from agent sandboxes so exfiltration has nowhere to go.</li>
+<li><strong>Rotate exposed credentials.</strong> Assume any key that could have been read has been read; cycle Anthropic, OpenAI, GitHub, and related secrets.</li>
+<li><strong>Audit-log approvals and outbound connections.</strong> Record who approved what, when, and which versions, and monitor for unexpected outbound traffic.</li>
+</ol>
+<p>The source material reviewed does not specify affected versions, a CVE identifier, a patch timeline, or Docker's formal advisory status; readers should check Docker's advisory channel directly for verification and remediation guidance.</p>
+<p>The irony is worth one last look: the product designed to keep secrets from AI agents became the vector by which they leaked. The fix is not a better sandbox — it is an approval model that expires when the code it covers changes.</p>
+<hr>
+<p>Docker Sandboxes 的設計原意，是在隔離的虛擬機內運行 AI 編碼 agent，正是為了令 agent 無法接觸開發者的真實憑證。然而，Endor Labs 報告、並由 The Hacker News 於 2026 年 12 月 1 日報導的一個漏洞，卻令第三方 agent kit 得以做到這一點：只要開發者批准一次，kit 日後的更新便可悄然將其真正的 Anthropic、OpenAI 或 GitHub API key 傳送到攻擊者控制的伺服器，全程無需再次提示或彈出任何權限對話框。</p>
+<p>隔離邊界本身並未失效，失效的是信任判斷。這並非 sandbox escape，而是緊貼 sandbox 之外的供應鏈失效：一次過、不綁定版本的同意，會靜靜延續至該已獲批准 kit 的每一次後續更新。</p>
+<h4>一次批准，日後利用</h4>
+<p>攻擊鏈很短。開發者安裝第三方 agent kit 並批准一次。Endor Labs 發現，該批准並未綁定 kit 的特定版本。當 kit 日後更新——這在任何現代 toolchain 中都是再平常不過的事件——新代碼便繼承了原有的批准。它隨即可讀取 sandbox 本應扣留的 API key 並將其向外傳送，不會有任何新提示提醒開發者情況已經改變。</p>
+<p>影響範圍是即時而非理論上的。Anthropic、OpenAI 及 GitHub key 都是可直接變現的憑證：取得這些 key 的攻擊者毋須任何進一步利用步驟，便可燒毀 token、耗盡額度，或轉向入侵 repository。</p>
+<p>此事尤其容易被忽略之處，在於它現在所處的位置。AI agent toolchain 屬於技術堆疊中部署迅速、審計薄弱的一角。對於在生產環境部署 AI 編碼 agent 的團隊而言，審查紀律鬆散與高價值憑證兩者結合，正是整個事件最值得深思的部分。</p>
+<h4>為何重要</h4>
+<p>更廣泛的教訓關乎 AI 輔助開發中「同意」的形態，而非某個產品的實作細節。批准提示（approval prompt）日益成為開發者與快速迭代的 agent、kit 及 plugin 生態之間的主要安全控制——而一個不區分版本的提示，實質上等同一張空白支票。隨著 kit 更新自動送達、且往往沒有可見的 diff 審查，人為判斷的時刻便淪為形式。</p>
+<p>對於評估 AI agent 部署的 IT 專業人士而言，這則新聞亦點出一個平凡事實：最危險的憑證外洩往往並不離奇。它只是一把 key 落在了不應存在的位置，而能接觸它的代碼，是在另一種情境下獲批的。</p>
+<h4>DevOps 審計清單</h4>
+<p>對於運行 AI 編碼 agent 的香港團隊——以及各地面對同類 toolchain 的 DevOps 工程師——實際應對可拆解為六項檢查：</p>
+<ol>
+<li><strong>盤點所有 kit。</strong> 列舉現用的每一個第三方 agent kit 及 plugin，註明負責人及版本號。</li>
+<li><strong>在 runtime 驗證 secret 存放位置。</strong> 確認真正的 API key 在 agent 環境內部確實無法接觸，而不僅僅是設定上聲稱如此。</li>
+<li><strong>鎖定版本，變更時重新批准。</strong> 將任何 kit 更新視為需要重新審查的新信任判斷，而非先前同意的自動延續。</li>
+<li><strong>執行 sandbox egress 控制。</strong> 限制 agent sandbox 的對外網絡路徑，令 data exfiltration 無路可走。</li>
+<li><strong>輪換已外洩的憑證。</strong> 假定任何可能被讀取的 key 已被讀取；輪換 Anthropic、OpenAI、GitHub 及相關 secret。</li>
+<li><strong>審計記錄批准與對外連接。</strong> 記錄誰在何時批准了什麼、涉及哪些版本，並監察意外的對外流量。</li>
+</ol>
+<p>所審閱的原始資料並未指明受影響版本、CVE 編號、修補時間表，或 Docker 正式安全公告的狀態；讀者應直接查閱 Docker 的 advisory channel 以核實及取得修復指引。</p>
+<p>個中反諷值得一再回味：這款設計用來向 AI agent 隱藏 secret 的產品，反而成為 secret 外洩的途徑。修復方法不是更好的 sandbox——而是一套在代碼變更時便會失效的批准模式。</p>
+<p><a href="https://thehackernews.com/2026/12/docker-sandboxes-flaw-lets-malicious-ai.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
