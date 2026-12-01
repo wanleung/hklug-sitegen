@@ -1,0 +1,44 @@
+Date: 2026-12-01 12:23:00
+Author: HKLUG Team
+Title: Microsoft Adds Bot Screening Before Entra ID Phone-Based MFA Challenges
+Content:
+<p>```</p>
+<p>Microsoft says Entra ID will screen sign-in attempts for bot activity <em>before</em> it generates a phone-based multifactor authentication challenge, moving detection ahead of the one-time passcode rather than policing it after the fact, according to BleepingComputer.</p>
+<p>That placement is the substance of the change. Because screening happens before code generation, suspicious attempts can be filtered without an SMS or voice OTP ever leaving Microsoft's systems. Microsoft has framed the rollout around three recurring abuse patterns: SMS pumping, where fraudsters steer traffic to premium-rate numbers; toll fraud; and MFA bombing (also called fatigue prompting), in which attackers fire off a stream of challenges to wear down a user or flood a service desk.</p>
+<h4>What is changing</h4>
+<p>The delivery channel — the call or text carrying a one-time passcode — is effectively a metered resource that can be farmed. Attackers don't need to break a password to profit; they only need to provoke enough legitimate-looking challenges. By moving the filter ahead of code generation, Microsoft cuts volume-based abuse at its cheapest point for the attacker: the request, not the delivery.</p>
+<p>The vulnerability here is economic rather than cryptographic, which is why the fix is an economics fix too.</p>
+<p>Microsoft says suspicious sessions will receive extra scrutiny before a challenge is issued, but it has not detailed how flagged sessions are handled — whether they are held, put through additional proofing, or refused — nor the exact rollout mechanics. Those specifics are expected to vary by tenant and should be confirmed against Microsoft's tenant-level documentation.</p>
+<h4>Why Microsoft is doing this</h4>
+<p>Telephony MFA stays widely deployed because it is easy to roll out and needs no modern device. In exchange it inherits every weakness of the telephone network: messages can be intercepted or hijacked, numbers can be recycled, and per-message pricing creates a standing financial motive for abuse. The new checks are best read as hardening for that delivery channel — not a substitute for moving off it.</p>
+<p>Rollouts of this kind are typically applied progressively rather than all at once, and scope is explicitly local: each tenant's enforcement window must be confirmed by its own administrators rather than inferred from a general announcement. Enterprises should check their Entra ID tenant directly before treating any of this as immediately in force.</p>
+<h4>What this means for tenant admins</h4>
+<p>For identity administrators weighing SMS/OTP against passkey migration, the update is a prompt rather than a reprieve:</p>
+<ul>
+<li><strong>Baseline your sign-in telemetry</strong> before enforcement lands, so you can distinguish new friction from an actual outage.</li>
+<li><strong>Brief the help desk and pilot a user group</strong> — users who suddenly see delayed or missing OTPs will otherwise raise tickets as if MFA has broken.</li>
+<li><strong>Treat the change as a deadline for migration.</strong> Bot screening hardens the SMS channel, but passkeys and FIDO2 remove the channel — and its costs, spoofing surface, and bombing risk — entirely.</li>
+</ul>
+<p>The distinction matters: this update protects accounts that already run telephony MFA, does nothing for accounts that don't, and leaves SIM-swap and number-transfer risk untouched.</p>
+<p>Administrators in Hong Kong and elsewhere running Entra ID tenants should verify their rollout timing, communicate the change internally, and use the renewed attention on telephony MFA as a forcing function to accelerate the move to phishing-resistant authentication.</p>
+<hr>
+<p>```</p>
+<p>據 BleepingComputer 報道，微軟表示 Entra ID 將在發出手機多重身份驗證挑戰<em>之前</em>，先對登入嘗試進行機器人活動篩檢，把偵測工作前移至一次性密碼（OTP）發出之前，而非事後才作攔截。</p>
+<p>這個位置安排正是今次變更的核心。由於篩檢在產生驗證碼之前進行，可疑嘅登入嘗試可在任何 SMS 或語音 OTP 離開微軟系統之前就已被過濾。微軟將今次推出圍繞三種常見濫用模式作框架：SMS pumping（詐騙者將流量導向高收費號碼）、toll fraud（通話詐騙），以及 MFA bombing（亦稱疲勞轟炸），即攻擊者發出一連串驗證挑戰，令用戶不勝其擾或癱瘓服務台。</p>
+<h4>有何改變</h4>
+<p>傳送渠道——即承載一次性密碼的通話或短訊——實際上是一種可被大量套取的計費資源。攻擊者無須破解密碼即可牟利，只需促成足夠數量、看似合法的驗證挑戰。透過將過濾機制前移至產生驗證碼之前，微軟在對攻擊者成本最低的環節截斷基於數量的濫用：即請求本身，而非傳送環節。</p>
+<p>這裡的漏洞本質上是經濟問題而非密碼學問題，因此修補方案亦以經濟手段為本。</p>
+<p>微軟表示，可疑 session 會在發出挑戰之前接受額外審查，但未有詳述被標記的 session 將如何處理——是會被暫緩、要求額外身份核實，抑或直接拒絕——亦未有交代推出的具體機制。這些細節預計會因租戶而異，應對照微軟的租戶層級文件加以確認。</p>
+<h4>微軟為何這樣做</h4>
+<p>基於電話網絡的 MFA 之所以仍獲廣泛部署，是因為容易推行且無須任何現代裝置。作為代價，它繼承了電話網絡的每一項弱點：訊息可被攔截或劫持、號碼會被循環再用，而逐條訊息計費的模式更造就了持續存在的濫用財務誘因。今次的新檢查最好理解為對這個傳送渠道的強化加固，而非取代離開這個渠道的方案。</p>
+<p>這類推出通常會分階段進行而非一刀切，而且範圍明確屬地性：每個租戶的執法時間表必須由自身管理員確認，而非從一般公告中推斷。企業應直接檢查所屬 Entra ID 租戶，然後才可將這些措施視為即時生效。</p>
+<h4>對租戶管理員的意義</h4>
+<p>對於正在權衡 SMS/OTP 與 passkey 遷移的身份管理員而言，今次更新是一項提示而非喘息空間：</p>
+<ul>
+<li><strong>在執法生效前先為登入 telemetry 建立基準線</strong>，以便分辨新引入的摩擦與真正的服務中斷。</li>
+<li><strong>向 help desk 作簡報，並以一組用戶作試點</strong>——否則突然見到 OTP 延遲或未收到的用戶，會誤以為 MFA 失效而大量提交工單。</li>
+<li><strong>將今次變更視為遷移的限期。</strong> Bot 篩檢固然強化了 SMS 渠道，但 passkeys 與 FIDO2 則完全移除該渠道——連同其成本、spoofing 面與 bombing 風險一併消除。</li>
+</ul>
+<p>這個區別相當重要：今次更新保護的是已經運行電話 MFA 的帳戶，對未有採用電話 MFA 的帳戶毫無幫助，而且完全沒有觸及 SIM 卡盜換與號碼轉移風險。</p>
+<p>香港及其他地區運行 Entra ID 租戶的管理員，應核實本身的推出時間表、在內部溝通這項變更，並趁電話 MFA 重新受到關注，以此作為推動力，加速轉往 phishing-resistant 認證方式。</p>
+<p><a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-entra-id-gets-mfa-anti-bot-checks-to-block-automated-fraud/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
