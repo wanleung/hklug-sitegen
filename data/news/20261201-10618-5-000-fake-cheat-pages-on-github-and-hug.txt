@@ -1,0 +1,38 @@
+Date: 2026-12-01 15:02:00
+Author: HKLUG Team
+Title: 5,000+ Fake Cheat Pages on GitHub and Hugging Face Are Luring Developers Into a Windows Infostealer
+Content:
+<p>Thousands of fake game-cheat pages planted on two of the developer community's most trusted code-hosting platforms are being used to push a Windows infostealer that harvests browser passwords, cookies, and gaming sessions — a reminder that the same repositories and hosted-app pages many teams pull from in CI/CD pipelines are also attacker-controlled ground.</p>
+<p>Software supply chain security company JFrog disclosed on 1 December that it had identified 3,501 malicious Hugging Face Spaces — the AI platform's hosted application pages — along with a further wave of fake cheat lures on GitHub, taking the combined total above 5,000, according to The Hacker News. The fake pages advertise game cheats to lure visitors into downloading a payload. The single malware sample recovered so far is a Windows program built to siphon credentials and session material straight out of the victim's browser.</p>
+<p>The Hugging Face Spaces were reported as linked to 1,559 entities; further figures, remediation guidance, and any platform response were not available at the time of writing.</p>
+<h4>Why developers should care</h4>
+<p>Game-cheat lures are not a new trick, but their placement is what makes this campaign relevant to engineering teams rather than only to gamers. Hugging Face Spaces and GitHub sit on the trust path of modern development workflows: model artifacts, containerfiles, Python packages, and automation scripts are routinely pulled from these platforms during builds. An attacker who can publish a plausible-looking project on either service inherits that ambient trust.</p>
+<p>The payload's focus on cookies and session tokens is the detail worth noting. Stolen session cookies are a well-established way for attackers to replay a logged-in browser session without ever touching a password or a second factor — a general technique that applies far beyond this particular sample. For anyone with a privileged GitHub or cloud-console session cached in their browser, that is the difference between a credential store that is protected and one that is effectively exported.</p>
+<p>The developer angle cuts both ways, of course. A cheat download is a deliberate act by the victim; a poisoned dependency in a build pipeline is not. Hong Kong and regional teams consuming GitHub and Hugging Face artifacts through automated pipelines have little visibility into whether a given repository or Space has been quietly swapped for a lure — this story involves no local organisation, but the attack surface is shared by everyone who fetches code or models from public hosting.</p>
+<h4>Hardening checklist for pipeline consumers</h4>
+<ul>
+<li><strong>Pin versions, don't track branches.</strong> Reference dependencies by commit SHA or immutable release tag in lockfiles and workflow definitions, never by a moving branch name.</li>
+<li><strong>Verify hashes.</strong> Check published checksums or signing keys for tarballs, wheels, container images, and model artifacts before they enter your build.</li>
+<li><strong>Treat hosted-app pages as untrusted input.</strong> Hugging Face Spaces and similar hosted demos are user-publishable; never let a pipeline execute code sourced from one without review.</li>
+<li><strong>Restrict fetch scope.</strong> Run builds with minimal network egress and read-only, short-lived tokens so a compromised fetch cannot exfiltrate credentials.</li>
+<li><strong>Keep browser sessions off build machines.</strong> Session cookies are exactly what this payload targets; separate developer browsing from CI runners and enforce device-level controls on privileged accounts.</li>
+</ul>
+<p>Because only one payload has been recovered so far, teams should assume any GitHub or Hugging Face fetch may execute hostile code — and verify accordingly.</p>
+<hr>
+<p>數以千計的假冒遊戲外掛頁面被投放到開發者社群中最受信任的兩個代碼託管平台上，用於推送一款 Windows infostealer（資料竊取惡意軟件），蒐集瀏覽器密碼、cookie 及遊戲登入 session — 這提醒我們，許多團隊在 CI/CD pipelines 中取用的同一 repositories 及託管應用頁面，同樣是攻擊者控制的陣地。</p>
+<p>軟件供應鏈安全公司 JFrog 於 12 月 1 日披露，已識別出 3,501 個惡意 Hugging Face Spaces — 即該 AI 平台的託管應用頁面 — 以及 GitHub 上另一批假冒外掛誘餌，合計總數超過 5,000 個，據 The Hacker News 報道。假冒頁面以遊戲外掛作招徠，誘使訪客下載惡意 payload。迄今取得的單一惡意軟件樣本，是一款 Windows 程式，專門從受害者的瀏覽器直接竊取憑證及 session 資料。</p>
+<p>據報告，相關 Hugging Face Spaces 連結至 1,559 個實體；進一步數據、修復指引及平台方面的回應，在截稿時尚未取得。</p>
+<h4>為何開發者需要關注</h4>
+<p>以遊戲外掛作誘餌並非新手法，但其投放位置令這場攻擊行動不只與玩家有關，更直接影響工程團隊。Hugging Face Spaces 及 GitHub 處於現代開發工作流程的信任鏈上：模型 artifacts、containerfiles、Python packages 及自動化腳本，在建置過程中經常從這些平台拉取。攻擊者若能在任一服務上發佈一個看似合理的項目，便繼承了這份環境性的 trust。</p>
+<p>Payload 集中於 cookies 及 session tokens，這一點最值得注意。被竊取的 session cookies 是攻擊者重播已登入瀏覽器 session 的成熟手法 — 完全毋須接觸密碼或第二重驗證因素 — 這種通用技術的影響遠超本特定樣本。對於任何在瀏覽器中快取了高權限 GitHub 或雲端 console session 的人而言，這正是受保護的 credential store 與實際上已被匯出的 credential store 之間的分別。</p>
+<p>當然，開發者角度亦有兩面。下載外掛是受害者的刻意行為；建置 pipeline 中被污染的依賴項則不是。透過自動化 pipelines 取用 GitHub 及 Hugging Face artifacts 的香港及區內團隊，幾乎無法察覺某個 repository 或 Space 是否已被暗中換成誘餌 — 今次事件不涉及本地機構，但所有從公開託管平台取得代碼或模型的人，均共享同一 attack surface。</p>
+<h4>Pipeline 使用者加固清單</h4>
+<ul>
+<li><strong>鎖定版本，不要追蹤分支。</strong> 在 lockfiles 及 workflow 定義中，以 commit SHA 或不可變的 release tag 引用依賴項，切勿使用會變動的分支名稱。</li>
+<li><strong>核對雜湊值。</strong> 在 tarballs、wheels、container images 及模型 artifacts 進入建置流程前，核對已發佈的 checksums 或 signing keys。</li>
+<li><strong>將託管應用頁面視為不可信輸入。</strong> Hugging Face Spaces 及同類託管 demo 內容可由用戶自行發佈；切勿讓 pipeline 在未經審查的情況下執行來自這些頁面的代碼。</li>
+<li><strong>限制抓取範圍。</strong> 以最細網絡 egress 及只讀、短效期 tokens 執行建置，令被入侵的 fetch 無法外洩憑證。</li>
+<li><strong>勿在建置機器上保留瀏覽器 session。</strong> Session cookies 正是此 payload 的目標；應將開發者的瀏覽活動與 CI runners 分隔，並對高權限帳戶執行 device-level 控制。</li>
+</ul>
+<p>由於迄今只回收到一個 payload，團隊應假設任何 GitHub 或 Hugging Face fetch 均可能執行惡意代碼 — 並據此作出相應驗證。</p>
+<p><a href="https://thehackernews.com/2026/12/hackers-flood-hugging-face-and-github.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
