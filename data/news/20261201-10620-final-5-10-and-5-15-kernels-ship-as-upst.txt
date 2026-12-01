@@ -1,0 +1,42 @@
+Date: 2026-12-01 14:25:00
+Author: HKLUG Team
+Title: Final 5.10 and 5.15 Kernels Ship as Upstream Support Ends, Putting Upgrade Burden Back on Deployers
+Content:
+<h3>Final 5.10 and 5.15 Kernels Ship as Upstream Support Ends, Putting Upgrade Burden Back on Deployers</h3>
+<p>Linux stable-branch maintainer Greg Kroah-Hartman has released <strong>5.15.227</strong> and <strong>5.10.276</strong>, the closing builds for the 5.15.x and 5.10.x series. The report published by LWN.net on December 1 confirms that both branches have now reached end of life (EOL), and that upstream will publish no further updates for either — security fixes included. Users are advised to move to a newer kernel series. For organisations still running these kernels, the announcement converts routine maintenance into a migration project that now needs a schedule.</p>
+<h4>From maintenance to migration: where the burden lands</h4>
+<p>Long-term support (LTS) branches are, by design, a support commitment with a visible expiry date rather than an open-ended guarantee. After EOL, exposure compounds with time: every vulnerability disclosed against 5.10 or 5.15 from this point forward will go without an upstream fix. Responsibility for patching shifts entirely onto distribution maintainers, hardware vendors, or in-house teams — and the hardest cases are the systems that resist upgrades: networking gear, industrial controllers, retail terminals, and builds that require re-certification for compliance.</p>
+<p>For IT teams managing local Linux estates, the difficult category is equipment that cannot easily be taken offline: dedicated hosts in financial and logistics workflows, branch-office NAS and firewall appliances, and appliances bound to vendor board support packages (BSPs) and out-of-tree kernel modules. The bottleneck on these systems is rarely the kernel itself; it is hardware enablement and module compatibility validation — third-party driver and agent certification cycles rather than source code. In compliance audits, "running an upstream-unsupported kernel version" is increasingly logged as a risk item requiring explanation and sign-off, even where the system continues to receive distribution-level patches: the version string on the asset inventory alone can raise the question.</p>
+<h4>Distribution backporting: EOL does not mean zero patching</h4>
+<p>One point is worth making explicit: upstream EOL does not leave a system undefended. Major distributions including Ubuntu LTS, Red Hat Enterprise Linux, and Debian perform long-term security patching and backporting for their packaged kernels independently, on schedules that are not tied to upstream branch deadlines. A host running Ubuntu 22.04, whose kernel is based on 5.15, will therefore continue to receive security updates after upstream 5.15 has been retired. The real exposure lies in self-built kernels, vendor-custom firmware, and device firmware outside distribution management — these are the machines that audits must verify individually.</p>
+<h4>Upgrade path: target branches still inside their support window</h4>
+<p>The maintainer's suggested exit is not to jump to the latest feature release, but to move to an LTS branch that is still under active commitment. Which builds remain inside their support window at any given time depends on the live status published at kernel.org; check it before finalising a migration timeline, so that the chosen target does not expire mid-project. In general, an intermediate LTS version typically incurs less migration friction than chasing the newest feature release.</p>
+<p>The following is a practical checklist compiled by the editorial team (not drawn from the original report):</p>
+<ol>
+<li><strong>Inventory</strong>: list every host, virtual machine, and device firmware still running 5.10 or 5.15, marking distribution and vendor support status.</li>
+<li><strong>Pilot on non-critical systems first</strong>, validating out-of-tree modules, drivers, and third-party agents for compatibility.</li>
+<li><strong>Confirm distribution coverage</strong>, separating machines protected by distribution backporting from those maintained entirely in-house.</li>
+<li><strong>Roll out production upgrades in phases</strong>, keeping a rollback path in place.</li>
+<li><strong>Record audit evidence</strong>, documenting the risk-acceptance rationale and compensating controls for any systems left on older kernels.</li>
+</ol>
+<p>Retiring old branches lets the stable team concentrate on branches that still carry support commitments — a positive signal for the kernel community's sustainability, but a different story for organisations that have not yet inventoried their assets. The countdown does not start on the announcement date; it starts with the next vulnerability disclosure against 5.10 or 5.15 that receives no upstream fix.</p>
+<hr>
+<h3>5.10 與 5.15 內核迎來最終版本：上游支援結束，升級責任落回部署方</h3>
+<p>Linux 穩定分支維護者 Greg Kroah-Hartman 已發布 <strong>5.15.227</strong> 與 <strong>5.10.276</strong>，這兩個建構分別為 5.15.x 與 5.10.x 系列的收官版本。LWN.net 於 12 月 1 日刊出的消息確認，兩個分支自此已到達生命周期終點（end of life，EOL），上游不會再為其發布任何更新——安全修補程式亦不例外。官方建議用戶轉往較新的內核系列。對仍在運行這些內核的機構而言，這項公告將例行維護轉化為一個現已需要排定時間表的遷移專案。</p>
+<h4>從維護到遷移：負擔落到哪裡</h4>
+<p>長期支持（LTS）分支在設計上是一項有明確到期日的支援承諾，而非無限期保證。EOL 之後，風險會隨時間累積：此後每一個針對 5.10 或 5.15 披露的漏洞，都不會再得到上游修復。修補責任自此完全落在發行版維護者、硬體供應商或內部團隊身上——而最難處理的，正是那些難以升級的系統：網絡設備、工業控制器、零售終端機，以及需要重新認證以符合合規要求的建置。</p>
+<p>對管理本地 Linux 資產的 IT 團隊來說，棘手的一類是難以停機的設備：金融與物流流程中的專用主機、分支機構的 NAS 與防火牆硬件設備，以及綁定供應商板級支援包（BSP）與樹外（out-of-tree）內核模組的應用裝置。這類系統的瓶頸很少在於內核本身，而是硬體啟用與模組相容性驗證——關鍵往往在於第三方驅動與代理程式的認證週期，而非原始碼。在合規審計中，「運行已停止上游支援的內核版本」越來越常被列為需要說明與簽批的風險項——即使系統實際上仍在接收發行版層面的修補，單是資產清單上的版本號便足以引發追問。</p>
+<h4>發行版向後移植：EOL 不等於零修補</h4>
+<p>有一點需要明確指出：上游 EOL 並不會令系統從此毫無防護。Ubuntu LTS、Red Hat Enterprise Linux、Debian 等主要發行版會獨立為其打包內核進行長期的安全修補與向後移植（backport），其時間表與上游分支的到期日並不掛鉤。換言之，一台執行 Ubuntu 22.04（其內核基於 5.15）的主機，在上游 5.15 退役後仍會持續收到安全更新。真正的風險在於自建內核、廠商客製韌體，以及未經發行版管理的設備韌體——這些才是審計時需要逐台確認的機器。</p>
+<h4>升級路線：選擇仍在支援窗口內的分支</h4>
+<p>維護者建議的出路不是跳到最新的功能版本，而是轉往仍處於有效承諾期的 LTS 分支。任何時候哪些建構仍在支援窗口內，取決於 kernel.org 公布的即時狀態；制訂遷移時間表前應先行查核，以免所選目標版本在專案中途同樣到期。一般而言，採用中間路線的 LTS 版本，通常比追逐最新特性發布的遷移摩擦更小。</p>
+<p>以下為編輯部整理的實務檢查清單（非源自原報導）：</p>
+<ol>
+<li><strong>盤點</strong>：列出所有仍運行 5.10 或 5.15 的主機、虛擬機與設備韌體，標註發行版與供應商支援狀態。</li>
+<li><strong>先在非關鍵系統試點</strong>，驗證樹外模組、驅動與第三方代理程式的相容性。</li>
+<li><strong>確認發行版覆蓋範圍</strong>，區分受發行版向後移植保護的機器與完全由內部維護的機器。</li>
+<li><strong>分階段推出生產環境升級</strong>，並保留回滾方案。</li>
+<li><strong>記錄審計證據</strong>，說明任何仍停留在舊內核系統的風險接受理據與補償性控制措施。</li>
+</ol>
+<p>退役舊分支讓穩定團隊得以集中處理仍有支援承諾的分支——對內核社群的可持續性而言是正面訊號，對尚未盤點資產的機構而言卻是另一回事。倒數計時並非從公告日開始，而是從下一個針對 5.10 或 5.15、且不會再有上游修復的漏洞披露那一刻算起。</p>
+<p><a href="https://lwn.net/Articles/1110634/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
