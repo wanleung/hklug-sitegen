@@ -1,0 +1,40 @@
+Date: 2026-11-30 23:22:00
+Author: HKLUG Team
+Title: Wobbly Windows Grow Up: Miracle-WM 0.12 Ships Rust-Powered Effect as an Official Feature
+Content:
+<p>```</p>
+<p>Miracle-WM, the Wayland window manager built on Canonical's Mir library, has promoted wobbly windows from experimental curiosity to officially supported feature in its 0.12 release — marking the moment one of the Linux desktop's most nostalgic effects became a first-class citizen on the modern display stack.</p>
+<p>The timing carries its own weight. Nearly two decades after elastic window edges became a calling card of the Compiz and Beryl era — when X11 compositors used them to show off what a GPU-accelerated desktop could do — the effect is resurfacing across Wayland, as covered by Phoronix. Its reappearance in Miracle-WM 0.12 is the latest sign that Wayland's long feature-parity chase is winding down, and that independent compositor projects are now competing on polish rather than basics.</p>
+<h4>What shipped in 0.12</h4>
+<p>The headline change is straightforward: wobbly windows are no longer a flagged experiment. Miracle-WM 0.12 ships the effect as an official, supported feature, meaning it moves out of the experimental tier and into the project's regular release surface. For users, that is a signal of maintenance intent — the effect is now part of what the project commits to keeping working as the compositor evolves.</p>
+<h4>Harder than it looks: Rust inside the rendering path</h4>
+<p>Wobbly windows are easy to describe and awkward to implement. Under X11, a compositor could intercept window geometry changes directly and deform the resulting texture on its own terms. Wayland's architecture hands rendering ownership firmly to the compositor, so the effect must be woven into a pipeline that already governs buffer submission, frame scheduling, and output composition.</p>
+<p>The result is a per-frame workload. On every animation tick, vertices representing the window surface have to be deformed according to a spring-like model before they reach the GPU. Miracle-WM implements that path in Rust, and the project frames the language as a natural fit: the ownership and borrowing rules that distinguish Rust in systems programming suit a hot loop that executes on every rendered frame, where a use-after-free or buffer overrun would surface as a visible desktop artifact or a compositor crash.</p>
+<p>That framing matters because it goes beyond Rust's usual role. The language appears in performance-critical corners of the Linux desktop stack from display servers to core system components, but here it is not merely present for safety hygiene — it is doing the animation math, per frame, inside the rendering path. It is a concrete data point in the broader Rust-in-Linux-desktop trend.</p>
+<h4>Why the Mir base matters</h4>
+<p>Miracle-WM's foundation is worth noting precisely because it is not wlroots. Most high-profile Wayland window managers and compositors lean on wlroots, which has become the de facto shared plumbing for the Sway and Hyprland lineage of projects. Miracle-WM instead builds against Canonical's Mir, a compositor framework with its own history stretching back to Ubuntu's early convergence ambitions.</p>
+<p>Shipping a rendering-path effect cleanly against Mir's internals is a quiet vote of confidence in that stack. For developers weighing compositor toolkits, a release like 0.12 is practical evidence that Mir can support the kind of performance-sensitive, visually visible feature work users expect from a modern desktop shell — the part of this story that reaches beyond nostalgia.</p>
+<h4>A maturing ecosystem</h4>
+<p>The higher-level takeaway is not the wobble itself but what its timing implies. Wobbly windows and similar cosmetic effects have started appearing across multiple independent Wayland compositors in recent cycles. When several unrelated projects independently choose to spend engineering effort on decorative animation rather than filling gaps in screen sharing, HDR support, or multi-monitor handling, it suggests those foundational problems are increasingly treated as settled.</p>
+<p>The practical consequence for the open-source community is a shift in what differentiates compositors. Selection criteria are moving away from "does it work at all" toward questions of feel, responsiveness, and visual character — a healthier, if more competitive, phase for the ecosystem, where the competition is over how the desktop feels rather than whether it functions.</p>
+<h4>Availability</h4>
+<p>Miracle-WM 0.12 is available from the project's repositories, with additional release context and benchmark-adjacent coverage provided by <a href="https://www.phoronix.com/news/Miracle-WM-0.12">Phoronix</a>.</p>
+<hr>
+<p>```</p>
+<p>基於 Canonical 的 Mir 函式庫構建的 Wayland 視窗管理器 Miracle-WM，在 0.12 版本中，將搖晃視窗（wobbly windows）由實驗性質的趣味功能，提升為正式支援的功能 —— 標誌著 Linux 桌面其中一個最令人懷念的特效，終於在現代顯示技術堆疊上成為一等公民。</p>
+<p>時機本身別具意義。在彈性視窗邊緣成為 Compiz 及 Beryl 黃金時代的招牌特技近二十年之後 —— 當時 X11 合成器藉此展示 GPU 加速桌面的能耐 —— 該特效正於 Wayland 上重新出現，Phoronix 已作報導。它在 Miracle-WM 0.12 的回歸，是 Wayland 長期追趕功能對標的工作即將收尾的最新跡象，亦顯示獨立合成器項目之間的競爭重心，已由基本功能轉向打磨細節。</p>
+<h4>0.12 版本的內容</h4>
+<p>最矚目的改動相當直接：搖晃視窗不再是需要標記的實驗功能。Miracle-WM 0.12 將該特效作為正式、受支援的功能推出，意味它脫離實驗層級，納入項目常規發布範圍之內。對用戶而言，這是維護承諾的明確信號 —— 隨着合成器持續演進，該特效已成為項目承諾保持運作的一部分。</p>
+<h4>比想像中困難：渲染路徑中的 Rust</h4>
+<p>搖晃視窗說來容易，實作起來卻相當棘手。在 X11 底下，合成器可以直接攔截視窗幾何變化，並按自己的方式變形相應材質。Wayland 的架構則將渲染的所有權牢牢交給合成器，因此該特效必須編織進一條本已掌管 buffer 提交、幀排程及輸出合成的 pipeline 之中。</p>
+<p>結果是每一幀的工作量。每次動畫 tick，代表視窗表面的頂點都必須按照彈簧模型先行變形，然後才送達 GPU。Miracle-WM 以 Rust 實作該路徑，項目認為這門語言是天然契合的選擇：令 Rust 在系統程式設計中獨樹一幟的擁有權（ownership）與借用（borrowing）規則，正適合這個每渲染一幀便執行一次的熱循環 —— 在此處，use-after-free 或 buffer 越界會直接浮現為肉眼可見的桌面雜訊，或導致合成器崩潰。</p>
+<p>這種定調之所以重要，在於它超越了 Rust 通常的角色。該語言遍佈 Linux 桌面堆疊的效能關鍵角落，由顯示服務器到核心系統組件皆可見，但在這裡它不只是為了安全衛生而存在 —— 它逐幀在渲染路徑之內處理動畫運算。這是 Rust 進入 Linux 桌面這一大趨勢中一個具體的數據點。</p>
+<h4>為何以 Mir 為基礎值得關注</h4>
+<p>Miracle-WM 的根基值得一提，正正因為它並非基於 wlroots。大部分具知名度的 Wayland 視窗管理器及合成器都倚靠 wlroots，該函式庫已成為 Sway 及 Hyprland 一脈項目事實上的共用基礎設施。Miracle-WM 則反其道而行，以 Canonical 的 Mir 為構建基礎 —— 一個自身歷史可追溯至 Ubuntu 早期融合（convergence）雄心的合成器框架。</p>
+<p>能夠在 Mir 的內部架構之上乾淨利落地推出渲染路徑特效，是對該堆疊無聲的信心投票。對正在權衡合成器工具包的開發者而言，像 0.12 這樣的版本提供了實證，證明 Mir 能夠支持用戶對現代桌面外殼所期望的那種對效能敏感、視覺上顯而易見的功能開發 —— 這亦是本則報導中超越懷舊情懷的部分。</p>
+<h4>日趨成熟的生態圈</h4>
+<p>更高層次的啟示不在於搖晃本身，而在於其時機所暗示的事態。搖晃視窗及同類美化特效，近數個發布周期以來已開始出現在多個獨立 Wayland 合成器之中。當多個互不相關的項目不約而同選擇投入工程資源去做裝飾性動畫，而非填補畫面分享、HDR 支援或多顯示器處理方面的空缺，這顯示那些基礎問題已日益被視為大致解決。</p>
+<p>對開源社群的實際影響，是合成器之間的差異化方式出現轉變。選擇標準正由「能否運作」轉向手感、回應速度及視覺風格等問題 —— 對生態圈而言，這是一個更健康、但競爭更激烈的階段，競逐的重點是桌面的使用感受，而非它能否運作。</p>
+<h4>取得方式</h4>
+<p>Miracle-WM 0.12 已可於項目的 repository 下載，<a href="https://www.phoronix.com/news/Miracle-WM-0.12">Phoronix</a> 另提供版本發布背景及接近基準測試性質的相關報導。</p>
+<p><a href="https://www.phoronix.com/news/Miracle-WM-0.12" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
