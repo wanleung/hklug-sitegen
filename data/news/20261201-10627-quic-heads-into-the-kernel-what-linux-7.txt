@@ -1,0 +1,28 @@
+Date: 2026-12-01 17:38:00
+Author: HKLUG Team
+Title: QUIC Heads Into the Kernel: What Linux 7.5's New Transport Layer Means for Production Networks
+Content:
+<p>An in-kernel implementation of QUIC is expected to land in the Linux 7.5 networking stack, according to Phoronix, bringing the encrypted-by-default transport protocol — long standard in browsers and HTTP/3 deployments — into the kernel proper for the first time in a mainline release cycle.</p>
+<p>QUIC was designed as a lower-latency alternative to TCP, folding the transport and cryptographic handshakes into a single round trip while encrypting payload and metadata by default. Today, most Linux servers handle it in user space: a library such as quiche, MsQuic, or ngtcp2 sits above UDP and does the protocol work itself. Moving that logic into the kernel changes the shape of the trade-off — and, just as importantly, does not eliminate it.</p>
+<h4>Why in-kernel QUIC is a different proposition</h4>
+<p>The operator-facing case rests on three fronts. First is latency: because connection establishment and TLS negotiation happen together, a QUIC handshake can complete in roughly one round trip where TCP plus TLS 1.3 typically needs two — meaningful for short-lived API calls and mobile clients on high-latency links. Second is TLS handling: with crypto state managed at the kernel level rather than duplicated per user-space process, key and session management becomes simpler to reason about across a fleet. Third is throughput: in-kernel congestion control gains direct access to offload and NIC facilities that user-space implementations have to work around.</p>
+<p>These are architectural arguments, not measured results. No benchmark data accompanied the merge-window reporting, and real-world gains will depend on workload, NIC behaviour, and how much QUIC traffic a host actually carries. Operators should treat the performance claims as plausible but unproven until independent numbers appear.</p>
+<h4>What it does not change</h4>
+<p>Two reality checks matter more than the headline. QUIC runs over UDP, so the ceiling on production performance is still set by how firewalls, load balancers, and middleboxes treat UDP traffic — the same operational constraint that has shadowed QUIC deployments since day one. And user-space QUIC libraries are not going away. Protocol extensions and deployment needs evolve faster than kernel release cycles, so application teams will continue to need libraries that can ship changes on their own schedule.</p>
+<p>There is also a security consideration in the opposite direction: protocol parsing and cryptographic code now execute in kernel context, raising the stakes for fuzzing, code review, and the patch response process around a subsystem that handles untrusted input from the network. Observability tooling is a further gap — QUIC debugging workflows have not yet reached the maturity of the TCP-era tooling that network engineers rely on.</p>
+<h4>The upgrade timeline is the actionable part</h4>
+<p>The most practical message for DevOps and SRE teams is the roadmap, not the merge. Features landing in 7.5 do not reach production servers quickly: transport-layer subsystems are generally not backported to stable and LTS kernels, so Ubuntu LTS and RHEL users should expect to wait years, not months, before their distro kernels carry in-kernel QUIC. In the interim, teams that need QUIC today will continue to rely on user-space libraries or faster-moving kernel channels.</p>
+<p>For anyone running HTTP/3 endpoints, API gateways, or latency-sensitive services in Hong Kong's data-centre-heavy environment, Linux 7.5 marks a direction of travel rather than an immediate upgrade trigger. Plan on user-space QUIC for the near term, keep UDP middlebox handling under review, and revisit the timeline when distro kernels actually ship the feature.</p>
+<hr>
+<p>根據 Phoronix 報導，Linux 7.5 網絡堆疊預計將引入 QUIC 的核心空間實作，讓這項預設加密的傳輸協議——長期以來已是瀏覽器與 HTTP/3 部署的標準——首次在一個主線發佈週期中納入核心本體。</p>
+<p>QUIC 被設計為 TCP 的低延遲替代方案，把傳輸握手與加密握手合併為單一往返，同時對負載與中繼資料預設加密。今日大部分 Linux 伺服器仍在使用者空間處理它：quiche、MsQuic 或 ngtcp2 之類的函式庫架在 UDP 之上，自行完成整套協議工作。把這部分邏輯移入核心，改變了取捨方式——而且同樣重要的是，並沒有消除它。</p>
+<h4>為何核心空間 QUIC 是不同的命題</h4>
+<p>面向系統管理員的論據有三方面。其一是延遲：由於連線建立與 TLS 協商同時進行，QUIC 握手大約一個往返即可完成，而 TCP 加 TLS 1.3 通常需要兩個——對高延遲鏈路上生命週期短暫的 API 呼叫，以及流動裝置用戶而言意義不小。其二是 TLS 處理：加密狀態改由核心層級統一管理，而非每個使用者空間程序各自複製，令鑰匙及會話管理在整個伺服器群組中更易於掌握。其三是吞吐量：核心空間的擁塞控制可以直接使用卸載與 NIC 設施，而使用者空間實作只能繞道而行。</p>
+<p>這些是架構上的論證，不是量測結果。合併視窗的報導並未附帶任何基準測試數據，實際收益仍取決於工作負載、NIC 行為，以及主機實際承載多少 QUIC 流量。在獨立數據出現之前，系統管理員應把效能宣稱視為合理但未經證實。</p>
+<h4>不會改變的事</h4>
+<p>兩點現實考量比新聞標題更值得關注。QUIC 透過 UDP 運作，因此生產環境效能的上限，仍然取決於防火牆、負載均衡器與中間設備如何對待 UDP 流量——這正是自 QUIC 部署第一天起便如影隨形的營運限制。其次，使用者空間的 QUIC 函式庫不會消失。協議擴充與部署需求的演進速度快於核心發佈週期，應用團隊始終需要能夠按自己節奏交付變更的函式庫。</p>
+<p>另一方面亦有安全考量：協議解析與加密代碼如今在核心上下文中執行，對於這個處理來自網絡不受信任輸入的子系統而言，安全風險更高，對模糊測試、代碼審查及補丁回應流程的要求亦隨之提高。可觀測性工具同樣是缺口——QUIC 的除錯工作流尚未達到網絡工程師所依賴的 TCP 時代工具那般成熟。</p>
+<h4>升級時間表才是實際要關注的重點</h4>
+<p>對 DevOps 與 SRE 團隊而言，最實際的訊息是路線圖，而不是這次合併。7.5 才落地的功能不會迅速抵達生產伺服器：傳輸層子系統一般不會向下移植（backport）至穩定版與 LTS 核心，因此 Ubuntu LTS 與 RHEL 用戶預期要等上數年而非數月，其發行版核心才會具備核心空間 QUIC。在此之前，今天就需要 QUIC 的團隊，仍會依賴使用者空間函式庫或更新更快的核心渠道。</p>
+<p>對於在香港這個數據中心高度集中的環境中運行 HTTP/3 端點、API 閘道或延遲敏感服務的人來說，Linux 7.5 指出的是方向，而不是立即升級的觸發點。近期繼續採用使用者空間 QUIC，持續檢視 UDP 中間設備的處理方式，並在發行版核心真正提供該功能時重新評估時間表。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Networking-QUIC" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
