@@ -1,0 +1,36 @@
+Date: 2026-12-01 08:02:00
+Author: HKLUG Team
+Title: CISA Flags Two KEV Additions as Attackers Pivot from Rejetto HFS to Check Point Servers
+Content:
+<p>The U.S. Cybersecurity and Infrastructure Security Agency (CISA) has added two security flaws to its Known Exploited Vulnerabilities (KEV) catalog after confirming evidence of active exploitation, according to The Hacker News, which covered the update on 1 December.</p>
+<p>The additions cover weaknesses in Rejetto HTTP File Server (HFS) and the TYPO3 content management system. The HFS-side issue, CVE-2026-61500, carries a CVSS v4 score of 9.3 and concerns the use of a cryptographically weak pseudo-random number generator, and the report ties it to a wider campaign in which attackers use exposed HFS instances as a foothold to target Check Point servers. The TYPO3 entry was listed on its own evidence of exploitation, separate from that Check Point chain; administrators who need the complete record for either item will find it in CISA's KEV catalog.</p>
+<h4>Why the KEV listing matters</h4>
+<p>The KEV catalog is CISA's running list of vulnerabilities with credible evidence of in-the-wild exploitation. Inclusion converts a theoretical risk into a documented one, and it carries a binding remediation deadline for U.S. federal agencies under Binding Operational Directive 22-01. That directive does not apply to the private sector — but for administrators outside the U.S. federal estate, KEV membership remains one of the strongest available patch-priority signals. A flaw on the list is one that adversaries are already known to be using, not one merely demonstrated in a lab.</p>
+<p>The same logic applies well beyond Washington. For Hong Kong IT teams running comparable edge appliances, KEV is a U.S. instrument, but the exposure pattern it surfaces — unmanaged ancillary tools used as a ladder to perimeter hardware — is not jurisdiction-specific.</p>
+<h4>The attack chain is the real story</h4>
+<p>The catalog entry matters less than the path the campaign actually takes. Security researchers tracking it found adversaries using exposed Rejetto HFS instances as a stepping stone toward Check Point perimeter appliances, according to The Hacker News.</p>
+<p>That pattern is familiar to anyone who has run an edge estate: the compromised asset is rarely the flagship firewall. It is the forgotten tool — an HFS box spun up for a one-off file transfer, an admin interface left reachable from the internet, a component sitting entirely outside the formal asset inventory. Patch discipline does not help if the deployment was never catalogued in the first place.</p>
+<p>The weak-PRNG issue behind CVE-2026-61500 has an unusually broad blast radius. Predictable values can quietly undermine tokens, session identifiers, and challenge-response mechanisms, and the damage often goes undiscovered for long stretches in production systems.</p>
+<h4>What administrators should do now</h4>
+<p><strong>Inventory before patching.</strong> Search for forgotten or unmanaged HFS and TYPO3 instances, particularly any still internet-reachable. An unlisted deployment is the most common failure mode with tools like HFS.</p>
+<p><strong>Patch from the vendor</strong>, prioritising internet-facing deployments first. Pull per-CVE remediation deadlines directly from CISA's KEV catalog entry rather than relying on secondary reporting.</p>
+<p><strong>Reduce exposure.</strong> Bind HFS and TYPO3 admin interfaces behind authentication, a VPN, or a reverse proxy; disable HFS instances that no longer serve a purpose.</p>
+<p><strong>Check randomness usage</strong> wherever CVE-2026-61500 applies, including any custom code drawing from the affected generator for tokens or session material.</p>
+<p><strong>Hunt and monitor.</strong> Review Check Point appliance logs and any proxied-HFS traffic for suspicious activity, and subscribe to CISA's KEV update feed for future additions.</p>
+<hr>
+<p>據 The Hacker News 於 12 月 1 日報道，美國網絡安全及基礎設施安全局（CISA）在確認漏洞已被積極利用的證據後，已將兩個安全漏洞列入其「已知被利用漏洞」（Known Exploited Vulnerabilities，KEV）目錄。</p>
+<p>是次新增項目涉及 Rejetto HTTP File Server（HFS）及 TYPO3 內容管理系統的漏洞。HFS 方面的漏洞 CVE-2026-61500 的 CVSS v4 評分為 9.3，與使用加密強度不足的偽隨機數生成器（pseudo-random number generator）有關；報道將其聯繫到一項更大規模的攻擊行動，攻擊者利用暴露的 HFS 實例作為立足點，進而攻擊 Check Point 伺服器。TYPO3 條目則是基於其獨立的被利用證據而列入，與上述 Check Point 攻擊鏈並無關聯；系統管理員如需查閱任何一項的完整紀錄，可前往 CISA 的 KEV 目錄查閱。</p>
+<h4>為何列入 KEV 如此重要</h4>
+<p>KEV 目錄是 CISA 持續更新的漏洞清單，收錄有可靠證據顯示已在現實環境中被利用的漏洞。列入清單會將理論風險轉化為有紀錄的風險，並根據《具約束力行動指令 22-01》（Binding Operational Directive 22-01），對美國聯邦機構設下具約束力的修補期限。該指令不適用於私營部門——但對美國聯邦體系以外的系統管理員而言，KEV 名單仍是現時最有力的修補優先次序指標之一。名列清單上的漏洞，意味著已知有攻擊者正在利用它，而非僅在實驗室中作過示範。</p>
+<p>同樣的道理遠不限於華盛頓。對於香港運行同類邊緣設備（edge appliance）的 IT 團隊來說，KEV 是美國的工具，但它所揭示的漏洞模式——未受管理的輔助工具被用作入侵邊界硬件的階梯——並非某個司法管轄區所特有。</p>
+<h4>真正的重點是攻擊鏈</h4>
+<p>目錄條目的意義，不如攻擊行動實際採取的路徑。據 The Hacker News 報道，追蹤是次攻擊行動的安全研究人員發現，攻擊者利用暴露的 Rejetto HFS 實例，作為進攻 Check Point 邊界設備的踏腳石。</p>
+<p>任何管理過邊緣資產的人都對這種模式不陌生：被入侵的很少是旗艦防火牆，而是那些被人遺忘的工具——為一次性檔案傳輸而啟動的 HFS 主機、一個可從互聯網訪問的管理介面、一件完全不在正式資產清單上的組件。如果該部署從未被登記在冊，再嚴格的修補紀律也無濟於事。</p>
+<p>CVE-2026-61500 背後的弱 PRNG 問題影響範圍異常廣泛。可預測的數值會暗中削弱 token、session identifier 及 challenge-response 機制的可靠性，而且此類破壞在生產系統中往往長時間未被發現。</p>
+<h4>系統管理員現階段應採取的措施</h4>
+<p><strong>修補前先做資產盤點。</strong> 搜尋被遺忘或未受管理的 HFS 及 TYPO3 實例，尤其是任何仍可從互聯網訪問的部署。未被列入清單的部署，是 HFS 這類工具最常見的失誤情況。</p>
+<p><strong>從供應商處取得補丁</strong>，優先處理可從互聯網訪問的部署。各 CVE 的修補期限應直接查閱 CISA 的 KEV 目錄條目，而非依賴二手報道。</p>
+<p><strong>減少暴露面。</strong> 將 HFS 及 TYPO3 管理介面置於驗證機制、VPN 或 reverse proxy 之後；停用已無用途的 HFS 實例。</p>
+<p><strong>檢視隨機數使用情況。</strong> 凡是 CVE-2026-61500 適用之處均須檢查，包括任何從受影響生成器取得 token 或 session 資料的自訂代碼。</p>
+<p><strong>搜查與監控。</strong> 檢查 Check Point 設備日誌及所有經 proxy 的 HFS 流量有無可疑活動，並訂閱 CISA 的 KEV 更新 feed，以掌握日後新增的漏洞條目。</p>
+<p><a href="https://thehackernews.com/2026/12/hackers-exploit-rejetto-hfs-to-target.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
