@@ -1,0 +1,50 @@
+Date: 2026-12-01 12:29:00
+Author: HKLUG Team
+Title: Linux 5.10 and 5.15 LTS Branches Slide Off kernel.org's Maintenance List
+Content:
+<p>The Linux 5.10 and 5.15 long-term-support kernels have dropped off kernel.org's list of actively maintained branches, according to Phoronix, which reported that the 2020-era 5.10 and 2021-era 5.15 lines have reached end of life. From this point forward, neither branch receives upstream bug fixes, regression repairs, or security backports.</p>
+<p>For anyone responsible for a server estate, that is less a headline than a deadline: the two versions still running on a great many production systems, including default and HWE (Hardware Enablement) kernels on Ubuntu LTS releases and the default kernel on Debian 11, no longer sit under the upstream fix pipeline.</p>
+<h5>What end-of-life actually changes</h5>
+<p>Long-term support is a time-boxed maintenance commitment, not a permanent guarantee. Nothing about the code on disk changes when a branch expires — the running system behaves exactly as it did the day before. What stops is the upstream triage process: newly reported vulnerabilities and regressions are evaluated against maintained lines (currently the 6.x series), while expired branches fall out of scope.</p>
+<p>The practical consequence is a widening gap between the moment a flaw is disclosed and the moment a fix, if any, reaches your version. That gap can only be closed by someone downstream.</p>
+<h5>The upstream-versus-downstream distinction</h5>
+<p>This is where patch-management discussions most often go wrong, in both directions.</p>
+<p>Users of mainstream distributions are not immediately exposed. Ubuntu, RHEL, SUSE and Debian maintain their own kernels for the life of each release, backporting selected fixes independently of the upstream branch status. An upstream EOL does not equal an instant loss of security updates for those systems.</p>
+<p>The genuinely high-risk population is everything with no downstream maintainer behind it: self-built kernels, vendor-supplied firmware images, appliances, and embedded, industrial or edge devices whose manufacturer forks were never tied to an upstream LTS commitment. Those systems relied on the upstream window as their only fix source. That window has now closed.</p>
+<h5>A five-step audit</h5>
+<p>Treat the announcement as an operational trigger rather than an alarm, and work through it in order:</p>
+<ol>
+<li><strong>Inventory first.</strong> Run an estate-wide <code>uname -r</code> sweep across physical servers, virtual machines, containers, appliances and remote devices. You cannot prioritise what you have not counted.</li>
+<li><strong>Check vendor commitments, not version strings.</strong> A kernel reporting 5.15 on a supported distro release may still receive backports. Consult each vendor's own lifecycle documentation rather than assuming upstream status decides the question.</li>
+<li><strong>Isolate the unbacked systems.</strong> Rank any device running 5.10 or 5.15 with no downstream maintainer as top priority — upgrade it, purchase extended support, or restrict its network exposure with the residual risk documented in writing.</li>
+<li><strong>Plan migration targets.</strong> Where an upgrade is feasible, steer toward current LTS branches such as 6.6 and 6.12. Where hardware makes that impossible, start budgeting for replacement rather than deferring indefinitely.</li>
+<li><strong>Put upstream expiry dates on the compliance calendar.</strong> LTS expiry should sit alongside patch-cycle reviews as a tracked, dated obligation.</li>
+</ol>
+<h5>Three dates that quietly diverge</h5>
+<p>The systemic lesson is that most organisations track three separate timelines — upstream kernel EOL, distribution release EOL, and the hardware refresh cycle — without ever reconciling them. They drift apart, and the drift is invisible until an audit or an incident exposes it.</p>
+<p>As Phoronix's report makes plain, LTS describes a window, not a guarantee. For IT teams across the region, the useful takeaway is the first action rather than the deadline itself: start the <code>uname -r</code> sweep, and find out which of your systems were counting on a window that has just closed.</p>
+<p><em>Source: Phoronix, "Linux 5.10 LTS &amp; 5.15 LTS Kernels Reach End Of Life."</em></p>
+<hr>
+<p>據 Phoronix 報導，Linux 5.10 及 5.15 長期支援（long-term-support）kernel 已從 kernel.org 的活躍維護分支名單中移除，2020 年推出的 5.10 及 2021 年推出的 5.15 系列正式到達 end of life（停止支援）。由現在開始，兩個分支均不會再接收上游（upstream）bug 修正、回歸問題修復或安全性 backport。</p>
+<p>對於任何負責伺服器 fleets 的人士而言，這與其說是一則新聞，不如說是死線：這兩個版本仍然運行於大量 production 系統之上，包括 Ubuntu LTS 發行版的預設 kernel 及 HWE（Hardware Enablement）kernel，以及 Debian 11 的預設 kernel，如今已不再受上游修復 pipeline 覆蓋。</p>
+<h5>End of life 實際改變了甚麼</h5>
+<p>長期支援是一項有明確時限的維護承諾，而非永久保證。分支到期時，磁碟上的代碼不會有任何改變——運行中的系統行為與前一天完全一樣。停止的是上游分類處理流程（triage process）：新報告的漏洞及回歸問題會對照仍在維護的分支（現時為 6.x 系列）進行評估，而到期分支則脫離涵蓋範圍。</p>
+<p>實際後果是：從漏洞披露到修復（如果存在）到達你的版本，兩者之間的差距會不斷擴大。這個差距只能由下游（downstream）一方來彌補。</p>
+<h5>上游與下游之別</h5>
+<p>這正是修補管理（patch-management）討論最常出錯的地方，而且兩個方向皆然。</p>
+<p>主流 Linux 發行版的用戶並非即時受影響。Ubuntu、RHEL、SUSE 及 Debian 均會在各自發行版的整個生命週期內自行維護 kernel，獨立於上游分支狀態之外選取修正進行 backport。上游 EOL 並不等於這些系統即時失去安全性更新。</p>
+<p>真正高風險的群體，是一切背後沒有下游維護者的系統：自行編譯的 kernel、供應商提供的 firmware 映像、appliance，以及其製造商 fork 從未與任何上游 LTS 承諾掛鉤的嵌入式、工業或邊緣（edge）設備。這些系統一直依賴上游窗口作為唯一修復來源。該窗口如今已經關閉。</p>
+<h5>五步審視清單</h5>
+<p>請將這則公告視為一項營運層面的觸發點而非警報，並按序處理：</p>
+<ol>
+<li><strong>先做盤點。</strong> 對實體伺服器、虛擬機、container、appliance 及遙遠設備進行一次全範圍的 <code>uname -r</code> 掃描。未經盤點的東西無法排定優先次序。</li>
+<li><strong>查閱供應商承諾，而非版本字串。</strong> 在仍受支援的發行版上，kernel 顯示 5.15 未必代表不再收到 backport。應查閱各供應商自身的生命週期文件，而非假設上游狀態即可決定結果。</li>
+<li><strong>隔離沒有 backport 的系統。</strong> 任何運行 5.10 或 5.15 且沒有下游維護者的設備，一律列為最高優先次序——升級、購買延長支援，或限制其網絡暴露範圍，並將剩餘風險以書面形式記錄在案。</li>
+<li><strong>規劃遷移目標。</strong> 如升級可行，應轉向現行 LTS 分支，例如 6.6 及 6.12。如硬件條件令升級不可行，便應開始預算更換，而非無限期拖延。</li>
+<li><strong>將上游到期日列入合規日程。</strong> LTS 到期日應與修補周期檢視並列，作為一項有追蹤、有日期的義務。</li>
+</ol>
+<h5>三個悄然分岔的日期</h5>
+<p>系統性的教訓在於，多數機構分別追蹤三條時間線——上游 kernel EOL、發行版 EOL 及硬件更新周期——卻從未將三者對齊。它們會逐漸分岔，而這種偏移在審計或事故揭發之前一直是隱形的。</p>
+<p>正如 Phoronix 的報導所言，LTS 描述的是一個窗口，而非一項保證。對本區的 IT 團隊而言，最有用的 takeaway 是第一步行動，而非死線本身：開始進行 <code>uname -r</code> 掃描，找出你的系統之中，哪些正依賴一個剛剛關閉的窗口。</p>
+<p><em>來源：Phoronix，"Linux 5.10 LTS &amp; 5.15 LTS Kernels Reach End Of Life."</em></p>
+<p><a href="https://www.phoronix.com/news/Linux-5.10-5.15-LTS-EOL" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
