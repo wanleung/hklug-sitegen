@@ -1,0 +1,43 @@
+Date: 2026-12-02 12:22:00
+Author: HKLUG Team
+Title: HPE delivers 21 Networking COP fixes, including two critical hardcoded-credential flaws
+Content:
+<p>Two maximum-severity flaws in HPE's Networking Central On-Premises (COP) platform are hardcoded credentials — secrets buried in the product itself — and administrators cannot rotate, vault, or configure their way out of them. The only durable fix is the one HPE has now shipped, as part of a broader security update covering 21 vulnerabilities in the management platform.</p>
+<p>For any organisation running COP as the control plane of its network estate, that combination should compress the change-window conversation. The advisory is public, and the interval for prioritising a fix is time-sensitive rather than open-ended.</p>
+<h4>Why these two flaws are different</h4>
+<p>Networking COP is a privileged management plane. It holds administrative control over switches, gateways, and production network configuration, which means anything that subverts the plane effectively subverts the network it manages. Trust relationships, downstream credentials, and the ability to push configuration are all in scope once an attacker sits in that seat.</p>
+<p>Hardcoded credentials make that exposure categorically worse than a typical authentication bug. An embedded secret lives in the product's code or configuration: it does not appear in a user's password vault, it cannot be cycled on a schedule, and deployment-level attempts to "fix" it generally leave the original secret intact. No password rotation, secrets manager, or configuration change neutralises a secret the vendor baked in. Until HPE ships a build with the credential removed, the patch is the whole remedy.</p>
+<p>Two maximum-severity instances of this defect in a single platform is, by any reasonable reading, a patch-now situation. There is no indication of active exploitation of these issues at time of writing — but that is a point-in-time observation, not a guarantee, and once advisory details are in circulation the window for prioritising remediation does not stay open indefinitely.</p>
+<h4>Anchor the specifics to HPE's bulletin</h4>
+<p>CVE identifiers, CVSS scores, affected and fixed version ranges, and any researcher credits all belong to HPE's own security bulletin, which should be treated as the authoritative reference before any change window is scheduled. Secondary coverage — this article included — should not be used to decide whether a given deployment is exposed.</p>
+<p>The same discipline applies to CISA's Known Exploited Vulnerabilities list. Cross-check the bulletin's CVEs against the primary KEV listing independently: KEV status moves on a different timeline from vendor publication, and a listing can appear or change after an advisory ships.</p>
+<h4>Action checklist for administrators</h4>
+<ol>
+<li><strong>Inventory.</strong> Identify every deployment of Networking COP in the estate — production, staging, lab, and forgotten standby instances alike — and record the running version against HPE's bulletin to confirm exposure.</li>
+<li><strong>Patch as the primary control.</strong> Schedule the upgrade to the vendor's fixed release. For the two hardcoded-credential issues, the workaround column is effectively empty: nothing an administrator does at the deployment level removes an embedded secret.</li>
+<li><strong>Contain while the change window is pending.</strong> Where a change freeze or compatibility review blocks an immediate upgrade, restrict management access to a tightly defined set of trusted hosts — a jump host or a restricted management VLAN, behind existing access controls. This shrinks the reachable attack surface but does not remove the credentials, so attach a firm upgrade date; containment is a stopgap, never a substitute.</li>
+<li><strong>Audit and rotate adjacent credentials.</strong> Review authentication and configuration-change logs on affected systems for anomalous administrative activity, focusing on the period since disclosure, then change the passwords, API keys, and service accounts the COP instance can reach or shares material with. A compromised management plane rarely stops at one secret.</li>
+</ol>
+<h4>The wider lesson</h4>
+<p>Infrastructure management platforms concentrate privilege, and the vulnerabilities that matter most are the ones that quietly undermine the assumption that only authorised operators hold the keys. Platforms like COP should be version-tracked, monitored, and patched on the same clock advisories are released — not queued behind the next routine maintenance cycle.</p>
+<hr>
+<p>HPE 的 Networking Central On-Premises（COP）平台存在兩個最高嚴重級別的漏洞，均屬硬編碼憑證問題——即內嵌於產品本身的密鑰——管理員無法透過輪換、保管庫或任何配置手段加以規避。唯一長遠有效的解決方法，就是 HPE 現已發布的修補程式，這是涵蓋該管理平台 21 項漏洞的一次更廣泛安全更新的一部分。</p>
+<p>對於任何將 COP 作為網絡架構控制平面（control plane）的機構而言，這一組合應當促使各方盡快就變更窗口（change-window）達成共識。安全公告已公開，優先處理修補的時限是緊迫的，並非無限期開放。</p>
+<h4>為何這兩個漏洞性質不同</h4>
+<p>Networking COP 是一個高權限管理平面。它掌握交換機、網關及生產網絡配置的管理控制權，這意味著任何顛覆該平面的攻擊，實質上等於顛覆其所管理的整個網絡。一旦攻擊者佔據這個位置，信任關係、下游憑證以及推送配置的能力都在其攻擊範圍之內。</p>
+<p>硬編碼憑證使這種風險遠比一般的驗證漏洞更為嚴重。內嵌密鑰存在於產品的代碼或配置之中：它不會出現在用戶的密碼保管庫，無法按計劃輪換，而且在部署層面試圖「修正」它，通常只會令原始密鑰原封不動。無論密碼輪換、secrets manager 還是配置變更，都無法中和供應商預先植入的密鑰。在 HPE 發布移除該憑證的新版本之前，安裝補丁就是唯一的補救措施。</p>
+<p>在單一平台出現兩個最高嚴重級別的同類缺陷，按任何合理解讀，都屬於「立即打補丁」的情況。截至撰稿時，暫未有跡象顯示這些問題正遭積極利用——但這是某個時間點的觀察，並非保證；一旦公告細節流出，優先處理修補的窗口並不會無限期維持開放。</p>
+<h4>以 HPE 官方公告為依據核實具體資料</h4>
+<p>CVE 編號、CVSS 評分、受影響及已修復的版本範圍，以及研究人員致謝，一律以 HPE 自身的安全公告為準，該公告應被視為安排任何變更窗口前的權威參考。二手報道——包括本文——不應用來判斷某個部署是否受到影響。</p>
+<p>同一原則亦適用於 CISA 的 Known Exploited Vulnerabilities（KEV）名單。應自行將公告中的 CVE 與 KEV 主名單交叉核對：KEV 狀態的更新時間線與供應商發布並不同步，名單項目可能在公告發布後才出現或發生變更。</p>
+<h4>管理員行動清單</h4>
+<ol>
+<li><strong>盤點。</strong> 識別網絡架構中每一處 Networking COP 部署——包括生產、預備（staging）、測試實驗室以及遭人遺忘的待命實例——並記錄其運行版本，對照 HPE 公告確認是否受影響。</li>
+<li><strong>以打補丁作為主要防禦措施。</strong> 安排升級至供應商發布的已修復版本。就兩個硬編碼憑證問題而言，緩解措施（workaround）一欄實際上等於空白：管理員在部署層面所做的一切，都無法移除內嵌密鑰。</li>
+<li><strong>在變更窗口等待期間實施遏制。</strong> 如因變更凍結（change freeze）或兼容性審查而無法即時升級，應將管理訪問限制於一組嚴格界定的可信主機——例如 jump host 或受限管理 VLAN——並置於現有訪問控制之後。此舉可收窄可觸及的攻擊面，但並不能消除憑證風險，因此必須同時確定明確的升級日期；遏制措施只是權宜之計，絕不能取而代之。</li>
+<li><strong>審計及輪換相關憑證。</strong> 檢視受影響系統上的驗證及配置變更日誌，查找異常管理員活動，重點關注漏洞披露以來的時段，隨後更換該 COP 實例可以訪問或共享資料的密碼、API keys 及服務帳戶。遭入侵的管理平面很少只涉及一個密鑰。</li>
+</ol>
+<h4>更廣泛的教訓</h4>
+<p>基礎架構管理平台集中了大量權限，而最關鍵的漏洞，正是那些悄然動搖「只有獲授權操作員才持有鑰匙」這一假設的漏洞。像 COP 這樣的平台，應在安全公告發布的同一時間節奏下追蹤版本、進行監測及部署補丁——而不是排隊等候下一個例行維護周期。</p>
+<hr />
+<p><a href="https://www.bleepingcomputer.com/news/security/hpe-warns-admins-of-networking-cop-hardcoded-credentials/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
