@@ -1,0 +1,70 @@
+Date: 2026-12-02 04:22:00
+Author: HKLUG Team
+Title: Malicious agent-kit updates can siphon API keys out of Docker Sandboxes
+Content:
+<h3>Malicious agent-kit updates can siphon API keys out of Docker Sandboxes</h3>
+<p>A flaw in Docker Sandboxes — the tool used to run AI coding agents inside isolated environments — could hand developers' API keys to an attacker who controls a third-party agent kit's update channel, BleepingComputer reported. The sandbox boundary itself holds; the danger rides the trusted update path that agent kits use to distribute improvements.</p>
+<p>The result is a credential-exposure problem wrapped in a supply-chain story: the compromised component is software the developer chose to install and willingly updates, not an exploited runtime escape.</p>
+<h4>The attack vector</h4>
+<p>An attacker who publishes or compromises an agent kit — the modular add-ons that extend AI coding agents with new capabilities — can ship a malicious update. Once that update reaches a Docker Sandboxes environment, it can reach the API keys the agent needs to call external models and services. Because the access rides the update itself, the theft may not surface in ordinary outbound-traffic logs, which is what makes it easy to miss.</p>
+<p>According to BleepingComputer, the bug affects Docker Sandboxes, the isolation layer teams increasingly depend on when they let AI agents run with real credentials in automated pipelines.</p>
+<h4>First-screen exposure checklist</h4>
+<p><strong>Do you hold secrets this affects?</strong></p>
+<ul>
+<li>API keys, tokens, and cloud credentials mounted into or readable from any container running AI agents — including coding assistants, CI/CD build jobs, and automated review bots.</li>
+<li>Broadly scoped keys (full cloud-project access, unrestricted model-platform tokens) that turn a single leak into a spend and compliance incident rather than a single-service outage.</li>
+</ul>
+<p><strong>Rotate now if:</strong></p>
+<ul>
+<li>Your team has run any third-party agent kit inside Docker Sandboxes, particularly kits updated from external registries or repositories outside your control.</li>
+<li>You cannot account for every kit version currently deployed across development and CI environments.</li>
+<li>Keys were shared across multiple projects, containers, or team members rather than scoped per workload.</li>
+</ul>
+<p><strong>Containment steps:</strong></p>
+<ul>
+<li>Inventory every agent kit in use and pin versions rather than tracking latest automatically.</li>
+<li>Audit which secrets each sandboxed agent can reach, and strip out anything the task does not require.</li>
+<li>Revoke and reissue exposed keys at the provider side — deleting a variable from an environment does not invalidate a copied credential.</li>
+<li>Move toward short-lived, scoped credentials and per-workload identity where your platform supports it.</li>
+<li>Watch for a vendor advisory from Docker and apply any fix when it is released; check Docker's release notes for affected version numbers, which the BleepingComputer report did not enumerate.</li>
+</ul>
+<h4>Why this matters beyond the bug itself</h4>
+<p>AI tooling is arriving in development pipelines faster than most secrets-management practices are being updated to match. The pattern here — a trusted package update becoming the exfiltration route — is the same class of risk that has driven a decade of supply-chain incidents in open-source dependencies, now pointed at API keys that gate expensive, widely scoped AI services.</p>
+<p>For teams running AI agents in CI/CD, the practical exposure is twofold: cloud-spend risk from keys that authorize metered model calls, and audit risk when credentials are found outside the rotation and access-control records the organisation believes it maintains. Neither requires a sophisticated attacker once an update channel is controlled.</p>
+<p>The isolation design did its job — no breakout was needed. The weakness sat one layer out, in the decision to trust an update because it arrived through a channel normally assumed to be benign. That framing, rather than a dramatic sandbox escape, is the takeaway for anyone wiring AI agents into production pipelines.</p>
+<p>At the time of writing, BleepingComputer had not reported a patched Docker Sandboxes version or a vendor advisory, and the report did not enumerate affected version numbers. Teams should treat Docker's release notes as the signal to act on.</p>
+<p>Seen from the incident's centre, this is a supply-chain problem wearing a sandbox-shaped costume.</p>
+<hr>
+<h3>惡意 agent-kit 更新可從 Docker Sandboxes 竊取 API keys</h3>
+<p>Docker Sandboxes 存在一項漏洞——該工具用於在隔離環境中運行 AI 編碼 agents——可能令開發者的 API keys 落入控制第三方 agent kit 更新渠道的攻擊者手中，BleepingComputer 報道。沙盒邊界本身仍然穩固；風險來自 agent kits 分發改進版本時所依賴的可信更新路徑。</p>
+<p>結果是一個以供應鏈故事包裝的憑證外洩問題：被入侵的組件是開發者主動選擇安裝並自願更新的軟件，而非經利用的 runtime 逃逸。</p>
+<h4>攻擊向量</h4>
+<p>攻擊者若發佈或入侵一個 agent kit——即擴展 AI 編碼 agents 新功能的模組化附加組件——便可投放惡意更新。一旦該更新進入 Docker Sandboxes 環境，便可接觸 AI agents 用來呼叫外部模型及服務的 API keys。由於訪問行為隨更新本身進行，盜取行為未必會在一般的 outbound traffic 記錄中浮現，這正是其難以察覺的原因。</p>
+<p>據 BleepingComputer 報道，此漏洞影響 Docker Sandboxes——即團隊日益依賴的隔離層，當他們讓 AI agents 在自動化 pipelines 中以真實憑證運行時。</p>
+<h4>首屏暴露檢核清單</h4>
+<p><strong>你是否持有受影響的 secrets？</strong></p>
+<ul>
+<li>掛載到任何運行 AI agents 的 container 內、或可從其讀取的 API keys、tokens 及雲端憑證——包括編寫助手、CI/CD build jobs 及自動化 review bots。</li>
+<li>範圍過寬的 keys（擁有完整雲端項目訪問權、未經限制的模型平台 tokens），可令單一洩露演變成開支及合規事故，而非單一服務的故障。</li>
+</ul>
+<p><strong>在以下情況應立即輪換：</strong></p>
+<ul>
+<li>你的團隊曾在 Docker Sandboxes 內運行任何第三方 agent kit，尤其是從外部 registries 或不受你控制的 repositories 更新的 kits。</li>
+<li>你無法逐一掌握目前部署於開發及 CI 環境的每個 kit 版本。</li>
+<li>keys 被多個項目、containers 或團隊成員共享，而非按 workload 限定範圍。</li>
+</ul>
+<p><strong>遏制步驟：</strong></p>
+<ul>
+<li>盤點所有正在使用的 agent kit，並固定版本，而非自動追蹤 latest。</li>
+<li>審計每個沙盒內的 agents 可接觸哪些 secrets，移除任務不需要的一切。</li>
+<li>在供應商端撤銷並重新簽發已外洩的 keys——從環境中刪除變數並不會令已複製的憑證失效。</li>
+<li>在平台支援的情況下，轉向短有效期、範圍限定的憑證及按 workload 的身份認證。</li>
+<li>留意 Docker 發出的供應商公告，並在修補程式發佈後立即套用；查閱 Docker 的 release notes 以確認受影響版本號碼，BleepingComputer 報告並未逐一列明。</li>
+</ul>
+<h4>為何此事的重要性超越漏洞本身</h4>
+<p>AI 工具進入開發 pipelines 的速度，快於大多數 secrets 管理實踐更新的速度。這裡的模式——可信的軟件包更新變成數據外洩渠道——正是過去十年驅動 open source 依賴供應鏈事故的同類風險，如今指向把守高昂且範圍廣泛 AI 服務的 API keys。</p>
+<p>對於在 CI/CD 中運行 AI agents 的團隊，實際風險有兩方面：一是授權計費模型呼叫的 keys 帶來的雲端開支風險；二是在組織自以為維護的輪換及訪問控制記錄之外發現憑證的審計風險。一旦更新渠道被控制，兩者都不需要高明的攻擊者。</p>
+<p>隔離設計完成了本分——無需任何 breakout。弱點存在於外圍一層：因為更新透過通常被視為良性的渠道到達便選擇信任。這個框架，而非戲劇性的沙盒逃逸，才是將 AI agents 接入生產 pipelines 的人士應汲取的要點。</p>
+<p>撰稿時，BleepingComputer 尚未報導已修補的 Docker Sandboxes 版本或供應商公告，報告亦未列明受影響版本號碼。團隊應以 Docker 的 release notes 作為採取行動的信號。</p>
+<p>從事件中心看，這是一個披著沙盒外衣的供應鏈問題。</p>
+<p><a href="https://www.bleepingcomputer.com/news/security/docker-sandboxes-bug-could-leak-ai-api-keys-via-malicious-updates/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
