@@ -1,0 +1,44 @@
+Date: 2026-12-02 16:04:00
+Author: HKLUG Team
+Title: Rustls 0.23.47 Lands a Security Fix — and a Prompt to Check What Your Services Actually Ship
+Content:
+<pre><code>
+According to Phoronix's release note summary, the Rust TLS implementation Rustls released version 0.23.47 on 2 December with what the project describes as a security fix, a bug fix, and a set of API updates.
+
+For most teams running Rust-based services, the immediate action is straightforward: rebuild, re-pin, and re-verify. The harder question is whether they can size the risk at all — and at the time of writing, they cannot. The Phoronix report does not name an advisory identifier, affected versions, attack vector, or severity rating, and no CVE or GHSA reference has been attached to the release in the material reviewed here. Until the project's own release notes and advisory database say otherwise, operators should treat this as a routine but unquantified crypto-library update rather than an emergency — and should not infer severity from a headline alone.
+
+That caution matters because Rustls is unusually load-bearing in the modern Rust ecosystem. It is very often inherited rather than chosen: services pick up the crate transitively through `reqwest`, `hyper` or `axum`, `tokio-rustls`, and the AWS SDK for Rust, among other common stacks. A team that has never written a direct dependency on Rustls may still be shipping it in every container image it publishes.
+
+That is precisely where supply-chain hygiene gets sloppy. Rustls has a frequent patch cadence — itself a healthy signal of maintainer responsiveness — but the same cadence exerts steady pressure on lockfiles, vendored dependency trees, and prebuilt container images, which can drift out of date. A fix that lands in `Cargo.lock` on a developer laptop does nothing for a service still running an image built three months ago.
+
+Two further wrinkles complicate the upgrade. The 0.23.47 release includes API updates alongside the security fix, so the bump may not be drop-in: teams should review the release notes for breaking or behavioural changes before pinning the new version broadly across a workspace. And because the security fix itself is undocumented in the coverage reviewed here, the size of the change cannot be judged in advance.
+
+Practically, the first step takes about a minute. Run:
+
+</code></pre>
+<p>cargo tree -i rustls
+```</p>
+<p>against your workspace to see exactly which crates pull Rustls in, and at what version. Follow that with a full container rebuild — not just a lockfile commit — so that images and vendored copies actually pick up the patched code. If your organisation runs Rust services, this is a reasonable moment to check that your rebuild cadence is faster than your dependency's patch cadence.</p>
+<p>Any operator who needs to file a risk ticket should start with the project's official release notes and GitHub advisories for authoritative details on affected versions and severity; if a CVE or GHSA identifier has been issued, it will appear there. Reporting on this release has not yet surfaced that level of detail.</p>
+<p>For IT professionals anywhere — including those operating Rust and cloud services in Hong Kong — the takeaway is less about this specific point release than about the pattern it illustrates: the most security-critical code in a modern service is frequently the code nobody explicitly installed. Version 0.23.47 is a good prompt to find out what you are actually running.</p>
+<hr>
+<pre><code>
+據 Phoronix 報導的發布說明摘要，Rust TLS 實作項目 Rustls 於 12 月 2 日發布 0.23.47 版本，內容包括項目方稱為安全修復的更新、一項 bug 修復及一系列 API 更新。
+
+對於大多數營運 Rust 服務的團隊而言，即時行動相當直接：重新建置（rebuild）、重新固定版本（re-pin）、重新驗證。較困難的問題是他們能否評估風險的嚴重程度——而截至撰稿時刻，他們不能。Phoronix 的報道沒有列出 advisory 編號、受影響版本、攻擊向量或嚴重程度評級，而在本文所審閱的材料中，該發布亦未附有任何 CVE 或 GHSA 參照。在項目本身的 release notes 及 advisory 資料庫另有說明之前，營運人員應將此視為一次例行但未能量化的加密庫更新，而非緊急事件——不應單憑標題來推斷嚴重程度。
+
+這點審慎態度十分重要，因為 Rustls 在現代 Rust 生態系統中的承載角色異常關鍵。它往往不是被刻意選擇，而是被繼承而來：服務通常透過 `reqwest`、`hyper` 或 `axum`、`tokio-rustls`，以及 AWS SDK for Rust 等常見技術組合，間接取得這個 crate。一個從未直接聲明 Rustls 依賴的團隊，仍可能在它發布的每一個 container image 中搭載它。
+
+這正正是供應鏈衛生容易變得馬虎的地方。Rustls 的修補節奏頻繁，這固然是維護者反應迅速的健康訊號，但同一節奏亦對 lockfile、vendored 依賴樹及預建 container image 持續施加壓力，令其難免過時。一項在開發者手提電腦的 `Cargo.lock` 中落實的修復，對於仍然運行三個月前建置的 image 的服務毫無作用。
+
+另有兩個枝節令升級變得複雜。0.23.47 版本在安全修復之餘亦包含 API 更新，因此這次升級未必可以直接替換（drop-in）：團隊於整個 workspace 廣泛固定新版本前，應先審閱 release notes，查看有沒有破壞性（breaking）或行為上的變更。而且，由於本文所審閱的報道中該安全修復本身並無文件說明，變更的規模無法事先判斷。
+
+實際操作上，第一步只需約一分鐘。執行：
+
+</code></pre>
+<p>cargo tree -i rustls
+```</p>
+<p>以你的 workspace 為對象，查看究竟哪些 crate 將 Rustls 帶入，以及其版本為何。緊接著應進行完整的 container 重建——而不只是提交 lockfile——令 image 及 vendored 副本真正取得已修補的程式碼。如果你的機構營運 Rust 服務，這是一個合適的時機去檢查：你的重建節奏是否快於依賴項目的修補節奏。</p>
+<p>任何需要開立風險工單（risk ticket）的營運人員，應先查閱項目官方 release notes 及 GitHub advisories，以獲取受影響版本及嚴重程度的權威細節；如果已發出 CVE 或 GHSA 識別碼，該處將會列出。目前關於這次發布的報道尚未出現該層次的細節。</p>
+<p>對於各地的 IT 專業人士——包括在香港營運 Rust 及雲端服務的人士——重點與其說是這次特定的 point release，不如說是它所揭示的模式：現代服務中最關鍵安全的程式碼，往往正是沒有人明確安裝的那些程式碼。0.23.47 版本是一個適時的提示，讓你查清楚自己實際上正在運行什麼。</p>
+<p><a href="https://www.phoronix.com/news/Rustls-0.23.47" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
