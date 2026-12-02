@@ -1,0 +1,36 @@
+Date: 2026-12-02 22:11:00
+Author: HKLUG Team
+Title: HPE Ships Emergency Fixes for Two CVSS 10.0 Flaws in Networking Central On-Premises
+Content:
+<p><strong>Two maximum-severity flaws in an on-premises network management appliance merit a place at the top of this week's patch queue.</strong></p>
+<p>Hewlett Packard Enterprise has released security updates addressing two vulnerabilities, each rated 10.0 on the CVSS scale, in HPE Networking Central On-Premises (COP). According to The Hacker News, which reported the release, successful exploitation could let an attacker seize control of affected devices and reach sensitive information stored on them.</p>
+<p>The first of the pair is documented as CVE-2026-137285 (CVSS 10.0), described as a hard-coded credentials vulnerability. The second CVE identifier and its specific mechanism were not fully detailed in the material available at the time of writing; organisations running COP should treat HPE's own advisory as the authoritative reference for the complete list of affected and fixed releases.</p>
+<h4>Why hard-coded credentials change the calculus</h4>
+<p>A perfect CVSS score on a management appliance is always concerning, but the nature of the first flaw makes this one harder to defer. Hard-coded credentials live in the product's code rather than in a local configuration file, which means no password policy, network ACL, or operator-side workaround fully remediates the weakness. Where such a flaw permits unauthenticated access — a common pattern with hard-coded credentials — it collapses several defensive layers at once.</p>
+<p>That distinction matters for anyone weighing this update against competing priorities. A configuration error can be worked around temporarily; a credential baked into the appliance image cannot. The only reliable remedy is upgrading to a fixed release.</p>
+<p>The affected product compounds the stakes. COP is a chokepoint: a network management platform that holds visibility over devices, topology, and operational data. Compromising the manager rather than an individual endpoint typically yields broader reach than compromising a single switch or access point, and the sensitive information HPE references is exactly the sort of material worth exfiltrating.</p>
+<h4>Four-step remediation checklist for on-prem deployments</h4>
+<ol>
+<li><strong>Confirm your version.</strong> Check the installed release of Networking Central On-Premises against the affected-version list in HPE's advisory, and record whether your deployment is on-premises, cloud, or hybrid.</li>
+<li><strong>Apply the vendor fix.</strong> Upgrade to the fixed version specified by HPE for both flaws. Because CVE-2026-137285 involves credentials compiled into the product, schedule the upgrade rather than relying on compensating controls.</li>
+<li><strong>Rotate and audit credentials.</strong> After patching, change any administrative and integration credentials that authenticate to or from the appliance, and review authentication and configuration-change logs for anomalous activity going back as far as retention allows.</li>
+<li><strong>Limit exposure in the interim.</strong> Until the patch is applied, restrict management-plane access to a trusted administrative network or jump host, disable unnecessary external reachability, and monitor for unexpected console or API logins. These steps reduce attack surface but do not fix CVE-2026-137285 itself — only the upgrade does.</li>
+</ol>
+<p>No public proof-of-concept or active exploitation of these flaws was mentioned in The Hacker News report reviewed for this article; that absence of reporting is not confirmation that none exists. Maximum-rated flaws in widely deployed management software are routinely targeted once details are public. For teams running COP on-premises, this is a this-week fix, not a next-cycle one — and HPE's advisory should be checked directly for the second CVE's identifier, full affected-version range, CVSS vector details, and any additional guidance before work begins.</p>
+<hr>
+<p><strong>一套本機網絡管理設備存在兩項最高嚴重程度漏洞，理應列為本星期補丁工作的首要任務。</strong></p>
+<p>Hewlett Packard Enterprise（HPE）已發布保安更新，修補 HPE Networking Central On-Premises（COP）中的兩項漏洞，每項在 CVSS 評分制中均獲評為 10.0 分。據率先報道此事的 The Hacker News 報導，漏洞若被成功利用，攻擊者可能接管受影響設備，並存取其上儲存的敏感資料。</p>
+<p>兩項漏洞中的首項編號為 CVE-2026-137285（CVSS 10.0），被描述為硬編碼憑證（hard-coded credentials）漏洞。第二項 CVE 編號及其具體漏洞機制，在撰稿時可得的資料中並未完全披露；使用 COP 的機構應以 HPE 官方保安通告作為權威參考，以取得完整受影響及已修復版本清單。</p>
+<h4>為何硬編碼憑證會改變輕重緩急</h4>
+<p>管理設備獲得 CVSS 滿分向來令人關注，但首項漏洞的性質令這一次更難延後處理。硬編碼憑證存在於產品程式碼之內，而非本地配置檔案，這意味著任何密碼政策、網絡 ACL 或營運方的權宜措施都無法完全彌補該弱點。當這類漏洞容許未經身份驗證的存取——硬編碼憑證漏洞常見的模式——便會一次性瓦解多層防禦。</p>
+<p>這個分別對於評估本次更新與其他優先事項的團隊至關重要。配置錯誤尚可暫時繞過；硬編碼於設備映像（image）內的憑證則無從規避。唯一可靠的補救方法是升級至已修復版本。</p>
+<p>受影響產品本身亦加劇了風險。COP 是一個關鍵瓶頸：該網絡管理平台對設備、網絡拓撲及運行數據具備全面視野。攻破管理平台所帶來的影響範圍，通常遠超攻破單一端點，而 HPE 所指的敏感資料，正是值得竊取外泄的那類資訊。</p>
+<h4>本機部署四步補救清單</h4>
+<ol>
+<li><strong>確認版本。</strong> 將已安裝的 Networking Central On-Premises 版本與 HPE 通告中的受影響版本清單核對，並記錄部署屬本機（on-premises）、雲端抑或混合模式。</li>
+<li><strong>套用官方修復。</strong> 按 HPE 指定，將兩項漏洞一併升級至已修復版本。由於 CVE-2026-137285 涉及編譯進產品內的憑證，應預先排定升級時間表，而非依賴補償性控制措施（compensating controls）。</li>
+<li><strong>輪換及審核憑證。</strong> 完成補丁後，更換所有與該設備雙向身份驗證的管理及整合憑證，並在保留期限容許的範圍內，盡量回顧認證及配置變更日誌，查找異常活動。</li>
+<li><strong>過渡期內限制暴露面。</strong> 在補丁套用之前，將管理平面（management plane）的存取限制於受信任的管理網絡或 jump host，停用不必要的對外連通性，並監控任何意外的 console 或 API 登入。這些步驟可收窄攻擊面，但並不能修補 CVE-2026-137285 本身——唯有升級方能解決。</li>
+</ol>
+<p>本文撰寫時參考的 The Hacker News 報道並未提及這些漏洞存在公開的概念驗證（proof-of-concept）或已遭主動利用；惟缺乏相關報導並不等同確認漏洞未被利用。廣泛部署的管理軟件一旦漏洞詳情公開，最高評分漏洞往往即成為常見攻擊目標。對於本機運行 COP 的團隊而言，這是本星期必須完成的修補，而非留待下一個週期處理——動手之前，務必直接查閱 HPE 官方通告，以確認第二個 CVE 的編號、完整受影響版本範圍、CVSS vector 詳情及任何額外指引。</p>
+<p><a href="https://thehackernews.com/2026/12/hpe-patches-two-100-rated-flaws-that.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
