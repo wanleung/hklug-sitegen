@@ -1,0 +1,38 @@
+Date: 2026-12-03 22:27:00
+Author: HKLUG Team
+Title: A 21-year-old Linux bug lets crafted IPv6 packets slip past your firewall
+Content:
+<p>A critical Linux kernel vulnerability that has lain dormant in the networking stack for nearly 21 years could let remote attackers walk past firewall rules using specially crafted IPv6 packets, BleepingComputer reported on 21 May 2026.</p>
+<p>The practical consequence is the alarming part: on affected systems, administrators' firewall rules effectively become advisory settings for the traffic that matters most. Packets built to exploit the flaw can pass through rules that were explicitly written to block them, undermining one of the most fundamental assumptions of Linux network security.</p>
+<p><strong>A bug old enough to drink</strong></p>
+<p>The flaw's age is the story's hook, but its persistence is the risk. Code of this vintage has been carried forward through dozens of kernel releases, inherited by every distribution built on top of it, and largely untouched because packet-filtering logic in this path was treated as stable and well-exercised. BleepingComputer notes that the issue has been rated critical.</p>
+<p>Crucially, the bypass lives inside netfilter itself — the packet-interpretation layer beneath both nftables and the older iptables tooling — rather than in any one tool's rule syntax. That means firewall rules are only as trustworthy as the code interpreting them, and until that code is updated, every host filtering IPv6 traffic through the kernel's netfilter machinery is potentially in scope, regardless of distribution or hardware generation.</p>
+<p>The story is also a reminder of a broader pattern in kernel security: the packet-processing code that sits on the hot path of every networked machine tends to be undertested relative to its exposure, and flaws discovered there can survive for years simply because nobody is looking.</p>
+<p><strong>What operators should do now</strong></p>
+<p>For teams running nftables or iptables in production, the response breaks down into four prioritised steps:</p>
+<ol>
+<li><strong>Patch the kernel first.</strong> Update the kernel package across affected hosts and schedule reboots. No amount of rule tweaking substitutes for the upstream fix.</li>
+<li><strong>Verify the reboot actually landed.</strong> This is the most common real-world gap: the patched package is installed on disk, but the running kernel is still the old one. Confirm with <code>uname -r</code> after reboot that the booted kernel matches the updated package.</li>
+<li><strong>Review IPv6 exposure.</strong> Inventory which hosts accept IPv6 traffic and whether firewall rules are being relied on as the sole control for that traffic. Dual-stacked or IPv6-only segments deserve particular attention.</li>
+<li><strong>Don't treat rule changes as a stopgap.</strong> Rewriting rules on an unpatched kernel does not close the hole, because the bypass happens at a layer below the rules themselves.</li>
+</ol>
+<p>This is exactly the class of fix that tends to slip through change-management cracks: a kernel update that requires a maintenance window, sitting behind firewall rules that look fine on paper. Any team running dual-stacked nftables or iptables fleets should treat reboot verification as a distinct, tracked task rather than an assumption.</p>
+<p>The full details, including the specific affected versions and patch status across distributions, are laid out in BleepingComputer's report.</p>
+<hr>
+<p>BleepingComputer 於 2026 年 5 月 21 日報導，Linux kernel 中一項嚴重漏洞已在網絡堆疊中潛伏近 21 年，遠端攻擊者可藉此透過精心構造的 IPv6 封包繞過防火牆規則。</p>
+<p>真正令人憂慮的是其實際後果：在受影響的系統上，管理員所設定的防火牆規則，實際上對最重要的流量形同「建議性設定」。專門利用此漏洞構造的封包，可以穿越那些明確編寫來阻擋它們的規則，動搖了 Linux 網絡安全最根本的假設之一。</p>
+<p><strong>一項「夠年齡可以飲酒」的 bug</strong></p>
+<p>漏洞的年齡是這則報導的焦點，但其長期存在才是風險所在。這類年份的代碼經歷了數十個 kernel 發佈版本一路延續，被每一款建基於其上的發行版所繼承，而且基本上無人觸碰——因為此路徑中的封包過濾邏輯一直被視為穩定且經過充分考驗。BleepingComputer 指出，該問題已被評定為嚴重（critical）。</p>
+<p>關鍵在於，繞過機制存在於 netfilter 本身——即位於 nftables 及較舊的 iptables 工具之下的封包解析層——而非任何單一工具的規則語法。這意味著防火牆規則是否可信，取決於解析它們的代碼；在該代碼更新之前，所有透過 kernel 的 netfilter 機制過濾 IPv6 流量的主機都可能在受影響範圍之內，不論發行版或硬件世代。</p>
+<p>這則報導亦提醒了 kernel 安全中一個更廣泛的模式：位於每部聯網機器熱路徑（hot path）上的封包處理代碼，相對於其暴露面往往測試不足，而在此處發現的漏洞可能存活多年，只因根本沒有人在看。</p>
+<p><strong>營運者現階段應做的事</strong></p>
+<p>對於在生產環境使用 nftables 或 iptables 的團隊，應對措施可分為四個優先步驟：</p>
+<ol>
+<li><strong>先為 kernel 打補丁。</strong> 在所有受影響主機上更新 kernel 軟件包，並安排重新啟動時間。無論如何微調規則，都不能取代上游（upstream）的修復。</li>
+<li><strong>確認重新啟動確實生效。</strong> 這是最常見的實際落差：已修補的軟件包雖已安裝在磁碟上，但運行中的 kernel 仍是舊版本。重新啟動後以 <code>uname -r</code> 確認已啟動的 kernel 與已更新的軟件包相符。</li>
+<li><strong>檢視 IPv6 暴露面。</strong> 盤點哪些主機接收 IPv6 流量，以及是否僅依賴防火牆規則作為該流量的唯一管控手段。雙堆疊（dual-stack）或僅 IPv6 的網段尤其需要留意。</li>
+<li><strong>不要把修改規則當作權宜之計。</strong> 在未修補的 kernel 上重寫規則並不能封堵漏洞，因為繞過行為發生在規則本身的下層。</li>
+</ol>
+<p>這正是那類容易從變更管理（change-management）縫隙中滑落的修復工作：一項需要維護時段的 kernel 更新，卻排在那些紙面上看似正常的防火牆規則之後。任何運行雙堆疊 nftables 或 iptables 主機群的團隊，都應把重新啟動驗證當作一項獨立且須跟進的任務，而非視為理所當然。</p>
+<p>包括各發行版具體受影響版本及補丁狀態在內的完整細節，已詳列於 BleepingComputer 的報導中。</p>
+<p><a href="https://www.bleepingcomputer.com/news/security/critical-21-year-old-linux-flaw-lets-hackers-bypass-firewall-rules/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
