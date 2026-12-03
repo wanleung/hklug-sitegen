@@ -1,0 +1,50 @@
+Date: 2026-12-03 18:35:00
+Author: HKLUG Team
+Title: Researchers Disclose Three Zero-Click Chains Targeting Microsoft 365 Copilot Email
+Content:
+<p>Security researchers have disclosed three attack chains — collectively named <strong>ReLeak</strong> — that defeat prompt-injection protections in Microsoft 365 Copilot and could let an attacker extract confidential content from internal emails without any click, reply, or consent from the person whose mailbox is being read. BleepingComputer reported the findings on December 3.</p>
+<p>That zero-click property is what sets the research apart. Conventional mailbox-exfiltration attacks still depend on a victim opening a message, approving a prompt, or running something. Here, the assistant does the reading on the attacker's behalf.</p>
+<h4>Three routes in — details still thin</h4>
+<p>The disclosure covers three distinct chains. What is available in current reporting is the shape they share rather than a per-technique breakdown: each route gets attacker-controlled instruction material into Copilot's retrieval pipeline, then coerces that pipeline into surfacing email content the requester should not see and returning it outward. Full per-technique write-ups have not yet been published, so the specific entry vector for each chain — and how much attacker setup each one needs — should be treated as pending rather than reconstructed.</p>
+<p>The distinction that matters for security teams is <em>which layer breaks</em>. ReLeak targets the instruction-handling and filtering logic sitting in front of retrieval: the guardrails deciding what the model may act on and return. It is not reported as a failure of Copilot's underlying data-access controls — sensitivity labels, mailbox permissions, and grounding checks are not shown to be defeated. An attacker who is filtered out at the instruction layer can still be blocked at the authorisation layer, and conflating the two would misread the finding.</p>
+<p>Two critical details remain unstated and should not be assumed:</p>
+<ul>
+<li><strong>Attacker preconditions.</strong> Whether the chains need tenant membership, mail-sending ability, a specific role, or nothing at all is the biggest single determinant of severity — and it is undefined in what has been published so far.</li>
+<li><strong>Microsoft's response.</strong> There is no confirmation that the researchers contacted Microsoft, that a patch has shipped, or that the vendor has commented. Administrators should watch the Microsoft 365 message centre rather than treat this as either fixed or unaddressed.</li>
+</ul>
+<h4>Why it is architectural, not just a bug</h4>
+<p>Any retrieval-augmented assistant holding standing privilege over a corpus is, by construction, a search oracle over that corpus. Its safety depends on controls layered in front of retrieval rather than on the retrieval boundary itself — a design property shared by enterprise AI assistants well beyond one product. The sensible posture is to treat a Copilot-like deployment as you would an exposed internal API: assume probing, scope tightly, log aggressively.</p>
+<h4>Checks worth running this week</h4>
+<p>For Hong Kong organisations running or preparing a Copilot rollout, these reviews are worth prioritising:</p>
+<ul>
+<li><strong>Re-scope permissions.</strong> Confirm Copilot's effective access mirrors — and never exceeds — the user's own mailbox and SharePoint rights.</li>
+<li><strong>Inventory connectors.</strong> List every data source Copilot can retrieve from, and disable anything not required for launch.</li>
+<li><strong>Extend DLP to AI output.</strong> Ensure exfiltration rules cover Copilot responses, not just email and uploads.</li>
+<li><strong>Tighten conditional access.</strong> Restrict Copilot access to managed, compliant, and correctly labelled devices.</li>
+<li><strong>Audit label and retention inheritance.</strong> Verify that sensitive-mail labels survive retrieval and remain visible in assistant output.</li>
+</ul>
+<p>Attacker preconditions and Microsoft's response remain the two open questions that will determine how urgent this becomes. Both are worth tracking in follow-up reporting.</p>
+<hr>
+<p>資訊保安研究人員披露了三條攻擊鏈——統稱為 <strong>ReLeak</strong>——能夠繞過 Microsoft 365 Copilot 的 prompt injection 防護，攻擊者可在被閱讀郵箱的用戶完全沒有點擊、回覆或同意的情況下，擷取內部電郵中的機密內容。BleepingComputer 於 12 月 3 日報道了相關發現。</p>
+<p>正是這種零點擊特性使本項研究別具意義。傳統的郵箱資料竊取攻擊，仍須受害者開啟訊息、批准 prompt 或執行某些操作。但在本例中，由助手代攻擊者閱讀。</p>
+<h4>三條入侵途徑——細節仍然有限</h4>
+<p>是次披露涵蓋三條不同的攻擊鏈。現有報道所披露的是它們共有的攻擊模式，而非逐一拆解每種手法：每條途徑均將攻擊者可控的指令材料注入 Copilot 的 retrieval pipeline，再迫使該 pipeline 顯示請求者本不應看到的電郵內容，並將其對外返回。由於逐種手法的完整分析尚未發表，每條攻擊鏈的具體入侵向量——以及各自所需的攻擊者準備工作——應視為待確認，不應自行推測重構。</p>
+<p>對保安團隊而言，關鍵的區別在於<em>哪一個層面被攻破</em>。ReLeak 針對的是 retrieval 之前的指令處理及過濾邏輯：即決定模型可據以行動及返回內容的 guardrails。報道並未指 Copilot 底層的資料存取控制失效——sensitivity labels、郵箱權限及 grounding checks 並未顯示被繞過。在指令層被過濾的攻擊者，仍可能在授權（authorisation）層被攔截，將兩者混為一談將誤解是次發現。</p>
+<p>以下兩項關鍵細節仍未說明，不應假設：</p>
+<ul>
+<li><strong>攻擊者前置條件。</strong> 攻擊鏈是否需要 tenant membership、發送電郵能力、特定角色，抑或完全不需要，是決定嚴重程度的最重要單一因素——而目前發表的內容均未界定。</li>
+<li><strong>Microsoft 的回應。</strong> 現時沒有確認研究人員是否已聯絡 Microsoft、修補程式是否已發布，或廠商是否作出回應。管理員應留意 Microsoft 365 message centre，而非將此事視為已修正或未獲處理。</li>
+</ul>
+<h4>為何這是架構性問題，而不僅是漏洞</h4>
+<p>任何對資料庫（corpus）持有常設權限的 retrieval-augmented 助手，按其構造本質就是該資料庫的 search oracle。其安全性取決於疊加在 retrieval 之前的控制措施，而非 retrieval 邊界本身——這是廣泛存在於企業 AI 助手的設計特性，絕非單一產品獨有。合理的做法，是將類似 Copilot 的部署視為一個暴露的內部 API：假設會遭 probing，嚴格限定範圍，積極記錄日誌。</p>
+<h4>本週值得執行的檢查</h4>
+<p>對於正在運行或準備推出 Copilot 的香港機構，以下審視工作應優先處理：</p>
+<ul>
+<li><strong>重新界定權限範圍。</strong> 確認 Copilot 的實際存取權限與用戶本身的郵箱及 SharePoint 權限一致——且絕不超出。</li>
+<li><strong>盤點 connectors。</strong> 列出 Copilot 可進行 retrieval 的所有資料來源，停用一切並非啟動所必需的項目。</li>
+<li><strong>將 DLP 擴展至 AI 輸出。</strong> 確保資料外洩（exfiltration）規則涵蓋 Copilot 的回應，而不只是電郵及上傳內容。</li>
+<li><strong>收緊 conditional access。</strong> 將 Copilot 存取限制於受管理、合規及已正確標籤的裝置。</li>
+<li><strong>審核標籤及保留期限的繼承。</strong> 驗證敏感郵件標籤在 retrieval 後仍獲保留，並在助手輸出中清晰可見。</li>
+</ul>
+<p>攻擊者前置條件及 Microsoft 的回應，仍是決定此事緊迫程度的兩個未解問題。兩者均值得在後續報道中持續跟進。</p>
+<p><a href="https://www.bleepingcomputer.com/news/security/zero-click-attacks-in-microsoft-365-copilot-enabled-data-theft/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
