@@ -1,0 +1,55 @@
+Date: 2026-12-03 22:21:00
+Author: HKLUG Team
+Title: Firewall Blind Spot: A 21-Year-Old Netfilter Bug Lets Crafted IPv6 Traffic Straight Through
+Content:
+<hr />
+<p>A flaw that has quietly sat in the Linux kernel's networking stack for roughly 21 years can allow a remote attacker to push crafted IPv6 traffic straight past stateful firewall rules — reaching services those rules were explicitly configured to block.</p>
+<p>Tracked as <strong>CVE-2026-139281</strong>, the vulnerability affects Netfilter connection tracking (conntrack), the kernel subsystem responsible for remembering which network flows are legitimate so firewall policy can be applied consistently. Red Hat has assigned it a CVSS score of <strong>9.1 out of 10</strong>, reflecting remote exploitation with no credentials required and no user interaction of any kind, according to The Hacker News.</p>
+<h4>How the bypass works</h4>
+<p>In plain terms, conntrack misclassifies a carefully crafted, fragmented IPv6 packet. Because the subsystem fails to associate the fragment with the flow it belongs to, the packet does not match the rules that would normally drop it — and it is delivered to the target service anyway.</p>
+<p>The practical effect is that a firewall configured to block access to, say, an internal admin endpoint or a database port can be silently circumvented from the network side. The rules are still in place; the enforcement layer beneath them is not doing what the policy assumes.</p>
+<h4>Who is actually exposed</h4>
+<p>The bug's severity headline outruns its blast radius, and exposure is conditional rather than universal. Three preconditions must all hold before a host is at risk:</p>
+<ol>
+<li><strong>Fragmented IPv6 traffic must be able to reach the host</strong> — systems without IPv6 enabled, or with fragment filtering applied upstream, are effectively out of scope.</li>
+<li><strong>Netfilter conntrack must be processing that traffic</strong> — the misclassification happens inside this subsystem specifically.</li>
+<li><strong>The kernel must be unpatched</strong> — a fixed kernel closes the path entirely.</li>
+</ol>
+<p>Administrators can use that list as a self-assessment checklist rather than treating the 9.1 rating as a blanket alarm.</p>
+<h4>What to do</h4>
+<p>The recommended sequence is straightforward:</p>
+<ul>
+<li><strong>Patch first.</strong> Apply vendor kernel updates as a priority as distribution advisories publish. Per-distro fixed-version details were not yet consolidated at the time of writing, so vendor advisory pages are worth watching closely.</li>
+<li><strong>Verify second.</strong> Do not assume firewall rules are enforcing what the policy document says. Test actual reachability of blocked services from an external vantage point, particularly over IPv6.</li>
+<li><strong>Mitigate if patching is delayed.</strong> Filter fragmented IPv6 traffic from untrusted networks at the edge until a fixed kernel is deployed.</li>
+</ul>
+<h4>Why it matters</h4>
+<p>The age of the defect is arguably the story in itself. Two decades inside a subsystem that has been extended repeatedly suggests the affected code path was rarely stress-tested — a reminder that foundational networking code carries latent assumptions that only surface when someone deliberately probes them.</p>
+<p>It also sharpens a point about trust boundaries: firewall policy is only ever as strong as the kernel subsystem enforcing it. An organisation can invest heavily in rule review and segmentation design, yet still be exposed if the enforcement layer beneath misreads traffic.</p>
+<p>For IT teams anywhere running dual-stack or IPv6-enabled infrastructure — increasingly common in cloud, ISP, and enterprise environments — the practical takeaway is to confirm whether fragmented IPv6 can reach production hosts, check whether those kernels are current, and treat firewall verification as an active test rather than a documentation assumption.</p>
+<hr>
+<p>一個在 Linux kernel 網絡堆疊中悄然存在約21年的漏洞，可讓遠端攻擊者繞過 stateful 防火牆規則，將精心構造的 IPv6 流量直接送入——接觸到那些規則本來明確設定要封鎖的服務。</p>
+<p>該漏洞編號為 <strong>CVE-2026-139281</strong>，影響 Netfilter connection tracking（conntrack），即 kernel 負責記錄哪些網絡流屬正當流量、以便防火牆 policy 得以一致執行的 subsystem。據 The Hacker News 報道，Red Hat 對其評分為 CVSS <strong>9.1 分（滿分10分）</strong>，反映其可經遠端利用、毋須任何憑證，亦毋須用戶任何形式的互動。</p>
+<h4>繞過機制如何運作</h4>
+<p>簡單而言，conntrack 將一個精心構造的 fragmented IPv6 packet 誤判分類。由於該 subsystem 未能將此 fragment 與其所屬的 flow 關聯起來，該 packet 便不會觸發原本應將其丟棄的規則——最終仍被送達目標服務。</p>
+<p>實際後果是：一個設定為封鎖（例如）內部管理介面或資料庫端口的防火牆，可從網絡端被悄然繞過。規則依然存在；但其下方的 enforcement layer 並未如 policy 所假設般運作。</p>
+<h4>究竟哪些系統受影響</h4>
+<p>該漏洞的評分或有誇大其實際影響之嫌，其暴露與否是有條件而非普遍的。主機要陷入風險，必須同時符合以下三個前提：</p>
+<ol>
+<li><strong>Fragmented IPv6 流量必須能到達主機</strong>——未啟用 IPv6 的系統，或上游已施加 fragment 過濾的系統，基本上不在影響範圍之內。</li>
+<li><strong>Netfilter conntrack 必須正在處理該流量</strong>——誤判分類正是發生在此 subsystem 內部。</li>
+<li><strong>Kernel 必須尚未修補</strong>——已修復的 kernel 會將此途徑完全封閉。</li>
+</ol>
+<p>管理員可將上述清單用作自我評估 checklist，而非將 9.1 評分視為全面告警。</p>
+<h4>應對措施</h4>
+<p>建議的處理次序相當清晰：</p>
+<ul>
+<li><strong>先修補。</strong> 隨各 distribution 發出通告，應優先套用 vendor kernel 更新。撰稿時各 distribution 的修復版本資料尚未整合，因此值得密切留意 vendor advisory 頁面。</li>
+<li><strong>再驗證。</strong> 不要假設防火牆規則正在執行 policy 文件所述的一切。應從外部視角測試被封鎖服務的實際可達性，尤其是經 IPv6 途徑。</li>
+<li><strong>如修補延遲則先緩解。</strong> 在部署修復 kernel 之前，於網絡邊緣過濾來自不可信網絡的 fragmented IPv6 流量。</li>
+</ul>
+<h4>為何值得關注</h4>
+<p>此缺陷的「年資」本身已可謂新聞焦點。一個 subsystem 經歷多年反覆擴展，相關程式碼路徑卻長達二十年未經充分壓力測試——提醒我們基礎網絡程式碼中藏有 latent assumptions，只有當有人刻意探測時才會浮現。</p>
+<p>它同時突顯了一點關於 trust boundary 的問題：防火牆 policy 的強度，從來不會超過執行它的 kernel subsystem。機構即使在規則審核和 segmentation 設計上大量投入，若下方的 enforcement layer 誤讀流量，仍可能暴露於風險之中。</p>
+<p>對於任何運行 dual-stack 或啟用 IPv6 基礎設施的 IT 團隊——這在 cloud、ISP 及企業環境中日趨普遍——實際要點是：確認 fragmented IPv6 能否到達生產主機、檢查 kernel 是否為最新版本，並將防火牆驗證視為一項主動測試，而非文件上的假設。</p>
+<p><a href="https://thehackernews.com/2026/12/critical-21-year-old-linux-kernel-flaw.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
