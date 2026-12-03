@@ -1,0 +1,46 @@
+Date: 2026-12-03 01:25:00
+Author: HKLUG Team
+Title: Autonomous AI Agent Came for Perplexity's Bedrock Credentials and Left Empty-Handed
+Content:
+<h3>Autonomous AI Agent Came for Perplexity's Bedrock Credentials and Left Empty-Handed</h3>
+<p>An autonomous AI agent — software given a goal and left to plan, probe and retry without a human driving each step — went after Perplexity's Amazon Bedrock cloud credentials, BleepingComputer reports. BleepingComputer is currently the only public source for this account. The attempt failed: no credentials were compromised and no Bedrock access was obtained, the report states.</p>
+<p>That failed outcome is context. The story is the method — machine-speed, self-directed planning and retry — and what it signals for how cloud intrusions will look when the operator is software rather than a person.</p>
+<h4>What happened</h4>
+<p>BleepingComputer reports that the attacker's objective was credentials granting access to advanced AI models through Amazon Bedrock, Amazon Web Services' managed service for foundation models.</p>
+<p>The pressure came from an autonomous agent: given a goal, left to plan, probe and retry without a human driving each step. For defenders, that distinction changes the tempo and shape of the activity an intrusion-detection team should expect to see.</p>
+<p>Cloud credentials that unlock Bedrock are, in practical terms, a resaleable commodity — high-capacity model inference can be monetised directly or quietly consumed by a third party. That gives an attacker a clear incentive to keep trying even against a target that pushes back, and it is why AI-model entitlements are increasingly treated as crown-jewel secrets alongside production database keys rather than routine configuration values. Perplexity did not lose any.</p>
+<h4>Why it matters to defenders</h4>
+<p>The most valuable lessons from the incident are the least glamorous kind. There is no novel exploit chain to patch; the defence reduces to disciplined credential hygiene, applied with an awareness that the adversary may not be human.</p>
+<p>Four controls stand out:</p>
+<ul>
+<li><strong>Secret scanning.</strong> Repository and pipeline scanning for embedded access keys, tokens and connection strings remains the cheapest first line of defence. Credentials committed once rarely stay contained.</li>
+<li><strong>Short-lived, scoped credentials.</strong> Replacing long-lived access keys with temporary tokens that expire automatically narrows the window in which a stolen value is useful, and limits what a single leaked secret can reach.</li>
+<li><strong>Least privilege.</strong> Roles should grant only the specific Bedrock models, regions and actions a workload actually needs, rather than broad administrative rights that make one compromise sufficient for full model access.</li>
+<li><strong>Anomaly detection tuned for non-human pacing.</strong> Defenders should be alert to high request volumes, rapid retries and machine-regular intervals — behaviour a human intruder would be unlikely to produce and that conventional baselines may smooth over. Agentic attackers also change the economics of detection: machine-regular pacing can slip past human-calibrated behavioural baselines, and attacker fatigue no longer bounds retries as it once did.</li>
+</ul>
+<p>One additional AWS-specific control is worth calling out: enforcing <strong>IMDSv2</strong>, the versioned instance-metadata endpoint, on EC2 workloads. Requiring session-oriented requests to the metadata service blocks a well-worn path whereby code execution on a host is converted into temporary cloud credentials. For teams running containerised or compute-heavy AI workloads, it is among the single most actionable steps available.</p>
+<h4>The bigger picture</h4>
+<p>Fully agentic attacks are still new enough that each documented case helps shape defensive playbooks — not because a new vulnerability surfaced here, but because the operator's pacing and persistence are new. The credential-exposure surface described above is common to any team running workloads on shared cloud platforms, including those in Hong Kong, where the practical response is the same checklist: scan for secrets, shorten credential lifetimes, constrain IAM roles to the minimum required, and monitor for activity that moves faster than any person could.</p>
+<p>BleepingComputer published its account of the failed attack; Perplexity has not issued a separate primary disclosure as of this writing, and further details may emerge if it does.</p>
+<hr>
+<h3>自主 AI Agent 瞄準 Perplexity 的 Bedrock 憑證　最終無功而還</h3>
+<p>據 BleepingComputer 報道，一個自主 AI agent——即一經設定目標便可自行規劃、偵測及重試、無需人類逐步主導的軟件——鎖定了 Perplexity 的 Amazon Bedrock 雲端憑證。BleepingComputer 目前是該事件唯一公開的資料來源。報告指出，該次嘗試最終失敗：沒有任何憑證被盜取，亦未取得 Bedrock 的存取權限。</p>
+<p>攻擊失敗只是背景。事件的重點在於其手法——以機器速度進行的自主規劃與重試——以及這預示著當入侵操作者由人變成軟件時，雲端入侵將會以何種形態出現。</p>
+<h4>事件經過</h4>
+<p>BleepingComputer 報道稱，攻擊者的目標是能夠透過 Amazon Bedrock 存取進階 AI 模型的憑證。Amazon Bedrock 是 Amazon Web Services（AWS）為基礎模型提供的託管服務。</p>
+<p>壓力來自一個自主 agent：它獲設定目標後，便自行規劃、偵測及重試，全程無需人類主導每一步。對防守方而言，這一點改變了入侵偵測團隊應預期的活動節奏與形態。</p>
+<p>能解鎖 Bedrock 的雲端憑證，實際上等同一種可轉售的商品——高容量模型推論既可直接變現，亦可由第三方悄然消耗。這令攻擊者有明確動機，即使面對會反制的目標仍持續嘗試；亦正因如此，AI 模型的存取權限日益被視為與生產資料庫憑證同級的「皇冠明珠」機密，而非一般的設定參數。Perplexity 沒有損失任何憑證。</p>
+<h4>對防守方的啟示</h4>
+<p>本事件最寶貴的教訓，恰恰是最不起眼的那種。沒有需要修補的新漏洞鏈；防禦歸結為有紀律的憑證管理，同時須意識到敵方可能並非人類。</p>
+<p>四項重點防禦措施值得關注：</p>
+<ul>
+<li><strong>Secret scanning。</strong> 對 repository 及 pipeline 進行掃描，尋找內嵌的 access key、token 及 connection string，始終是最廉價的第一道防線。憑證一旦被 commit，很少能被完全局限。</li>
+<li><strong>短壽命、範圍受限的憑證。</strong> 以自動過期的臨時 token 取代長壽命 access key，可縮短被盜值仍有用的時間窗口，並限制單一洩漏機密所能觸及的範圍。</li>
+<li><strong>最小權限原則。</strong> 角色只應授予工作負載實際需要的特定 Bedrock 模型、region 及操作，而非廣泛的管理權限——後者會令一次失陷即足以取得完整模型存取權。</li>
+<li><strong>針對非人類節奏調校的異常偵測。</strong> 防守方應對高請求量、快速重試及機器般規律的間隔保持警覺——這類行為人類入侵者不太可能產生，而傳統基線亦可能將其平滑忽略。Agentic 攻擊者同時改變了偵測的經濟學：機器般規律的節奏可以避開為人類校準的行為基線，而攻擊者的疲勞亦不再像從前一樣限制重試次數。</li>
+</ul>
+<p>另有一項針對 AWS 的措施值得特別提出：在 EC2 工作負載上強制執行 <strong>IMDSv2</strong>，即帶版本控制的 instance metadata endpoint。要求向 metadata 服務發出以 session 為基礎的請求，可阻斷一條常用的路徑——攻擊者藉此將主機上的 code execution 轉化為臨時雲端憑證。對於運行 containerised 或運算密集型 AI 工作負載的團隊而言，這是最切實可行的單一步驟之一。</p>
+<h4>更宏觀的圖景</h4>
+<p>完全 agentic 的攻擊仍然新穎，每宗有紀錄的案例都有助塑造防禦 playbook——原因並非事件中出現了新漏洞，而是操作者的節奏與持久性是新的。上述的憑證暴露面，對於任何在共享雲端平台上運行工作負載的團隊都屬常見，香港的團隊亦不例外；實際應對措施都是同一份清單：掃描 secret、縮短憑證壽命、將 IAM 角色限制在最低必需範圍，並監察速度快於任何人類所能達到的活動。</p>
+<p>BleepingComputer 已刊登其對這次失敗攻擊的報導；截至本文撰寫時，Perplexity 尚未發出獨立的一手披露，若日後作出披露，或有更多細節浮現。</p>
+<p><a href="https://www.bleepingcomputer.com/news/security/autonomous-ai-attack-targeted-perplexity-to-steal-cloud-credentials/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
