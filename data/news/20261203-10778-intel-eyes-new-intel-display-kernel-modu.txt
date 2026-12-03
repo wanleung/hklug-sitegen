@@ -1,0 +1,39 @@
+Date: 2026-12-03 15:22:00
+Author: HKLUG Team
+Title: Intel Eyes New intel-display Kernel Module to End Display-Code Duplication Between i915 and Xe
+Content:
+<p>```</p>
+<p>Intel engineers have circulated a patch series that would introduce a new Linux kernel module, <code>intel-display</code>, pulling the display-pipeline code out of both the long-serving <code>i915</code> driver and the newer <code>Xe</code> driver into a single shared home. The proposal, reported by Phoronix, is still at mailing-list review stage: nothing has been merged, and administrators running Intel-hardware fleets have no action to take today.</p>
+<h4>Two drivers, one display stack — maintained twice</h4>
+<p>Linux machines with Intel graphics are, in practice, served by two drivers. <code>i915</code> is the legacy workhorse that has carried Intel's integrated and discrete graphics through many kernel cycles. <code>Xe</code> is its modern successor, built on a cleaner architecture and targeted at newer hardware generations. Different as the two designs are, each carries its own implementation of the same underlying display output logic — the layer that actually drives panels, connectors and modesetting.</p>
+<p>The <code>intel-display</code> proposal would lift that common code into one module. Under it, <code>i915</code> and <code>Xe</code> would each retain only the code specific to their own rendering and media work, handing display handling to the shared module. Put simply: instead of maintaining two parallel copies of the display driver, the kernel would maintain one.</p>
+<p>The scope is deliberately narrow. This is a code-consolidation effort — explicitly not a security fix, and not a resolution of Intel's long-running dual-driver situation. Both drivers would continue to exist side by side; only their shared middle layer would be unified.</p>
+<h4>Early days: what to watch</h4>
+<p>Because the series is posted for review, the module's name, its internal boundaries, the file scope and the kernel release it might target are all unsettled. Threads on <code>dri-devel</code> and related lists frequently produce significant rework — or abandonment — before a series lands, and no target kernel version has been committed at this point. IT teams tracking Intel graphics behaviour should treat the current posting as a proposal to watch rather than a scheduled change; a follow-up would be warranted if the series is merged, substantially revised, or given a target release.</p>
+<p>Patch authorship and the precise timeline should be verified against the cover letter on the LKML/<code>dri-devel</code> thread, as mailing-list discussion may have moved on since Phoronix's 3 December report.</p>
+<h4>Packaging impact: the real near-term concern</h4>
+<p>For IT managers overseeing Ubuntu, Fedora and Red Hat Enterprise Linux fleets with Intel hardware, the near-term question is not the refactoring itself but what a separately loaded display module would mean at packaging time. This section is general analysis of how distributions handle kernel modules, not a claim drawn from the source report.</p>
+<p>Any change that splits display code into its own module touches several packaging-sensitive areas: the <code>modules.dep</code> dependency file and module load ordering, the initramfs that must bring up display early during boot (early KMS), and the logic distributions use to select between <code>i915</code> and <code>Xe</code> for a given hardware generation. Downstream maintainers must also weigh whether such changes are worth backporting into long-term-support or vendor-maintained kernels, or whether to wait for upstream stabilisation.</p>
+<p>Packagers at Ubuntu, Fedora and RHEL rebuild and test kernel module layouts for every upstream change of this kind, and dual-driver selection is an area where upgrade regressions have historically surfaced. Since the series is unmerged, however, no distribution has announced packaging plans tied to it.</p>
+<h4>Why it matters</h4>
+<p>The overlap between <code>i915</code> and <code>Xe</code> has been a recurring source of duplicated maintenance and of occasional behavioural divergence between the two drivers. Unifying the display layer would cut that duplication and could mean future display fixes land in one place instead of two — a benefit for both upstream developers and downstream maintainers.</p>
+<p>For now, this remains a proposal in review. The community will be watching the <code>dri-devel</code> thread for revisions, an agreed module boundary and, eventually, a target kernel release — the milestones that would turn this cleanup into something distributions need to plan around.</p>
+<p><em>Source: Phoronix, <a href="https://www.phoronix.com/news/Intel-Display-Linux-Driver">"Intel Engineers Working On Creating New Intel-Display Kernel Module"</a>.</em></p>
+<hr>
+<p>Intel 工程師已發出一組 patch series，建議引入新的 Linux kernel 模組 <code>intel-display</code>，將顯示管線（display pipeline）代碼從服役已久的 <code>i915</code> driver 以及較新的 <code>Xe</code> driver 中抽出，統一置於單一共用模組。據 Phoronix 報道，該建議目前仍處於 mailing-list 審閱階段：尚未有任何內容合併，管理 Intel 硬件機隊的管理員現階段無需採取任何行動。</p>
+<h4>兩個 driver，一套顯示堆疊——卻要維護兩次</h4>
+<p>實際上，配備 Intel 圖形的 Linux 電腦由兩個 driver 負責驅動。<code>i915</code> 是傳統主力，多年來支撐 Intel 整合及獨立圖形跨越多個 kernel 版本周期。<code>Xe</code> 是其現代接班人，基於更清晰的架構而建，針對較新的硬件世代。兩者設計雖大相逕庭，各自卻都實作了同一套底層顯示輸出邏輯——即真正驅動面板（panel）、連接器（connector）及 modesetting 的那一層。</p>
+<p><code>intel-display</code> 建議正是要將這部分共用代碼提升至單一模組。屆時，<code>i915</code> 與 <code>Xe</code> 各自只保留與自身渲染（rendering）及媒體處理相關的特定代碼，將顯示處理交予共用模組負責。簡單而言：kernel 不再維護兩份平行的顯示 driver，而是維護一份。</p>
+<p>建議範圍刻意收窄。這是一項代碼整合作業——明確並非安全修復，亦非 Intel 長期存在的雙 driver 狀態的解決方案。兩個 driver 將繼續並存；統一的只是它們共用的中間層。</p>
+<h4>初期階段：值得留意的事項</h4>
+<p>由於該 series 乃公開徵求審閱，模組名稱、內部邊界、檔案範圍以及可能針對的 kernel 版本均未有定案。<code>dri-devel</code> 及相關 mailing list 上的討論串，在 series 正式落地前經常引來大幅修改——甚至直接擱置——而目前亦未有確定的目標 kernel 版本。追蹤 Intel 圖形行為的 IT 團隊，應將目前的發帖視為有待觀察的提案，而非已排定的變更；若該 series 成功合併、獲大幅修訂或訂明目標 release，則值得作跟進報道。</p>
+<p>patch 作者及確切時間表，應以 LKML／<code>dri-devel</code> 討論串中的 cover letter 為準，因為 mailing list 討論可能已較 Phoronix 12 月 3 日的報道有所推進。</p>
+<h4>封裝影響：近期真正值得關注的問題</h4>
+<p>對於管理配備 Intel 硬件的 Ubuntu、Fedora 及 Red Hat Enterprise Linux 機隊的 IT 經理而言，近期的關鍵問題並非重構本身，而是獨立載入的顯示模組在封裝（packaging）階段會帶來甚麼影響。本節屬發行版處理 kernel 模組方式的一般性分析，並非源自原文報道的結論。</p>
+<p>任何將顯示代碼拆分為獨立模組的改動，都會牽涉多個對封裝敏感的範疇：<code>modules.dep</code> 依賴檔案及模組載入次序、須在開機早期啟動顯示功能的 initramfs（early KMS），以及各發行版在特定硬件世代上於 <code>i915</code> 與 <code>Xe</code> 之間作出選擇的邏輯。下游維護者亦須衡量此類改動是否值得 backport 至長期支援或廠商維護的 kernel，抑或應等待上游穩定後才跟進。</p>
+<p>Ubuntu、Fedora 及 RHEL 的封裝人員，每逢上游出現此類改動，均會重建及測試 kernel 模組布局，而雙 driver 選擇正是歷來容易出現升級回歸問題（regression）的範疇。不過，由於該 series 尚未合併，目前未有發行版宣布與其掛鉤的封裝計劃。</p>
+<h4>為何值得關注</h4>
+<p><code>i915</code> 與 <code>Xe</code> 之間的重疊，一直是重複維護及兩個 driver 偶爾出現行為分歧的來源。統一顯示層可削減這類重複，亦可望令日後的顯示修復只需落在一處而非兩處——對上游開發者及下游維護者同樣有利。</p>
+<p>現階段，這仍是一項審閱中的提案。社區將密切留意 <code>dri-devel</code> 討論串的修訂進展、商定的模組邊界，以及最終訂明的目標 kernel release——正是這些里程碑，會令這場清理工作變成各發行版須作規劃的事宜。</p>
+<p><em>資料來源：Phoronix，<a href="https://www.phoronix.com/news/Intel-Display-Linux-Driver">"Intel Engineers Working On Creating New Intel-Display Kernel Module"</a>。</em></p>
+<p><a href="https://www.phoronix.com/news/Intel-Display-Linux-Driver" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
