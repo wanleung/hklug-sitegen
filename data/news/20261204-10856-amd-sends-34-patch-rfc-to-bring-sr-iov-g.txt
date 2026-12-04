@@ -1,0 +1,32 @@
+Date: 2026-12-04 16:02:00
+Author: HKLUG Team
+Title: AMD Sends 34-Patch RFC to Bring SR-IOV GPU Virtualisation to AMDGPU
+Content:
+<p>AMD has published a request for comments (RFC) patch series comprising 34 patches that would introduce Physical Function (PF) SR-IOV host driver support to the AMDGPU Linux kernel graphics driver, according to Phoronix.</p>
+<p>The RFC is not a merge candidate in its current form. It is an early, community-facing statement of intent: a way to put a substantial design in front of kernel reviewers before the code settles. The functionality described targets the host side of an SR-IOV-capable graphics card, where the driver would control and configure the physical function and create and manage the virtual functions (VFs) handed out to virtual machines and containers.</p>
+<h4>What SR-IOV would change</h4>
+<p>SR-IOV lets a single PCIe device present itself as multiple independent endpoints. In networking this is long-established practice; on GPUs it is far less common, but it is the mechanism that enables hardware-enforced partitioning of one accelerator across many tenants without a full hypervisor intermediary for every operation.</p>
+<p>For GPU workloads, that matters for density. Today, multi-tenant GPU hosting typically leans on software layers — time-slicing, MIG-style partitioning configured through vendor tooling, or full passthrough of discrete cards to individual guests. A host-side PF driver that can create and tear down virtual functions directly from the kernel would give operators a native, upstream mechanism to provision GPU capacity to VMs and containers.</p>
+<h4>Why the RFC stage matters</h4>
+<p>Nothing in this series is guaranteed to land as submitted. RFC submissions in the DRM subsystem routinely absorb substantial redesign during review, and GPU SR-IOV carries firmware, reset, and isolation concerns that reviewers will scrutinise closely. Teams should read this as a roadmap signal rather than a feature announcement — useful for planning conversations, not for procurement.</p>
+<p>That said, the scale of the series is itself the news. Thirty-four patches represent a coherent architecture rather than a proof of concept, and it indicates sustained engineering investment in hardware-enforced GPU partitioning on the open-source driver stack.</p>
+<h4>Competitive context</h4>
+<p>The framing is impossible to ignore: NVIDIA already ships multi-instance and virtualised GPU capabilities in production. MIG partitions supported data-centre accelerators into isolated instances, and vGPU has been a commercial fixture for years, with associated Linux tooling mature enough for operators to build on. AMD is, in effect, answering from behind with an upstream-first approach — proposing the capability in the kernel proper rather than through a closed management layer.</p>
+<p>For Hong Kong cloud and data-centre teams running GPU workloads, the practical upshot is a widening choice set. Any operator sizing up AMD accelerator fleets for multi-tenant inference or training hosting will eventually want to know how tenant isolation is enforced — and whether that enforcement lives in vendor-proprietary tooling or in code they can audit and patch. An upstream PF SR-IOV host driver would push the answer toward the latter.</p>
+<p>The immediate takeaway is narrower: AMD has put a serious design on the table, the Linux graphics community now gets to argue about it, and the outcome will shape how competitively AMD can meet NVIDIA in managed GPU partitioning. The RFC stage keeps that outcome open — but the direction of travel is clear.</p>
+<p><em>Source: Phoronix, "AMD Posts Big Linux Patch Series For AMDGPU PF SR-IOV Host Driver."</em></p>
+<hr>
+<p>據 Phoronix 報道，AMD 已發布一份徵求意見（RFC）修補程式系列，共包含 34 個修補程式，擬為 AMDGPU Linux kernel 圖像驅動加入 Physical Function（PF）SR-IOV host driver 支援。</p>
+<p>該 RFC 現階段並非可直接合併的候選方案。這是一份早期、面向社群的意向聲明：在程式碼定案之前，先將一套完整設計提交予 kernel 審核者檢視。所描述的功能針對具備 SR-IOV 能力的顯示卡主機端，由驅動負責控制及配置 physical function，並建立及管理分發予虛擬機器及 container 的 virtual functions（VFs）。</p>
+<h4>SR-IOV 將帶來什麼改變</h4>
+<p>SR-IOV 讓單一 PCIe 裝置可以同時呈現為多個獨立端點。在網絡方面，這已是長期通行的做法；在 GPU 方面則遠為罕見，但它正是令單一加速器得以在無需每次操作都經過完整 hypervisor 中介的情況下，實現硬件層面強制分割予多個租戶的機制。</p>
+<p>對於 GPU 工作負載而言，這一點對部署密度至關重要。目前，多租戶 GPU 托管通常依賴軟件層面 —— 例如 time-slicing、透過廠商工具配置的 MIG 式分割，或將獨立顯示卡完整 passthrough 至個別客戶端。一套可直接從 kernel 建立及拆除 virtual functions 的主機端 PF driver，將為營運商提供一個原生、upstream 的機制，用以向 VM 及 container 配置 GPU 資源。</p>
+<h4>為何 RFC 階段舉足輕重</h4>
+<p>此系列中沒有任何內容保證會按原樣合入。DRM subsystem 的 RFC 提交在審核過程中經常經歷大幅重新設計，而 GPU SR-IOV 涉及 firmware、重置及隔離等問題，審核者必定會嚴格把關。業界應將此視為路線圖信號，而非功能發布 —— 適合用於規劃討論，但不宜據此採購。</p>
+<p>話雖如此，該系列的規模本身已是新聞。34 個修補程式代表的是一套連貫的架構，而非概念驗證，顯示開源驅動技術堆疊上的硬件強制 GPU 分割已獲得持續的工程投入。</p>
+<h4>競爭形勢</h4>
+<p>這個背景不容忽視：NVIDIA 已在生產環境中提供 multi-instance 及虛擬化 GPU 功能。MIG 分割已將數據中心加速器劃分為互相隔離的實例，vGPU 更已商用多年，相關 Linux 工具亦已成熟至可供營運商據以建構方案。AMD 實際上是以追趕者姿態回應，採取 upstream-first 策略 —— 將該功能直接提議納入 kernel 本身，而非透過封閉的管理層實現。</p>
+<p>對於在本港營運 GPU 工作負載的雲端及數據中心團隊而言，實際影響是可選擇的方案日漸擴大。任何正評估 AMD 加速器機群以作多租戶推理或訓練托管的營運商，終歸會想知道租戶隔離如何強制執行 —— 以及該執行機制究竟是建基於廠商專有工具，還是建基於他們可以審計及修改的代碼。一套 upstream PF SR-IOV host driver 將把答案推向後者。</p>
+<p>眼前的要點較為聚焦：AMD 已擺出一套認真的設計，Linux 圖像社群現在有機會就此辯論，而最終結果將決定 AMD 在受管 GPU 分割方面能以何種競爭力應對 NVIDIA。RFC 階段令結果仍屬未知 —— 但發展方向已然清晰。</p>
+<p><em>來源：Phoronix，〈AMD Posts Big Linux Patch Series For AMDGPU PF SR-IOV Host Driver〉</em></p>
+<p><a href="https://www.phoronix.com/news/AMDGPU-PF-SR-IOV-Host-Driver" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
