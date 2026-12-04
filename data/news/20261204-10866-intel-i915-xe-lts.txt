@@ -1,0 +1,67 @@
+Date: 2026-12-04 17:23:00
+Author: HKLUG Team
+Title: Intel i915 與 Xe 顯示程式碼維護者卸任，接任者未明，LTS 修補節奏或受延遲
+Content:
+<h3>Intel i915 與 Xe 顯示程式碼維護者卸任，接任者未明，LTS 修補節奏或受延遲</h3>
+<p>Intel 圖形驅動工程師 Jani Nikula 已發出補丁，宣布卸下 i915 DRM 核心驅動維護者一職，以及同時供 i915 與 Xe 兩套驅動共用的 Intel 顯示程式碼維護工作；他隨後亦表明將離開 Intel。Phoronix 近日報導此事，截至本刊發稿，兩項維護職務均未見接任公告。</p>
+<h4>共用顯示子系統由誰治理，決定 i915 與 Xe 的走向</h4>
+<p>i915 是 Linux 上歷史最悠久的 Intel 圖形驅動，涵蓋多年來出貨的手提電腦；Xe 則是面向最新獨立顯示卡與資料中心硬體的新驅動。兩者共用同一份顯示子系統程式碼，因此這份程式碼日後由誰治理，將直接決定 i915 與 Xe 是走向整合，還是各自演進。</p>
+<p>DRM 子系統慣例上會在維護者更替時安排交接，但目前沒有任何補丁或郵件列表訊息指出接任安排。在明確繼任者出現之前，審核流程實質上少了最後拍板的人——這個空缺本身，才是下游發行版真正關心的問題。</p>
+<h4>對發行版的具體影響：審核延遲，而非故障</h4>
+<p>Ubuntu、Fedora 與 Debian 的核心基礎程式碼同樣取自 kernel.org，發行版的主要工作在於整合與版本管理，而非另起爐灶維護驅動；這是一般既定事實，並非發行版針對此次人事變動發表評論。因此，最壞情況不會是驅動壞掉，而是<strong>穩定分支回移（stable backport）判斷的延遲</strong>。</p>
+<p>當 LTS 核心需要挑選修補程式時，哪些改動適合回移到舊版核心、哪些應留待下個大版本，原本仰賴維護者的經驗判斷。這類判斷目前沒有明顯的裁決者，對仰賴長期支援核心的桌面與伺服器環境來說，等於更新節奏可能放緩，但不是斷裂。</p>
+<p>大致可分三種情境：</p>
+<ol>
+<li><strong>例行修補</strong>：日常 bug 修正與審核多半可由 DRM 團隊其他成員消化，影響有限。</li>
+<li><strong>穩定分支回移</strong>：最可能出現瓶頸的環節——挑選與否的裁量權目前懸空，LTS 使用者可能要等更久才拿到修補。</li>
+<li><strong>Xe 成熟期</strong>：新驅動仍在快速演進，若缺少對顯示子系統有宏觀視角的維護者，i915 與 Xe 之間的程式碼整合決策可能放慢。</li>
+</ol>
+<p>上述節奏變化為本刊根據 DRM 子系統運作方式的評估，發行版並未就此發表評論。</p>
+<h4>沒有寫下來的知識</h4>
+<p>Nikula 在 i915 領域累積逾十二年的維護經驗，大量脈絡存在於審核留言、回歸問題追查與歷史決策之中，並不會隨補丁系列轉移。這是企業贊助開源項目的常見風險：關鍵知識集中在個人身上，一旦離職，接手者要重建的不只是一個簽核流程，而是一整套判斷基準。</p>
+<p>對香港及其他地區的 IT 專業人士而言，這類故事值得留意的是它的一般性啟示——集中式維護結構下的繼任風險，會以更新延遲而非即時故障的形式浮現，通常要經過數個核心週期才觀察得到。</p>
+<p>後續觀察重點包括：DRM 郵件列表是否出現明確的維護者指派、i915/Xe 補丁審核的回應時間，以及 Ubuntu 與 Debian LTS 核心的安全與穩定修補到貨節奏。</p>
+<p>（來源：Phoronix）</p>
+<hr />
+<h3>Intel Display Code Maintainers for i915 and Xe Step Down, Successor Unclear, LTS Patch Cadence May Slow</h3>
+<p>Intel graphics driver engineer Jani Nikula has posted patches stepping down as maintainer of the i915 DRM kernel driver and of the Intel display driver code shared by both the i915 and Xe drivers; he subsequently indicated he is also leaving Intel. Phoronix reported the development in recent days, and as of press time no successor announcement has been made for either role.</p>
+<h4>Who Governs the Shared Display Subsystem Will Decide i915 and Xe's Trajectory</h4>
+<p>i915 is the longest-running Intel graphics driver on Linux, covering laptops shipped over many years; Xe is the newer driver aimed at the latest discrete GPUs and datacenter hardware. Because both share the same display subsystem code, whoever takes charge of that code going forward will determine whether i915 and Xe converge or evolve separately.</p>
+<p>The DRM subsystem by convention arranges handovers when maintainers change, but no patch or mailing list message currently points to a succession plan. Until a clear successor emerges, the review process is effectively missing its final decision-maker — and that gap is what downstream distributions care about most.</p>
+<h4>Concrete Impact on Distributions: Review Delays, Not Failures</h4>
+<p>Ubuntu, Fedora, and Debian all draw their core source from kernel.org; a distribution's main work lies in integration and version management rather than maintaining drivers from scratch. This is a general, verifiable fact, not a comment from any distribution on this personnel change. The worst case, therefore, is not a broken driver but <strong>delays in stable backport judgment</strong>.</p>
+<p>When LTS kernels need patches selected, deciding which changes are suitable to backport to older kernels and which should wait for the next major release has historically relied on the maintainer's experienced judgment. There is currently no clear arbiter for such calls, which for desktop and server environments depending on long-term support kernels means update cadence may slow — but not break.</p>
+<p>Three broad scenarios:</p>
+<ol>
+<li><strong>Routine fixes</strong>: Day-to-day bug fixes and reviews can mostly be absorbed by other DRM team members, with limited impact.</li>
+<li><strong>Stable backports</strong>: The most likely bottleneck — the discretion over what to select is currently in limbo, and LTS users may wait longer for patches to arrive.</li>
+<li><strong>Xe's maturation phase</strong>: The new driver is still evolving quickly; without a maintainer holding an overall view of the display subsystem, integration decisions between i915 and Xe may slow down.</li>
+</ol>
+<p>The cadence changes described above are this publication's assessment based on how the DRM subsystem operates; the distributions have not commented on this matter.</p>
+<h4>Knowledge That Was Never Written Down</h4>
+<p>Nikula accumulated over twelve years of maintenance experience in the i915 domain. Much of the context lives in review comments, regression hunts, and historical decisions — it does not transfer with a patch series. This is a common risk in corporate-sponsored open-source projects: critical knowledge concentrates in individuals, and once they leave, a successor must rebuild not just an approval workflow but an entire set of judgment criteria.</p>
+<p>For IT professionals in Hong Kong and elsewhere, the general lesson worth noting is that succession risk in centralized maintenance structures surfaces as update delays rather than immediate failures — typically observable only after several kernel cycles.</p>
+<p>Signals worth tracking include whether a clear maintainer assignment appears on the DRM mailing list, response times for i915/Xe patch reviews, and the arrival cadence of security and stability patches in Ubuntu and Debian LTS kernels.</p>
+<p>(Source: Phoronix)</p>
+<hr>
+<h3>Intel i915 與 Xe 顯示程式碼維護者卸任，接任者未明，LTS 修補節奏或受延遲</h3>
+<p>Intel 圖形驅動工程師 Jani Nikula 已發出補丁，宣布卸下 i915 DRM 核心驅動維護者一職，以及同時供 i915 與 Xe 兩套驅動共用的 Intel 顯示程式碼維護工作；他隨後亦表明將離開 Intel。Phoronix 近日報導此事，截至本刊發稿，兩項維護職務均未見接任公告。</p>
+<h4>共用顯示子系統由誰治理，決定 i915 與 Xe 的走向</h4>
+<p>i915 是 Linux 上歷史最悠久的 Intel 圖形驅動，涵蓋多年來出貨的手提電腦；Xe 則是面向最新獨立顯示卡與資料中心硬體的新驅動。兩者共用同一份顯示子系統程式碼，因此這份程式碼日後由誰治理，將直接決定 i915 與 Xe 是走向整合，還是各自演進。</p>
+<p>DRM 子系統慣例上會在維護者更替時安排交接，但目前沒有任何補丁或郵件列表訊息指出接任安排。在明確繼任者出現之前，審核流程實質上少了最後拍板的人——這個空缺本身，才是下游發行版真正關心的問題。</p>
+<h4>對發行版的具體影響：審核延遲，而非故障</h4>
+<p>Ubuntu、Fedora 與 Debian 的核心基礎程式碼同樣取自 kernel.org，發行版的主要工作在於整合與版本管理，而非另起爐灶維護驅動；這是一般既定事實，並非發行版針對此次人事變動發表評論。因此，最壞情況不會是驅動壞掉，而是<strong>穩定分支回移（stable backport）判斷的延遲</strong>。</p>
+<p>當 LTS 核心需要挑選修補程式時，哪些改動適合回移到舊版核心、哪些應留待下個大版本，原本仰賴維護者的經驗判斷。這類判斷目前沒有明顯的裁決者，對仰賴長期支援核心的桌面與伺服器環境來說，等於更新節奏可能放緩，但不是斷裂。</p>
+<p>大致可分三種情境：</p>
+<ol>
+<li><strong>例行修補</strong>：日常 bug 修正與審核多半可由 DRM 團隊其他成員消化，影響有限。</li>
+<li><strong>穩定分支回移</strong>：最可能出現瓶頸的環節——挑選與否的裁量權目前懸空，LTS 使用者可能要等更久才拿到修補。</li>
+<li><strong>Xe 成熟期</strong>：新驅動仍在快速演進，若缺少對顯示子系統有宏觀視角的維護者，i915 與 Xe 之間的程式碼整合決策可能放慢。</li>
+</ol>
+<p>上述節奏變化為本刊根據 DRM 子系統運作方式的評估，發行版並未就此發表評論。</p>
+<h4>沒有寫下來的知識</h4>
+<p>Nikula 在 i915 領域累積逾十二年的維護經驗，大量脈絡存在於審核留言、回歸問題追查與歷史決策之中，並不會隨補丁系列轉移。這是企業贊助開源項目的常見風險：關鍵知識集中在個人身上，一旦離職，接手者要重建的不只是一個簽核流程，而是一整套判斷基準。</p>
+<p>對香港及其他地區的 IT 專業人士而言，這類故事值得留意的是它的一般性啟示——集中式維護結構下的繼任風險，會以更新延遲而非即時故障的形式浮現，通常要經過數個核心週期才觀察得到。</p>
+<p>後續觀察重點包括：DRM 郵件列表是否出現明確的維護者指派、i915/Xe 補丁審核的回應時間，以及 Ubuntu 與 Debian LTS 核心的安全與穩定修補到貨節奏。</p>
+<p>（來源：Phoronix）</p>
+<p><a href="https://www.phoronix.com/news/Jani-Nikula-Leaving-Intel" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
