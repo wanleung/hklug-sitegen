@@ -1,0 +1,64 @@
+Date: 2026-12-04 14:03:00
+Author: HKLUG Team
+Title: Commit History Used to Hide 80,000+ Espionage Commands, Researchers Find
+Content:
+<p>A cyber espionage cluster designated <strong>Operation ShadowCloud</strong> has been using GitHub itself as its command-and-control channel, tucking tasking instructions for government-sector intrusions into ordinary commit history. An analysis reported by The Hacker News on 4 December 2026 counts <strong>80,409 individual commands</strong> distributed across a repository footprint that has been active for a little over two years, with targets concentrated in Asia and Africa.</p>
+<p>Attribution is stated narrowly in the source material: the operators are described as a Chinese-speaking cluster, and the assessment rests on language tradecraft and operational patterns rather than on infrastructure or malware family linkage. The analysis does not attribute the cluster to a state sponsor. This is a technique observation, not a claim about any local organisation's exposure — the general lesson travels regardless of who is ultimately behind the campaign.</p>
+<h4>Why this matters more than the headline count</h4>
+<p>It is tempting to read this as another credential-leak story. It is not. Nothing in the traffic resembles an API key, token, or private certificate — so conventional secret-scanning rules, tuned to known key formats and entropy thresholds, would never have fired. The artefact is unremarkable text: tasking payloads that look like any other build note or changelog entry.</p>
+<p>The genuinely novel element is architectural. The repository is not where the campaign leaked; it is where the campaign <em>lives</em>. Commits become instruction sets, branch merges become coordination, and the audit trail defenders normally rely on becomes an attacker-operated messaging layer.</p>
+<p>A less-discussed detail is dwell time. High-volume, repetitive commit patterns persisted across repositories for roughly 24 months without being correlated into an intrusion narrative. That is a detection failure at the hosting and telemetry layer, not an endpoint failure — and for teams running self-hosted GitLab or Gitea, the telemetry is owned in-house, which puts remediation directly in their hands.</p>
+<h4>The strategic shift</h4>
+<p>The change required is small but consequential: treat the commit log as a telemetry source, not an administrative record. Every commit is telemetry — readable after the fact by defenders and attackers alike. Where compliance regimes require immutable audit retention, commit logs should be exported to append-only storage before an incident makes it urgent.</p>
+<p>A useful forensic starting point is a commit-velocity sweep. The loop below works across multiple local checkouts on first run — note that <code>--since</code> requires the <code>ago</code> suffix, and that <code>%ad</code> appears deliberately with <code>--date=short</code> so daily bursts stay visible:</p>
+<pre><code class="language-bash"># Commits per author across repositories (last 24 months)
+for repo in ~/work/*; do
+  [ -d &quot;$repo/.git&quot; ] || continue
+  git -C &quot;$repo&quot; log --since=&quot;24 months ago&quot; --format='%an &lt;%ae&gt;'
+done | sort | uniq -c | sort -rn | head -40
+
+# Commits per day, to surface machine-like bursts (%ad + --date=short)
+for repo in ~/work/*; do
+  [ -d &quot;$repo/.git&quot; ] || continue
+  git -C &quot;$repo&quot; log --since=&quot;24 months ago&quot; --date=short --format='%ad'
+done | sort | uniq -c | sort -rn | head -40
+</code></pre>
+<p><code>sort -rn</code> puts the highest-volume authors and days at the top of the output, so triage starts where the anomaly is likeliest to be. For build fleets hosted on shared runners, the same principle applies one layer up: the controls implied by this technique are procedural rather than dependent on additional tooling, and they lean on capabilities every mature Git platform already exposes.</p>
+<h4>Checklist: DevSecOps defensive priorities</h4>
+<ul>
+<li><strong>Monitor commit velocity:</strong> Set threshold alerts on unusual commit frequency for a single author or across repositories; high-volume, repetitive batch commit patterns are clearly distinguishable from human developer activity.</li>
+<li><strong>Non-credential scanning:</strong> Beyond traditional secret scanning, add behavioural analysis of commit content, watching for instruction text that reads like tasking.</li>
+<li><strong>Real-time push alerts:</strong> Notify immediately on pushes to production branches and across repositories, shortening the visibility window for anomalous activity.</li>
+<li><strong>CI runner egress policy:</strong> Restrict build agents to whitelisted remotes only, and monitor which remotes are actually fetched during builds, blocking unknown command repositories from entering the build chain.</li>
+</ul>
+<hr>
+<p>一個代號為 <strong>Operation ShadowCloud</strong> 的網絡間諜組織，一直以 GitHub 本身作為其 command-and-control 渠道，將針對政府部門入侵行動的任務指令藏於日常 commit history 之中。The Hacker News 於 2026 年 12 月 4 日報道的分析顯示，涉及 <strong>80,409 條獨立指令</strong>，散布於活躍時間略超兩年的儲存庫足跡，目標主要集中於亞洲及非洲。</p>
+<p>原始素材對歸因的表述相當審慎：操作者被描述為一個以中文為溝通語言的組織，相關評估依據的是語言運用手法及行動模式，而非基礎設施或 malware 家族之間的關聯。該分析並未將此組織歸屬於任何國家贊助者。這是一項技術觀察，並非就任何本地機構是否受影響作出的聲明——無論最終幕後黑手是誰，個中的普遍教訓同樣成立。</p>
+<h4>為何此事比標題的數字更值得關注</h4>
+<p>不少人會將此視為又一宗憑證洩露事件，但事實並非如此。相關流量之中沒有任何東西類似 API key、token 或私有 certificate——換言之，針對已知金鑰格式及熵值閾值調校的傳統 secret scanning 規則，根本不會觸發警報。相關內容只是平凡不過的文字：看似一般 build note 或 changelog 條目的任務 payload。</p>
+<p>真正新穎之處在於架構層面。儲存庫並非該行動洩密之處，而是該行動<strong>棲身之所</strong>。Commit 變成指令集，branch merge 變成協調機制，而防禦者一向倚賴的審計軌跡，則變成由攻擊者操控的訊息傳遞層。</p>
+<p>另一個較少被討論的細節是 dwell time。大量重複的 commit 模式在多個儲存庫中持續約 24 個月，卻從未被關聯整合成一宗入侵事件的脈絡。這是託管及遙測層面的偵測失敗，而非端點層面的失敗——對於自行託管 GitLab 或 Gitea 的團隊而言，遙測數據由內部掌控，補救措施直接掌握在他們手中。</p>
+<h4>策略上的轉變</h4>
+<p>所需的改變看似微小，影響卻相當深遠：應將 commit log 視為遙測數據來源，而非行政記錄。每一次 commit 都是遙測數據——事後防禦者與攻擊者皆可閱讀。在合規制度要求不可篡改審計留存的情況下，應在事件爆發、問題無可迴避之前，先將 commit log 匯出至僅可追加（append-only）的儲存系統。</p>
+<p>一個有用的取證起點是 commit velocity 掃描。以下指令首次執行即可橫跨多個本地 checkout——請注意 <code>--since</code> 必須加上 <code>ago</code> 後綴，而 <code>%ad</code> 則刻意配合 <code>--date=short</code> 使用，以確保每日的爆發式活動仍然清晰可見：</p>
+<pre><code class="language-bash"># Commits per author across repositories (last 24 months)
+for repo in ~/work/*; do
+  [ -d &quot;$repo/.git&quot; ] || continue
+  git -C &quot;$repo&quot; log --since=&quot;24 months ago&quot; --format='%an &lt;%ae&gt;'
+done | sort | uniq -c | sort -rn | head -40
+
+# Commits per day, to surface machine-like bursts (%ad + --date=short)
+for repo in ~/work/*; do
+  [ -d &quot;$repo/.git&quot; ] || continue
+  git -C &quot;$repo&quot; log --since=&quot;24 months ago&quot; --date=short --format='%ad'
+done | sort | uniq -c | sort -rn | head -40
+</code></pre>
+<p><code>sort -rn</code> 會將提交量最高的作者及日期置於輸出頂部，令分診工作由最可能出現異常之處開始。對於託管於共享 runner 的建置伺服器集群，同一原則在上一層同樣適用：此技術所牽涉的管控措施以流程為主，而非依賴大量工具，並且依賴每一個成熟 Git 平台早已具備的功能。</p>
+<h4>檢核清單：DevSecOps 防禦重點</h4>
+<ul>
+<li><strong>監控 commit velocity：</strong> 對單一作者或跨倉庫的異常提交頻率設閾值告警，高頻重複的批量提交模式與人類開發者明顯不同。</li>
+<li><strong>非憑證類掃描：</strong> 除傳統 secret scanning 外，加入對提交內容的行為分析，留意看似任務下達的指令文字。</li>
+<li><strong>Push 事件即時告警：</strong> 對生產分支及跨倉庫的推送事件即時通知，縮短異常活動的可見時間視窗。</li>
+<li><strong>CI Runner 出口管制（egress policy）：</strong> 限制建置代理程式僅可連線至白名單遠端倉庫，並監控實際 fetch 的 remote 來源，阻斷未知指令倉庫進入建置鏈。</li>
+</ul>
+<p><a href="https://thehackernews.com/2026/12/github-commit-history-exposes-80409.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
