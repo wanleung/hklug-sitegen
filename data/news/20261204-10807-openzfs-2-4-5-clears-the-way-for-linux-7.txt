@@ -1,0 +1,29 @@
+Date: 2026-12-04 02:29:00
+Author: HKLUG Team
+Title: OpenZFS 2.4.5 Clears the Way for Linux 7.3 Upgrades, Bundles Months of Fixes
+Content:
+<hr />
+<p>OpenZFS 2.4.5 is out, and its headline contribution is one of removal rather than addition: the out-of-tree ZFS module now builds against Linux 7.3, taking a recurring blocker off the list for anyone planning a kernel upgrade on a storage host. The release also rolls up every fix that has landed on the 2.4 branch since the previous point release in August.</p>
+<p>This is a maintenance update, not a feature drop. Its stated job is to gather the accumulated 2.4 branch work into one installable package, alongside the compatibility changes needed to track a current kernel.</p>
+<h4>Why it matters for operators</h4>
+<p>Kernel compatibility is the part with a deadline attached. Because OpenZFS on Linux is typically compiled out-of-tree against the running kernel, a host can only move to a newer kernel once the module is available for it. Until then, an administrator is holding machines back on older kernels — one more item that has to be cleared before an upgrade window can open. A point release that adds support for a newer kernel line takes that item off the checklist.</p>
+<p>The bundled fixes matter for related reasons. Rather than cherry-picking individual commits from the development branch, operators can pick up months of branch activity in a single package, covering whatever landed on the 2.4 line between August and now — potentially including work touching data integrity, mount behaviour, or device handling. The project's release notes carry the full breakdown, and they are worth reading before any production rollout rather than treating this as a routine rebuild.</p>
+<h4>The upgrade caveat worth repeating</h4>
+<p>One point deserves emphasis for anyone running OpenZFS in production: <code>zpool upgrade</code> is effectively a one-way door. Upgrading a pool enables new on-disk feature flags, and pools with newer features enabled cannot be imported by older ZFS versions. If a host may need to roll back to a previous OpenZFS build — for example, during a staged migration or a failed kernel upgrade — check the enabled feature set <em>before</em> running the upgrade, and confirm that every machine importing that pool will be running a compatible version.</p>
+<p>Practically, that means separating two decisions that are easy to conflate under time pressure. The kernel module package can be upgraded to pick up Linux 7.3 build support, while the pool itself can be left untouched until the deployment is validated. This staged approach is standard practice for storage teams.</p>
+<h4>Deployment considerations</h4>
+<p>The usual sequencing applies: test the new module against a non-critical host first, verify import and scrub behaviour, and only then roll it out across a fleet. For teams running mixed environments — production arrays alongside standby or lab hosts — confirm that the version deployed everywhere matches the pool's enabled feature flags before a failover exercise.</p>
+<p>OpenZFS 2.4.5 is available now, with release notes and source published alongside it, and the complete change list is there for anyone scheduling maintenance. For operators who have been waiting on a consolidated update rather than tracking individual fixes, this is the natural target. While OpenZFS 2.4.5 is upstream open-source work, it is broadly relevant to local IT teams responsible for Linux-based NAS, backup, and virtualisation hosts.</p>
+<hr>
+<p>OpenZFS 2.4.5 正式發佈，其主要貢獻並非新增功能，而是移除障礙：樹外（out-of-tree）ZFS 模組現已可對 Linux 7.3 進行編譯，為計劃升級儲存主機核心版本的用戶清除了一項屢次出現的阻礙。此次發佈亦整合了自八月上一個 point release 以來 2.4 分支的所有修復。</p>
+<p>這是一次維護更新，並非功能升級。其明確任務，是將 2.4 分支累積的工作成果整合為單一可安裝套件，同時包含追蹤現行核心所需的相容性改動。</p>
+<h4>對系統管理員為何重要</h4>
+<p>核心相容性是帶有時限壓力的一環。由於 Linux 版 OpenZFS 通常以樹外方式針對執行中的核心編譯，主機只有在對應模組可用後，才能轉用較新的核心版本。在此之前，管理員只能讓機器停留在舊核心上——這正是升級視窗啟動前必須清除的其中一項條件。新增對較新核心系列支援的 point release，正是將此項目從清單中移除。</p>
+<p>整合的修復同樣重要，理由相關。系統管理員毋須從開發分支逐個挑選 commit，只需取得單一套件，便能涵蓋數個月的分支動態，包括八月至今落在 2.4 線上的所有改動——當中可能涉及資料完整性、掛載行為（mount behaviour）或裝置處理等方面的工作。項目的發佈說明載有完整明細，在任何生產環境部署前均值得閱讀，不應視為例行重建處理。</p>
+<h4>值得重複提醒的升級注意事項</h4>
+<p>對於在生產環境運行 OpenZFS 的用戶，有一點必須強調：<code>zpool upgrade</code> 實質上是一道單向門。升級 pool 會啟用新的磁碟上功能旗標（feature flags），而已啟用較新功能的 pool 將無法由舊版 ZFS 匯入。如果主機可能需要回退至先前的 OpenZFS 版本——例如在分階段遷移期間，或核心升級失敗後——務必在執行升級<em>之前</em>檢查已啟用的功能組合，並確認每台要匯入該 pool 的機器均運行相容版本。</p>
+<p>實際而言，這意味著須將兩個在時間壓力下容易混淆的決定分開處理。核心模組套件可先行升級以取得 Linux 7.3 編譯支援，而 pool 本身則可維持不變，直至部署經過驗證。這種分階段做法是儲存團隊的標準操作。</p>
+<h4>部署注意事項</h4>
+<p>一般次序照舊：先以非關鍵主機測試新模組，驗證匯入及 scrub 行為，然後才在整個機隊推出。對於運行混合環境的團隊——生產儲存陣列與 standby 或實驗室主機並存——在進行故障轉移演練前，須確認各處部署版本與 pool 已啟用的功能旗標相符。</p>
+<p>OpenZFS 2.4.5 現已可供下載，發佈說明及原始碼同步公開，完整變更清單亦已列出，供安排維護的用戶參考。對於一直等待整合更新、而非逐一追蹤修復的系統管理員而言，這正是理想的升級目標。雖然 OpenZFS 2.4.5 屬上游開源工作，但對負責 Linux NAS、備份及虛擬化主機的本地 IT 團隊而言，同樣具有廣泛參考價值。</p>
+<p><a href="https://www.phoronix.com/news/OpenZFS-2.4.5-Released" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
