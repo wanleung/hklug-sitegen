@@ -1,0 +1,48 @@
+Date: 2026-12-03 22:22:00
+Author: HKLUG Team
+Title: Alpine Linux 3.25 Arrives With New Kernel and PostgreSQL 19 as Default
+Content:
+<p>```</p>
+<h3>Alpine Linux 3.25 Arrives With New Kernel and PostgreSQL 19 as Default</h3>
+<p>Alpine Linux 3.25 was released on December 3, according to Phoronix, marking the distribution's latest feature release and continuing its familiar role in embedded and container environments. For everyday desktop users, a distribution upgrade is routine maintenance. For engineering teams built around containers, however, every Alpine feature release functions as a supply-chain event: its base image gets pushed to registries, pulled by CI pipelines, and baked into edge-device firmware and deployment flows alike.</p>
+<p>Two changes in this release draw the most attention — a bump in the Linux kernel version and a switch in the default database version. Their impact zones are entirely different. The former affects operators running bare-metal and virtual-machine fleets, while the latter lands squarely on teams running stateful containers. For most teams, the database change is the item that demands immediate upgrade planning.</p>
+<h4>Kernel Bump: What Bare-Metal, VM, and Container Users Should Watch</h4>
+<p>According to Phoronix, Alpine Linux 3.25 ships with the Linux 7.3 kernel. A kernel version change typically does not alter day-to-day container image builds — containers share the host kernel, and the kernel does not live inside the image. For teams using Alpine as a base for VM templates, edge devices, or self-managed nodes, though, the kernel version directly determines hardware-driver compatibility, syscall behavior, and the reach of security patches. Any golden image or VM template built on Alpine should have its drivers and monitoring components — eBPF tooling, for instance — revalidated before the upgrade.</p>
+<p>Put simply, the kernel number has limited impact on how container images are built, but on the bare-metal and VM deployment side it is a critical figure for driver validation and compliance documentation.</p>
+<h4>PostgreSQL 19 as Default: The Upgrade Trigger for Stateful Containers</h4>
+<p>For most teams, the more consequential change is PostgreSQL becoming the default version (also per Phoronix). This is not merely a version-number shift — it is an upgrade-planning trigger, especially in the following situations:</p>
+<ul>
+<li><strong>Unpinned builds.</strong> A Dockerfile using <code>FROM alpine:latest</code> or lacking a pinned minor version will silently pick up the new PostgreSQL major version on the next build, potentially creating behavioral drift between test and production environments.</li>
+<li><strong>Dump/restore path.</strong> PostgreSQL major-version upgrades generally do not support in-place migration; most deployments must plan a <code>pg_dump</code>/<code>pg_restore</code> or <code>pg_upgrade</code> downtime window and validate data volume and restore time in advance.</li>
+<li><strong>Extension compatibility.</strong> Third-party or in-house extensions must be confirmed as supporting the new major version, or the database will fail on startup.</li>
+<li><strong>Connection pooling and replication.</strong> Pooling tools such as PgBouncer and pgpool, as well as cross-version streaming-replication setups, should be verified in staging before rollout.</li>
+</ul>
+<h5>Recommended Upgrade Sequence</h5>
+<p>For platform teams, a workable order is: first inventory all Alpine-based images and their deployment locations, flag the workloads running PostgreSQL, then confirm the upgrade sequence for extensions, pooling, and replication item by item, and only afterwards update the image tags in CI.</p>
+<h4>Analysis: Why This Matters Across the Cloud-Native Ecosystem</h4>
+<p>Alpine's small footprint has made it a default base for many official container images, which means that once its feature release lands, the impact propagates downstream along the image dependency chain — from microservices and CI runners to edge deployments. An unpinned base image is effectively an unreviewed dependency: images floating on the <code>latest</code> tag pick up new package versions without anyone deliberately changing them.</p>
+<p>That makes this release a natural moment for a full image inventory: identifying which images pin an Alpine minor version and which still drift on <code>latest</code> is far cheaper than debugging after the fact. For DevOps and platform teams, it is also a ready opening to formalize tag-pinning policy as part of image-label management.</p>
+<p><em>Source: Phoronix (https://www.phoronix.com/news/Alpine-Linux-3.25)</em></p>
+<hr>
+<p>```</p>
+<h3>Alpine Linux 3.25 正式發布：新核心登場，PostgreSQL 19 轉為預設版本</h3>
+<p>Alpine Linux 3.25 已於 12 月 3 日正式發布，據 Phoronix 報道，這是該發行版最新的功能版本，延續其在嵌入式與容器環境中一貫的角色。對一般桌面用戶而言，發行版升級只是例行維護；但對以容器為核心的工程團隊來說，Alpine 的每個功能版本實質上都是一次供應鏈事件：它的 base image 會被推送至各 registry、被 CI pipeline 拉取，同時也被整合進邊緣裝置的韌體與部署流程之中。</p>
+<p>此次版本最受矚目的兩項變動，一是 Linux 核心版本的推進，二是資料庫預設版本的更替。兩者的影響範圍截然不同：前者影響營運裸機與虛擬機叢集的系統維護人員，後者則直接落在執行有狀態容器的團隊身上。對多數團隊而言，資料庫變更才是需要即時規劃升級的項目。</p>
+<h4>核心版本推進：裸機、VM 與容器用戶須留意的事項</h4>
+<p>據 Phoronix 報道，Alpine Linux 3.25 搭載 Linux 7.3 核心。核心版本的變動通常不會改變日常的容器映像建置流程——容器共享主機核心，核心並不存在於映像之內。然而，對以 Alpine 作為 VM 模板、邊緣裝置或自管節點基礎的團隊而言，核心版本直接決定硬體驅動相容性、系統呼叫（syscall）行為，以及安全修補的覆蓋範圍。任何以 Alpine 為基礎的 golden image 或 VM template，都應在升級前重新驗證驅動與監控元件（例如 eBPF 相關工具）的相容性。</p>
+<p>簡言之，核心編號對容器映像本身的建置影響有限，但在裸機與 VM 部署層面，它是驅動驗證與合規文件中的關鍵數字。</p>
+<h4>PostgreSQL 19 成為預設：有狀態容器的升級觸發點</h4>
+<p>對多數團隊而言，影響更為深遠的是 PostgreSQL 轉為預設版本（同樣依據 Phoronix 報道）。這不只是版本號的變動，更是一個升級規劃的觸發點，尤其適用於以下情況：</p>
+<ul>
+<li><strong>未固定版本的建置。</strong> 使用 <code>FROM alpine:latest</code> 或未鎖定次版本的 Dockerfile，會在下次建置時無聲取得新的 PostgreSQL 主版本，可能令測試環境與生產環境之間出現行為偏差。</li>
+<li><strong>dump/restore 路徑。</strong> PostgreSQL 主版本升級一般不支援原地（in-place）遷移；多數部署需規劃 <code>pg_dump</code>／<code>pg_restore</code> 或 <code>pg_upgrade</code> 的停機時段，並事先驗證資料量與還原時間。</li>
+<li><strong>extension 相容性。</strong> 第三方或自行開發的 extension 須確認是否已支援新主版本，否則資料庫啟動即告失敗。</li>
+<li><strong>連線池與複製。</strong> PgBouncer、pgpool 等連線池工具，以及跨版本的 streaming replication 配置，都應在 staging 環境先行驗證後才推出。</li>
+</ul>
+<h5>建議的升級順序</h5>
+<p>對平台團隊而言，可行的順序是：先盤點所有以 Alpine 為基礎的映像及其部署位置，標記出執行 PostgreSQL 的工作負載，再逐項確認 extension、連線池與複製的升級順序，最後才更新 CI 中的映像標籤。</p>
+<h4>分析：為何此事對雲原生生態圈具有普遍意義</h4>
+<p>Alpine 以精簡體積成為多個官方容器映像的預設基礎之一，這意味著它的功能版本一旦發布，影響會沿著映像依賴鏈（image dependency chain）向下游擴散——由 microservices、CI runner 以至邊緣部署皆可能受波及。未固定版本的 base image 實質上就是一項未經審視的依賴：停留在 <code>latest</code> 標籤上的映像，會在無人刻意變動的情況下引入新的套件版本。</p>
+<p>這使此次發布成為進行全面映像盤點（inventory）的合適時機：識別哪些映像固定了 Alpine 次版本、哪些仍隨 <code>latest</code> 浮動，往往比事後除錯更為省力。對 DevOps 與平台團隊而言，這亦是將版本固定（pinning）政策正式納入映像標籤管理的現成契機。</p>
+<p><em>資料來源：Phoronix（https://www.phoronix.com/news/Alpine-Linux-3.25）</em></p>
+<p><a href="https://www.phoronix.com/news/Alpine-Linux-3.25" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
