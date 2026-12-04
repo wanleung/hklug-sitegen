@@ -1,0 +1,34 @@
+Date: 2026-12-04 18:05:00
+Author: HKLUG Team
+Title: Zimbra Hole Lets Intruders Stay in Mailboxes After the Victim Changes Password
+Content:
+<p>An attacker who has taken over a mailbox on Zimbra Collaboration Suite can quietly hold on to that access even after the legitimate owner resets their password, cybersecurity firm Rapid7 disclosed on Wednesday, as reported by The Hacker News.</p>
+<p>The persistence technique is one of nine vulnerabilities detailed in Rapid7's report. Five of the nine are listed as having no publicly available fix — meaning self-hosted operators running Zimbra have no vendor patch to fall back on for a significant share of the findings.</p>
+<h4>Why the standard first-response step fails</h4>
+<p>A password change is the reflex action after any suspected account compromise: it is the textbook move to lock an intruder out. This flaw breaks that playbook. If the reset alone does not evict the attacker, the normal recovery sequence — detect, reset, verify — leaves the door open.</p>
+<p>That has particular consequences for organisations that run Zimbra on their own infrastructure rather than consuming it as a hosted service. When a cloud provider handles a breach, eviction is largely the provider's problem. When the platform is self-hosted, session and token hygiene, log review, and account-state cleanup fall to the operator's own team, on top of everything else already on the incident docket.</p>
+<h4>What Rapid7 found — and what the version number doesn't tell you</h4>
+<p>Zimbra shipped version 10.1.22 on the same day as the disclosure. A same-day release looks reassuring, but Rapid7's nine findings do not map cleanly onto it: the source material does not confirm which, if any, of the issues 10.1.22 actually addresses. Operators therefore cannot treat "we patched to 10.1.22" as equivalent to "we are covered" — the five issues flagged as unpatched should be treated as exposed until each is individually confirmed otherwise.</p>
+<h4>Three steps for self-hosted operators</h4>
+<p><strong>1. Verify patch status issue by issue.</strong> Do not rely on the release number alone. Check the fix status of each of the nine vulnerabilities against your deployed version, and record which of the five currently unpatched findings apply to your configuration.</p>
+<p><strong>2. Force full session and token invalidation alongside credential resets.</strong> Resetting a password without invalidating active sessions, refresh tokens, and API credentials may not remove an intruder. Build both into a single, atomic response step.</p>
+<p><strong>3. Audit persistent access mechanisms.</strong> Review mailbox forwarding rules, delegate permissions, filtering rules, and connected third-party clients — including anything authorised via OAuth. These are the artefacts an attacker uses to keep reading mail after the credentials change.</p>
+<h4>No known exploitation — yet</h4>
+<p>There is no indication in the source material of active exploitation of these flaws. But response controls are far easier to build before an incident than during one, and the password-reset gap means the moment of first response is exactly when operators will discover whether their eviction procedure works.</p>
+<p>For Zimbra self-hosters, the immediate priority is confirming which of the nine findings their current version covers — and assuming nothing until each issue is checked individually.</p>
+<hr>
+<p>網絡安全公司 Rapid7 於星期三披露，攻擊者一旦取得 Zimbra Collaboration Suite 的電郵信箱控制權，即使合法使用者事後重設密碼，仍可悄無聲息地保留該存取權限；據 The Hacker News 報道。</p>
+<p>這種持續駐留手法只是 Rapid7 報告所詳述的九項漏洞之一。九項之中有五項被列為沒有公開可用的修補方案——意味著自行託管 Zimbra 的營運商，對於相當大部分的發現並無供應商 patch 可依賴。</p>
+<h4>為何標準的首次應對步驟失效</h4>
+<p>密碼變更是任何懷疑帳戶被入侵後的本能反應：這是將入侵者拒諸門外的教科書式做法。此漏洞令這套 playbook 失效。如果單靠重設密碼並不能將攻擊者驅逐，一般復原流程——偵測、重設、驗證——便形同虛設。</p>
+<p>這對於自行在自有基礎設施上運行 Zimbra 的機構影響尤為深遠，而非以託管服務形式使用。當發生事故的是雲端供應商，驅逐入侵者大致上是供應商的責任；但當平台屬自行託管，session 及 token 衛生、log 審查以及帳戶狀態清理，便要由營運商自己的團隊承擔，而這些工作還未計入事故待辦清單上已有的各項事項。</p>
+<h4>Rapid7 的發現——以及版本號不會告訴你的事</h4>
+<p>Zimbra 在披露同日發布了 10.1.22 版本。同日發版看似令人安心，但 Rapid7 的九項發現並不能一一對應到該版本：原始資料並未確認 10.1.22 實際處理了其中哪些問題（如有）。因此，營運商不能將「我們已更新至 10.1.22」等同於「我們已受保護」——被標記為未修補的五項問題，在逐項另行確認之前，應視為仍然暴露。</p>
+<h4>自行託管營運商的三個步驟</h4>
+<p><strong>1. 逐項核實 patch 狀態。</strong> 不要僅依賴發行版本號。對照已部署的版本，逐一檢查九項漏洞的修補狀態，並記錄五項現時未修補的發現之中，哪些適用於你的配置。</p>
+<p><strong>2. 在重設憑證的同時，強制全面失效 session 及 token。</strong> 只重設密碼而不失效現有的 session、refresh token 及 API 憑證，可能無法移除入侵者。應將兩者整合為單一、原子化的應對步驟。</p>
+<p><strong>3. 審計持續存取機制。</strong> 檢視電郵信箱轉寄規則、代理人權限、過濾規則，以及已連接的第三方客戶端——包括任何經 OAuth 授權的項目。攻擊者正是利用這些痕跡，在憑證變更後繼續讀取郵件。</p>
+<h4>暫未發現已遭利用——惟仍需警惕</h4>
+<p>原始資料中沒有跡象顯示這些漏洞已被積極利用。然而，應對控制措施在事故發生前建立遠比事故期間容易，而密碼重設的漏洞意味著，營運商恰恰會在首次應對的時刻，才發現自己的驅逐程序是否真正有效。</p>
+<p>對 Zimbra 自行託管者而言，當務之急是確認現行版本涵蓋了九項發現中的哪幾項——在每項問題逐一核查之前，不應假設任何情況。</p>
+<p><a href="https://thehackernews.com/2026/12/new-unpatched-zimbra-flaw-lets-hackers.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
