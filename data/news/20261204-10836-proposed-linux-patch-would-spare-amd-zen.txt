@@ -1,0 +1,56 @@
+Date: 2026-12-04 12:27:00
+Author: HKLUG Team
+Title: Proposed Linux Patch Would Spare AMD Zen 6 From VMScape Mitigations
+Content:
+<p>```</p>
+<p>A patch under discussion on the Linux kernel mailing list would explicitly exempt AMD's upcoming Zen 6 processors from VMScape mitigations, recording that the virtualisation-boundary vulnerability does not apply to that microarchitecture. The proposal has not been merged into mainline, and Zen 6 silicon remains pre-release — so no shipped kernel reflects the exemption yet.</p>
+<p>For virtualisation operators, the practical question is narrower than "is my host affected": it is which parts of the estate this particular change touches, and which fall outside its scope.</p>
+<h4>What the patch actually says</h4>
+<p>VMScape is addressed through mitigations in the kernel's x86 code paths. The proposed change would add Zen 6 to the list of processors the kernel skips when applying those mitigations — and, per the patch, no mitigation is necessary for that generation.</p>
+<p>What it does not say is equally important for planning:</p>
+<ul>
+<li><strong>Zen 6</strong> — proposed as not affected by VMScape; this is the only generation status the patch addresses.</li>
+<li><strong>Everything else</strong> — outside the scope of this change. The patch makes no new claims about Intel parts or earlier AMD generations; their mitigation behaviour is governed by whatever your current kernel and microcode already implement.</li>
+</ul>
+<p>Rather than treating any per-generation status table as authoritative, administrators should check their own kernel's mitigation documentation and configuration for the platforms they actually run. Because the change is still at proposal stage on the mailing list, no current kernel release can be assumed to reflect it.</p>
+<h4>Two caveats for sign-off</h4>
+<p>First, the absence of a mitigation is not a statement of immunity from future flaws — it means only that this issue does not apply to this silicon. Second, VMScape is a kernel-level concern; third-party hypervisors maintain their own mitigation and firmware requirements, so a "no kernel mitigation needed" answer for Zen 6 does not close out your hypervisor vendor's advisories.</p>
+<h4>The procurement angle</h4>
+<p>Teams specifying hosts for virtualisation-heavy workloads should ask vendors which mitigation set a platform currently runs, and whether the vendor's kernel and microcode combination matches what the upstream tree will do once — and if — this patch lands. Because Zen 6 remains pre-release silicon, those questions cannot yet be answered definitively.</p>
+<h4>Glossary</h4>
+<ul>
+<li><strong>VMScape</strong>: A security vulnerability tied to the virtualisation boundary, addressed by mitigations in the kernel's x86 code paths.</li>
+<li><strong>Mitigation</strong>: A detection or isolation mechanism added to reduce vulnerability risk, typically at a performance cost.</li>
+<li><strong>Microarchitecture</strong>: A processor's internal design generation, such as Zen 4, Zen 5, or Zen 6.</li>
+<li><strong>LKML</strong>: Linux Kernel Mailing List, the primary channel where kernel developers discuss and submit patches.</li>
+<li><strong>Pre-release silicon</strong>: A processor that has not yet launched commercially, whose specifications and behaviour may still change.</li>
+</ul>
+<p>Anyone tracking the proposal can follow the LKML thread directly; Phoronix's coverage was the basis for this report, and the patch remains unmerged as of publication.</p>
+<p><em>This article is general technical reporting and does not constitute compliance or security-certification advice for any jurisdiction or organisation.</em></p>
+<hr>
+<p>```</p>
+<p>Linux 內核郵件列表（Linux kernel mailing list）上正在討論的一項補丁，明確建議將 AMD 即將推出的 Zen 6 處理器排除於 VMScape 緩解措施之外，並記錄該虛擬化邊界漏洞並不適用於此微架構。該提案尚未合併至主線（mainline），而 Zen 6 晶片仍屬預發布階段——因此目前所有已發布的內核均未反映此項豁免。</p>
+<p>對於虛擬化營運者而言，實際問題比「我的主機是否受影響」更為具體：是這項特定改動涉及 IT 資產中的哪一部分，以及哪些部分不在其範圍之內。</p>
+<h4>補丁實際內容</h4>
+<p>VMScape 透過內核 x86 代碼路徑中的緩解措施（mitigation）處理。建議的改動會將 Zen 6 加入內核套用這些緩解措施時略過的處理器名單——根據補丁所述，該代次處理器無需任何緩解措施。</p>
+<p>補丁沒有提及的內容，對規劃同樣重要：</p>
+<ul>
+<li><strong>Zen 6</strong> —— 提議列為不受 VMScape 影響；這是補丁唯一涉及的代次狀態。</li>
+<li><strong>其他所有型號</strong> —— 不在此次改動範圍之內。補丁對 Intel 產品及較早的 AMD 代次沒有提出任何新說法；其緩解行為取決於你現行內核與 microcode（微碼）已有的實現方式。</li>
+</ul>
+<p>管理員不應將任何按代次劃分的狀態表視為權威依據，而應查閱自己內核的緩解措施文件及配置，以配合實際運行的平台。由於該改動仍處於郵件列表的提案階段，目前任何內核版本都不能假定已反映此內容。</p>
+<h4>落實前需注意的兩點</h4>
+<p>第一，沒有緩解措施並不等於對未來漏洞免疫——它只表示此問題不適用於這款晶片。第二，VMScape 屬內核層面的問題；第三方 hypervisor 有其自身的緩解措施及 firmware 要求，因此對 Zen 6 答以「內核無需緩解措施」，並不代表你的 hypervisor 供應商公告事項已全部處理完畢。</p>
+<h4>採購角度</h4>
+<p>為虛擬化密集型工作負載配置主機的團隊，應向供應商查詢平台目前套用哪一套緩解措施，以及供應商的內核與 microcode 組合是否與上游代碼樹（upstream tree）在該補丁正式納入——以及是否納入——後的行為一致。由於 Zen 6 仍是預發布晶片，這些問題目前尚無法定論。</p>
+<h4>術語表</h4>
+<ul>
+<li><strong>VMScape</strong>：與虛擬化邊界相關的安全漏洞，由內核 x86 代碼路徑的緩解措施處理。</li>
+<li><strong>Mitigation（緩解措施）</strong>：為降低漏洞風險而加入的偵測或隔離機制，通常帶來效能成本。</li>
+<li><strong>Microarchitecture（微架構）</strong>：處理器的內部設計代次，例如 Zen 4、Zen 5、Zen 6。</li>
+<li><strong>LKML</strong>：Linux Kernel Mailing List，內核開發者討論與提交補丁的主要渠道。</li>
+<li><strong>Pre-release silicon（預發布晶片）</strong>：尚未正式上市的處理器，規格與行為仍可能變動。</li>
+</ul>
+<p>跟進該提案的人士可直接瀏覽 LKML 討論串；本報導以 Phoronix 的報導為依據，截至刊出時該補丁仍未合併。</p>
+<p><em>本文屬一般技術報導，不構成任何司法管轄區或機構的合規或安全認證建議。</em></p>
+<p><a href="https://www.phoronix.com/news/AMD-Zen-6-No-VMScape" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
