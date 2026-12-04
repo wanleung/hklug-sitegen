@@ -1,0 +1,46 @@
+Date: 2026-12-04 12:22:00
+Author: HKLUG Team
+Title: Five Flaws in Zimbra Let Attackers Persist Past Password Resets, Rapid7 Warns
+Content:
+<p>Rapid7 has disclosed five flaws in the Zimbra Collaboration Suite, according to a Security Affairs report — a set that lets attackers hijack mailboxes, tamper with corporate calendars from unauthenticated senders, execute attacker-controlled JavaScript inside an authenticated webmail session, and retain mailbox access even after the password is changed. That report states all five of the vulnerabilities remained unpatched at the time of writing; readers should confirm CVE identifiers and per-issue patch status against Rapid7's advisory before acting on any single item.</p>
+<h4>The finding that changes incident response</h4>
+<p>The password-reset bypass is the part of this disclosure that should reshape how incident responders close out account-takeover cases. Credential rotation is the standard finish line: the password changes, the attacker is presumed locked out, the ticket gets resolved. Rapid7's work describes a scenario where that finish line is imaginary. If a compromised session or token survives a password change, an investigation can end with the intruder still reading the mailbox — a false all-clear, harder to detect than the original intrusion it purports to close.</p>
+<h4>A chain, not a checklist</h4>
+<p>Four of the five flaws map onto four distinct impact vectors; the fifth is not detailed in this coverage, and readers should consult Rapid7's advisory for the full per-issue breakdown. The four described here divide cleanly: one issue opens a path to mailbox hijack. A second preserves access past a reset, delivering persistence — the flaw behind the disclosure's headline finding. A third lets unauthenticated senders rewrite corporate calendar data — a low-friction way to plant social-engineering lures directly into a victim's schedule. A fourth runs attacker-supplied JavaScript within the victim's own authenticated webmail session, turning the webmail front end into an execution context.</p>
+<p>Read individually, these look like separate tickets with separate severity scores. Read together, they approximate a complete attack lifecycle: an attacker lands in a mailbox, stays there across credential changes, keeps scheduling meetings the user trusts, and runs code in a session the user believes is clean. Operators should reason about the chain rather than ranking the issues in isolation.</p>
+<h4>Why the open-source mail angle matters</h4>
+<p>Zimbra is an open-source-derived collaboration platform with a meaningful installed base — roughly estimated rather than precisely quantified here — particularly among government, education, and mid-market organisations that self-host their own mail. In that segment the operator, not a SaaS vendor, owns the entire security surface, and there is no upstream "patched for you" default. For self-hosting shops, the interval between vendor disclosure and a public proof-of-concept is the only cheap remediation period available; after it closes, remediation means incident response.</p>
+<h4>What to do now</h4>
+<p>For operators who cannot patch immediately, the detection and mitigation priorities are concrete:</p>
+<ol>
+<li><strong>Invalidate sessions server-side</strong> — do not rely on the password change alone; revoke active sessions and tokens for any account suspected of takeover.</li>
+<li><strong>Audit mailbox rules and delegations</strong> — forward rules, inbox rules, and delegated access are the classic persistence artefacts left behind by hijackers.</li>
+<li><strong>Monitor calendar activity from external origins</strong> — unsolicited invites and unusual meeting-creation patterns warrant review.</li>
+<li><strong>Harden the webmail front end</strong> — tighten Content-Security-Policy and WAF rules covering the webmail origin to constrain in-session script execution.</li>
+<li><strong>Assume breach on reset-survivors</strong> — treat any account where a reset failed to terminate access as persistently compromised until proven otherwise.</li>
+</ol>
+<p>For self-hosting teams, the first step is unglamorous: check which Zimbra build you are actually running and compare it against the fixed versions listed in Rapid7's advisory — self-hosted deployments only get the fixes someone on your side applies.</p>
+<p>This story will be updated when the five outstanding flaws are patched.</p>
+<p><em>Source: <a href="https://securityaffairs.com/204630/hacking/zimbra-flaws-let-attackers-hijack-mailboxes-and-bypass-password-resets.html">Security Affairs</a>, reporting on a Rapid7 disclosure.</em></p>
+<hr>
+<p>據 Security Affairs 報道，Rapid7 已披露 Zimbra Collaboration Suite 中的五項漏洞——這一組漏洞讓攻擊者可以劫持信箱、以未經驗證的發送人竄改公司行事曆、在已驗證的 webmail session 內執行攻擊者控制的 JavaScript，以及即使密碼已更改仍保留信箱存取權。該報告指出，全部五項漏洞在撰稿時仍未修補；讀者在採取任何單一行動前，應對照 Rapid7 的 advisory 確認各項問題的 CVE 編號及修補狀態。</p>
+<h4>改變事故應變方式的發現</h4>
+<p>密碼重設繞過（password-reset bypass）正是這份披露中最應改變事故應變人員處理帳戶劫持（account takeover）個案方式的部分。更換憑證是標準的終點線：密碼改了，攻擊者被假定已被鎖在外，工單便可結案。Rapid7 的研究描述了一種情況——這條終點線根本是虛構的。如果被入侵的 session 或 token 在密碼更改後仍然存活，調查可能在入侵者仍在讀取信箱的情況下宣告結束——這是一個錯誤的安全信號，比它所宣稱要終結的最初入侵更難被察覺。</p>
+<h4>是攻擊鏈，不是清單</h4>
+<p>五項漏洞中有四項，可對應到四個截然不同的影響向量；第五項並未在本文詳述，讀者應查閱 Rapid7 的 advisory，以取得各項問題的完整分析。此處描述的四項劃分清晰：其中一項問題打開了劫持信箱的途徑。第二項在密碼重設後仍保留存取權，實現持久化（persistence）——這正是本次披露主要發現背後的漏洞。第三項讓未經驗證的發送人改寫公司行事曆資料——這是一種門檻極低的手法，可直接在受害者的行程中植入 social engineering 誘餌。第四項則在受害者自己的已驗證 webmail session 內執行攻擊者提供的 JavaScript，將 webmail 前端變成一個執行環境（execution context）。</p>
+<p>單獨閱讀時，這些看似是各自獨立、各有嚴重程度評分的個案。整體閱讀時，它們近似一個完整的攻擊生命周期：攻擊者入侵信箱，在憑證變更後仍留在其中，持續安排用戶信任的會議，並在用戶認為是乾淨的 session 中執行代碼。營運人員應從整條鏈條的角度思考，而非孤立地為各項問題排名。</p>
+<h4>為何開放源碼郵件方案值得關注</h4>
+<p>Zimbra 是一個衍生自開放源碼的協作平台，擁有相當規模的安裝基數——此處僅為粗略估計而非精確量化——尤其常見於政府、教育及中型市場中自行託管（self-host）郵件系統的機構。在該領域，整個安全範圍由營運方而非 SaaS 供應商掌控，亦不存在上游「已替你修補」的預設機制。對於自行託管的團隊，供應商披露漏洞至公開 proof-of-concept 出現之間的時間窗，是唯一成本低廉的修復期；一旦這個窗口關閉，補救便意味著事故應變。</p>
+<h4>現在應採取的措施</h4>
+<p>對於無法立即修補的營運方，偵測及緩解的優先事項十分具體：</p>
+<ol>
+<li><strong>在伺服器端使 session 失效</strong>——不要僅依賴更改密碼；對任何懷疑被劫持的帳戶撤銷活動 session 及 token。</li>
+<li><strong>審計信箱規則及委派設定</strong>——轉發規則、收件匣規則及委派存取，是劫持者留下的典型持久化痕跡。</li>
+<li><strong>監察來自外部來源的行事曆活動</strong>——未經請求的邀請及異常的會議建立模式值得檢視。</li>
+<li><strong>強化 webmail 前端</strong>——收緊涵蓋 webmail origin 的 Content-Security-Policy 及 WAF 規則，以限制 session 內的腳本執行。</li>
+<li><strong>假定重設後仍存活的帳號已被入侵</strong>——任何密碼重設未能終止存取的帳戶，在證明清白前應視為持續受入侵。</li>
+</ol>
+<p>對於自行託管的團隊，第一步毫不光鮮：查看你實際運行的 Zimbra build，並與 Rapid7 advisory 中列出的已修復版本對照——自行託管的部署只會獲得你們那一方有人套用的修補。</p>
+<p>當五項尚未修補的漏洞獲得修補後，本報道將會更新。</p>
+<p><em>來源：<a href="https://securityaffairs.com/204630/hacking/zimbra-flaws-let-attackers-hijack-mailboxes-and-bypass-password-resets.html">Security Affairs</a>，報道 Rapid7 的披露。</em></p>
+<p><a href="https://securityaffairs.com/204630/hacking/zimbra-flaws-let-attackers-hijack-mailboxes-and-bypass-password-resets.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
