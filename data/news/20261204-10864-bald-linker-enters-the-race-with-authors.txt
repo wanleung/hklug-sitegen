@@ -1,0 +1,42 @@
+Date: 2026-12-04 17:26:00
+Author: HKLUG Team
+Title: Bald Linker Enters the Race With Authors' Claim to Fastest-Linker Title
+Content:
+<p>A new open-source linker called Bald has been released with its authors claiming it is "the world's fastest linker," according to Phoronix — a claim that lands in an increasingly competitive corner of the open-source toolchain world.</p>
+<p>The category, if not the name, will be familiar. For several years the Mold linker has drawn significant developer interest for its very quick linking speeds compared with GNU ld and the LLVM LLD linker. The Wild linker has likewise shown strong potential with fast link times. Bald now asserts it beats the field.</p>
+<h4>Why the title should be read cautiously</h4>
+<p>"World's fastest" in the linker space is rarely a settled verdict. Results shift with the workload being linked, how debug information is configured, whether link-time optimisation is enabled, and how timing is measured — variables that routinely produce different winners on synthetic benchmarks versus production codebases.</p>
+<p>For developers weighing a switch, a short practical checklist is more useful than a headline number:</p>
+<ul>
+<li><strong>Wall-clock link time on your own project</strong>, not a test input.</li>
+<li><strong>Peak memory use</strong>, which matters directly for constrained CI runners and containerised build farms.</li>
+<li><strong>Debug-info and LTO configurations</strong>, since behaviour can diverge sharply between stripped release builds and heavy debug builds.</li>
+<li><strong>Incremental edit-compile-link cycles</strong>, the loop developers actually sit in day to day.</li>
+<li><strong>Feature completeness</strong>: linker scripts, <code>--gc-sections</code>, symbol versioning, static PIE, and other flags the build system depends on.</li>
+<li><strong>Drop-in compatibility with GNU ld</strong>, including command-line behaviour and error messages, since that determines how much build-system churn a switch causes.</li>
+<li><strong>Maintenance and debugging risk</strong>: how actively is the project maintained, and who diagnoses problems when the linker misbehaves on an edge case?</li>
+</ul>
+<h4>A pragmatic migration path</h4>
+<p>As general guidance rather than anything sourced from the report: teams still on GNU ld usually get the largest single gain with the least disruption by moving to LLD, which ships alongside the LLVM/Clang toolchain. Teams already on LLD or Mold face a different calculus — moving to a newer entrant such as Bald or Wild may yield smaller relative gains while introducing greater stability risk, so profiling it against a representative build before standardising is the sensible order of operations.</p>
+<p>Whatever the outcome of the speed contest, the pattern is the useful part: GNU ld, LLD, Mold, Wild and now Bald represent sustained innovation in a component most developers never think about until builds get slow. That competition lowers build times across the ecosystem regardless of which project ultimately holds the crown.</p>
+<p><em>Source: Phoronix, <a href="https://www.phoronix.com/news/Bald-Linker">"Bald: A New Linker With A New Claim To 'The World's Fastest Linker'"</a>.</em></p>
+<hr>
+<p>一款名為 Bald 的新開源連結器（linker）正式發布，其作者聲稱它是「全球最快的連結器」——據 Phoronix 報導，這項說法落在一個競爭日趨激烈的開源工具鏈領域。</p>
+<p>這個類別，即使名字未必人人熟悉，也不會令人意外。多年來 Mold 連結器因其相較 GNU ld 和 LLVM LLD 更快的連結速度而備受開發者關注。Wild 連結器同樣以極快的連結時間展現強大潛力。如今 Bald 宣稱它已超越群雄。</p>
+<h4>為何這個頭銜應審慎看待</h4>
+<p>在連結器領域，「全球最快」很少有定論。結果會隨連結的負載、除錯資訊的配置方式、是否啟用連結期優化（LTO），以及計時方式而變化——這些變數往往令合成基準測試與生產環境程式碼庫得出不同的贏家。</p>
+<p>對考慮更換工具的開發者來說，一份實用的檢查清單比一個標題數字更有用：</p>
+<ul>
+<li><strong>在自己專案上的實測連結時間</strong>，而非測試輸入。</li>
+<li><strong>峰值記憶體使用量</strong>，這直接關係到受限的 CI runner 與容器化的 build farm。</li>
+<li><strong>除錯資訊與 LTO 配置</strong>，因為精簡的 release build 與帶大量除錯資訊的 build 之間行為可能差異極大。</li>
+<li><strong>增量式 edit-compile-link 循環</strong>，開發者日常真正所處的迴圈。</li>
+<li><strong>功能完整度</strong>：linker script、<code>--gc-sections</code>、符號版本控制（symbol versioning）、static PIE，以及 build system 依賴的其他旗標。</li>
+<li><strong>與 GNU ld 的 drop-in 相容性</strong>，包括指令列行為與錯誤訊息，這決定了更換連結器會帶來多少 build system 改動。</li>
+<li><strong>維護與除錯風險</strong>：專案維護是否活躍？當連結器在邊緣情況下出錯時，誰來診斷問題？</li>
+</ul>
+<h4>務實的遷移路徑</h4>
+<p>以下是一般性指引，並非出自該報導：仍在使用 GNU ld 的團隊通常轉向 LLD 即可獲得最大單項收益且改動最少——LLD 隨 LLVM/Clang 工具鏈一起發布。已在 LLD 或 Mold 上的團隊則面臨不同考量——轉向 Bald 或 Wild 這類新入場者，相對收益可能較小，同時穩定性風險更高，因此先以具代表性的 build 進行剖析測試，再決定是否全面採用，才是合理的順序。</p>
+<p>無論速度競賽結果如何，模式本身才是重點：GNU ld、LLD、Mold、Wild，加上現在的 Bald，代表著一個多數開發者平日不會留意、直到 build 變慢才關注的元件持續在創新。無論最終誰奪得桂冠，這種競爭都會為整個生態系統降低 build 時間。</p>
+<p><em>來源：Phoronix，<a href="https://www.phoronix.com/news/Bald-Linker">"Bald: A New Linker With A New Claim To 'The World's Fastest Linker'"</a>。</em></p>
+<p><a href="https://www.phoronix.com/news/Bald-Linker" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
