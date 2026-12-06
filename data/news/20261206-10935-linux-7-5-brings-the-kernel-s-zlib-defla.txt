@@ -1,0 +1,44 @@
+Date: 2026-12-06 13:25:00
+Author: HKLUG Team
+Title: Linux 7.5 Brings the Kernel's Zlib DEFLATE Code Out of the 1990s
+Content:
+<p>Linux 7.5 is set to bring a long-overdue refresh to the kernel's in-tree compression code: the <code>lib/zlib_deflate</code> implementation has, until now, been based on Zlib 1.1.3 — a release that first appeared in July 1998. According to Phoronix, which reported the change, the in-kernel ZlibDEFLATE code is finally being updated against the latest upstream Zlib sources.</p>
+<p>That means a chunk of compression logic underpinning key parts of the kernel has gone nearly three decades without being synchronised with the library it is derived from.</p>
+<h5>Who actually uses this code</h5>
+<p>The in-tree copy is not an obscure corner. It is consumed across several subsystems that ordinary users interact with, often without knowing it:</p>
+<ul>
+<li><strong>Btrfs and F2FS</strong> both use ZlibDEFLATE to offer transparent filesystem compression, letting files be stored compressed and decompressed on the fly.</li>
+<li><strong>The kernel Crypto API</strong> draws on the code for compression-related operations.</li>
+<li><strong>Crash and panic diagnostics</strong> rely on it to compress dump data — relevant when a system has just gone down and resources are constrained.</li>
+</ul>
+<p>Any other kernel component that reaches for the in-tree DEFLATE routines sits on the same foundation.</p>
+<h5>Why it stayed frozen for nearly three decades</h5>
+<p>The Phoronix report does not spell out the reason for the delay, but the most plausible explanation is backward compatibility. Decompression has to work on data compressed by older code — and on images, snapshots, and stored files produced across decades of kernel releases. Compression formats are easy to change; decompression expectations are not. Refreshing the compressor against current upstream Zlib while preserving the ability to read everything previously written is exactly the kind of change that takes a long time to land safely.</p>
+<h5>What we do — and don't — know about the impact</h5>
+<p>The updated code carries with it whatever improvements and fixes have accumulated upstream since 1.1.3, which is a substantial body of work in its own right. But it is worth being precise about what this change is <em>claimed</em> to deliver: the Phoronix source reports no benchmarks, and makes no security claims. Any expectation of faster compression or decompression, lower CPU overhead, or security hardening is, at this stage, an inference from upstream progress rather than a measured outcome.</p>
+<p>Whether the update produces a noticeable difference in practice — on a Btrfs volume being written to, a Crypto API workload, or a panic dump being generated — remains to be seen. If the merge window later surfaces performance numbers or a fuller list of affected subsystems, that would be the natural follow-up.</p>
+<h5>A dependency-hygiene case study</h5>
+<p>For readers who do not work on kernel compression internals, the broader lesson is the more interesting one. This is a clean illustration of a distinction that security researchers and dependency auditors know well: code that "works fine" and code that is "up to date" are not the same thing. The 1998-era copy was not obviously broken — it kept shipping, kept compressing, kept doing its job — which is precisely why nearly three decades passed before anyone refreshed it.</p>
+<p>It is a useful reminder that long-lived in-tree copies of external libraries deserve periodic audits, even when nothing appears to be failing. The kernel carries many such copies, and zlib is simply the one that happened to be measured against a 1998 timestamp.</p>
+<p><em>Source: Phoronix, "Linux 7.5 Finally Updating Zlib DEFLATE Code From The Late 1990s."</em></p>
+<hr>
+<p>Linux 7.5 即將為核心內建（in-tree）的壓縮代碼帶來一次遲來已久的更新：<code>lib/zlib_deflate</code> 實作至今仍然基於 Zlib 1.1.3——該版本最初於 1998 年 7 月發佈。據報導此項變更的 Phoronix 指出，核心內的 ZlibDEFLATE 代碼終於會根據最新的上游 Zlib 來源碼進行更新。</p>
+<p>這意味著支撐核心關鍵部分的一段壓縮邏輯，已有近三十年未曾與其衍生自的函式庫同步。</p>
+<h5>實際上是誰在使用這段代碼</h5>
+<p>內建的副本並非無足輕重的冷門部分。它被多個普通用戶日常接觸到的子系統所使用，而用戶往往毫不知情：</p>
+<ul>
+<li><strong>Btrfs 和 F2FS</strong> 均使用 ZlibDEFLATE 提供透明檔案系統壓縮，令檔案可以壓縮儲存，並在讀取時即時解壓。</li>
+<li><strong>核心 Crypto API</strong> 在壓縮相關操作中引用這段代碼。</li>
+<li><strong>崩潰（crash）及恐慌（panic）診斷</strong> 依賴它來壓縮轉儲（dump）數據——這在系統剛剛崩潰、資源緊絀時尤其重要。</li>
+</ul>
+<p>任何其他核心元件只要呼叫內建的 DEFLATE 常式（routine），都建基於同一套基礎代碼。</p>
+<h5>為何凍結了近三十年</h5>
+<p>Phoronix 的報導沒有明言延誤的原因，但最合理的解釋是向後兼容。解壓必須能處理舊代碼壓縮的數據——以及橫跨數十年核心版本產生的映像（image）、快照（snapshot）和已儲存檔案。壓縮格式容易改變，解壓的預期卻不容易。在更新壓縮器至當前上游 Zlib 的同時，保留讀取所有先前寫入內容的能力，正是那種需要很長時間才能安全落地的變更。</p>
+<h5>我們知道與不知道的影響</h5>
+<p>更新後的代碼帶來了自 1.1.3 以來上游累積的一切改進和修正，這本身就相當可觀。不過，有必要準確說明這次變更<em>據稱</em>能帶來什麼：Phoronix 的消息來源沒有提供任何基準測試數據，也沒有提出任何安全性聲明。任何關於壓縮或解壓速度更快、CPU 開銷更低，或安全性強化的預期，在現階段都是基於上游進展的推斷，而非實測結果。</p>
+<p>這次更新在實際使用中——無論是在正在寫入的 Btrfs 磁碟區（volume）、Crypto API 工作負載，還是正在生成的恐慌轉儲——是否會帶來明顯差異，仍有待觀察。如果合併窗口（merge window）日後公布效能數據或更完整的受影響子系統清單，那將是自然的跟進報導。</p>
+<h5>依賴項衞生（dependency hygiene）的個案研究</h5>
+<p>對於不從事核心壓縮內部工作的讀者，更宏觀的教訓反而更為有趣。這是一個清晰的例證，說明了安全研究人員和依賴項稽核人員熟知的一項區別：「運作正常」的代碼與「最新」的代碼並非同一回事。1998 年的副本並非明顯故障——它持續發佈、持續壓縮、持續履行職責——正因如此，近三十年過去了才有人將它更新。</p>
+<p>這是一個有用的提醒：即使看不出任何問題，長期存在的外部函式庫內建副本也值得定期稽核。核心中有許多此類副本，zlib 只不過是恰好被一個 1998 年的時間戳量度出來的那一個。</p>
+<p><em>來源：Phoronix，〈Linux 7.5 Finally Updating Zlib DEFLATE Code From The Late 1990s〉</em></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Zlib-Update" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
