@@ -1,0 +1,64 @@
+Date: 2026-12-07 15:43:00
+Author: HKLUG Team
+Title: Node-RED Speed Is the Point — and the Reason High-Stakes Flows Need a Human Checkpoint
+Content:
+<p>Automation is great until it does the wrong thing quickly. A Node-RED flow that issues refunds, deletes records or emails customers can repeat one bad decision hundreds of times before anyone notices — and that is the argument David Oscar makes in a contributed guide for Linux.com for inserting a human approval step directly into the flow itself.</p>
+<p>The pattern is simple to state: capture the proposed action, notify a named human, wait for an explicit approve or reject, then write the outcome to an audit trail before the flow continues. The flow pauses; nothing is lost, and nothing irreversible happens without a signature.</p>
+<h4>How the pattern works</h4>
+<ol>
+<li><strong>Capture</strong> — the triggering node hands the payload to a dedicated "gate" node rather than executing the action directly.</li>
+<li><strong>Notify</strong> — the gate posts the payload to a Slack, Microsoft Teams or Telegram channel, including a short reason and a link back to the flow.</li>
+<li><strong>Decide</strong> — a human replies approve or reject; the gate holds the flow in a paused state until it does.</li>
+<li><strong>Audit</strong> — the decision, the actor and a timestamp are appended to a log before execution resumes or the branch terminates.</li>
+</ol>
+<p>Three implementation details separate a real gate from a cosmetic one, and the guide is explicit about them. The pause must be a <strong>state</strong>, not a blocked thread — a flow that parks a worker will eventually exhaust the runtime. The gate must produce an <strong>audit trail</strong>, otherwise the approval is theatre. And timeouts need an <strong>explicit default</strong>: a silent hang is worse for operations than a clear, documented fallback such as "reject after 30 minutes."</p>
+<p>Scoping matters as much as mechanism. Gating every message makes the flow useless. The checkpoint belongs only on expensive, externally visible or irreversible actions — money, customer communications, deletion.</p>
+<h4>A minimal gate you can paste in</h4>
+<pre><code class="language-json">[
+  { &quot;id&quot;: &quot;g1&quot;, &quot;type&quot;: &quot;inject&quot;, &quot;name&quot;: &quot;refund request&quot;,
+    &quot;payload&quot;: &quot;{\&quot;amount\&quot;:480,\&quot;customer\&quot;:\&quot;A-1182\&quot;}&quot;,
+    &quot;payloadType&quot;: &quot;json&quot; },
+  { &quot;id&quot;: &quot;g2&quot;, &quot;type&quot;: &quot;switch&quot;, &quot;property&quot;: &quot;payload.amount&quot;,
+    &quot;rules&quot;: [ { &quot;gt&quot;: 200 } ], &quot;outputs&quot;: 1 },
+  { &quot;id&quot;: &quot;g3&quot;, &quot;type&quot;: &quot;function&quot;, &quot;name&quot;: &quot;gate: notify&quot;,
+    &quot;func&quot;: &quot;context.set('pending', msg);\nmsg.payload = 'Approval needed: refund ' + msg.payload.amount;\nreturn msg;&quot; },
+  { &quot;id&quot;: &quot;g4&quot;, &quot;type&quot;: &quot;slack&quot;, &quot;channel&quot;: &quot;#ops-approvals&quot; },
+  { &quot;id&quot;: &quot;g5&quot;, &quot;type&quot;: &quot;switch&quot;, &quot;property&quot;: &quot;payload.decision&quot;,
+    &quot;rules&quot;: [ { &quot;eq&quot;: &quot;approve&quot; }, { &quot;eq&quot;: &quot;reject&quot; } ], &quot;outputs&quot;: 2 }
+]
+</code></pre>
+<p>Anything under the threshold passes straight through; only larger amounts reach <code>g3</code>.</p>
+<h4>Deployment notes for regional teams</h4>
+<p>For teams running flows on-premise or in a regional cloud, the notification hop is usually the only piece that needs local wiring. Slack incoming webhooks and Telegram bots work as-is; Teams typically goes through an Office 365 connector or an incoming webhook in the target channel. Keep approvals in a dedicated, access-controlled channel rather than a general chat — the channel <em>is</em> the audit record, and the list of members is your de facto approval policy.</p>
+<p>The wider lesson for anyone building on open-source workflow tooling: speed is a feature, and it is exactly why high-stakes automations need a deliberate, human-speed checkpoint. The full walkthrough, including the function-node code and rejection handling, is available in David Oscar's guide on Linux.com.</p>
+<hr>
+<p>自動化固然好，但一旦做錯事而且錯得很快，問題就大了。一條處理退款、刪除記錄或發送電郵予客戶的 Node-RED flow，可以在無人察覺之前將同一個錯誤決定重複執行幾百次——這正是 David Oscar 在 Linux.com 的一份投稿指南中提出的論點：應將人工審批關卡直接嵌入 flow 本身。</p>
+<p>這個模式說起來很簡單：先擷取預告執行的動作，通知指定的負責人，等待明確的批准或拒絕，然後將結果寫入 audit trail，之後 flow 才繼續執行。flow 會暫停；不會有任何資料遺失，也不會在未經簽署的情況下發生任何不可逆的動作。</p>
+<h4>這個模式如何運作</h4>
+<ol>
+<li><strong>擷取（Capture）</strong>——觸發的 node 將 payload 交給一個專門的「gate」node，而不是直接執行動作。</li>
+<li><strong>通知（Notify）</strong>——gate 將 payload 發佈到 Slack、Microsoft Teams 或 Telegram 頻道，附上簡短理由以及返回該 flow 的連結。</li>
+<li><strong>決定（Decide）</strong>——由真人回覆批准或拒絕；在此之前，gate 會將 flow 保持在暫停狀態。</li>
+<li><strong>稽核（Audit）</strong>——在恢復執行或該分支終止之前，決定內容、執行者及時間戳會依次附加到 log 中。</li>
+</ol>
+<p>三個實作細節令真正的 gate 與流於形式的 gate 分道揚鑣，指南對此說得很明確。暫停必須是一個<strong>狀態（state）</strong>，而不是阻塞的 thread——將 worker 停泊的 flow 最終會耗盡 runtime。gate 必須產生 <strong>audit trail</strong>，否則審批只是流於形式。而逾時（timeout）需要有<strong>明確的預設行為</strong>：對系統維護而言，靜默掛起比清楚記錄在案的 fallback（例如「30 分鐘後自動拒絕」）更糟糕。</p>
+<p>範圍界定與機制同樣重要。對每則訊息都設卡，flow 就會變得毫無用處。審批關卡只應設於代價高昂、對外可見或不可逆的動作——涉及金錢、客戶通訊、刪除操作。</p>
+<h4>一個可以直接貼上的精簡 gate</h4>
+<pre><code class="language-json">[
+  { &quot;id&quot;: &quot;g1&quot;, &quot;type&quot;: &quot;inject&quot;, &quot;name&quot;: &quot;refund request&quot;,
+    &quot;payload&quot;: &quot;{\&quot;amount\&quot;:480,\&quot;customer\&quot;:\&quot;A-1182\&quot;}&quot;,
+    &quot;payloadType&quot;: &quot;json&quot; },
+  { &quot;id&quot;: &quot;g2&quot;, &quot;type&quot;: &quot;switch&quot;, &quot;property&quot;: &quot;payload.amount&quot;,
+    &quot;rules&quot;: [ { &quot;gt&quot;: 200 } ], &quot;outputs&quot;: 1 },
+  { &quot;id&quot;: &quot;g3&quot;, &quot;type&quot;: &quot;function&quot;, &quot;name&quot;: &quot;gate: notify&quot;,
+    &quot;func&quot;: &quot;context.set('pending', msg);\nmsg.payload = 'Approval needed: refund ' + msg.payload.amount;\nreturn msg;&quot; },
+  { &quot;id&quot;: &quot;g4&quot;, &quot;type&quot;: &quot;slack&quot;, &quot;channel&quot;: &quot;#ops-approvals&quot; },
+  { &quot;id&quot;: &quot;g5&quot;, &quot;type&quot;: &quot;switch&quot;, &quot;property&quot;: &quot;payload.decision&quot;,
+    &quot;rules&quot;: [ { &quot;eq&quot;: &quot;approve&quot; }, { &quot;eq&quot;: &quot;reject&quot; } ], &quot;outputs&quot;: 2 }
+]
+</code></pre>
+<p>任何低於門檻的金額會直接通過；只有較大額的款項才會到達 <code>g3</code>。</p>
+<h4>區域團隊的部署注意事項</h4>
+<p>對於在本地部署（on-premise）或區域雲端運行 flow 的團隊來說，通知這一跳通常是唯一需要本地接駁的部分。Slack incoming webhook 和 Telegram bot 可以直接使用；Teams 則一般透過 Office 365 connector 或目標頻道中的 incoming webhook 連接。審批應放在一個專用且有存取控制的頻道，而非一般聊天頻道——該頻道<em>本身就是</em>稽核依據，而成員名單就是事實上的審批政策。</p>
+<p>對任何使用開源工作流程工具的人來說，更廣泛的啟示是：速度是一項功能，但正因如此，高風險的自動化才需要一個刻意為之、以人為速度運作的審批關卡。完整的實作流程，包括 function node 的程式碼及拒絕處理，可參閱 David Oscar 在 Linux.com 上的指南。</p>
+<p><a href="https://www.linux.com/contributed/add-a-human-approval-step-to-node-red-automations/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
