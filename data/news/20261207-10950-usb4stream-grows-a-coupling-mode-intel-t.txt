@@ -1,0 +1,40 @@
+Date: 2026-12-07 01:34:00
+Author: HKLUG Team
+Title: USB4STREAM Grows a 'Coupling' Mode: Intel Targets Three-Plus-Host Rigs in Linux 7.5
+Content:
+<p>```</p>
+<p>Intel is preparing a new "coupling" feature for its USB4STREAM subsystem in the upcoming Linux 7.5 cycle, extending the raw-packet transport layer to setups where more than two systems are interconnected over USB4, according to Phoronix.</p>
+<p>USB4STREAM was introduced earlier this year as a way to move raw packets directly from one Linux host to another over USB4 or Thunderbolt links. The coupling addition is aimed at configurations that go beyond a simple point-to-point pair — a distinction that matters for anyone building multi-machine testbeds or lab rigs rather than a single desktop-to-laptop link.</p>
+<h4>Why PC-to-PC packet transfer matters</h4>
+<p>At first glance, moving raw packets between two computers over a cable sounds like a problem networking already solved. But USB4STREAM operates below the usual abstractions: it hands packets to the kernel's networking stack over a direct host-to-host transport, without requiring an IP stack, a switch, or a protocol bridge in between.</p>
+<p>That design is attractive for testbed work. Kernel networking developers, packet-analysis workflows, and hardware validation rigs frequently need to shuttle traffic between machines with predictable latency and minimal intermediary software. Today those setups often rely on Thunderbolt networking or IP-over-USB4, both of which layer conventional networking on top of the link. A raw-packet path can be simpler to instrument and easier to reason about when the goal is observing or injecting traffic rather than running ordinary applications.</p>
+<p>The multi-host angle in the 7.5 work is where the coupling feature enters. Phoronix reports that Intel is preparing the feature "to help with setups where more than two systems are connected via USB4." Exactly what that coordination looks like — how coupling is established, what topology it supports, and how link failures are handled — is not spelled out in the source, and readers should treat the specifics as pending until the patches surface on the mailing lists.</p>
+<h4>What remains unknown</h4>
+<p>Several practical questions will only be answered once the series lands:</p>
+<ul>
+<li><strong>Coupling semantics.</strong> Whether "coupling" means coordinated multi-host pairing, a shared transport domain, or something narrower is not yet clear.</li>
+<li><strong>Userspace API obligations.</strong> If the feature introduces new uAPI surface, distributions and tooling authors will need to track it.</li>
+<li><strong>Throughput.</strong> There is no published comparison against Thunderbolt networking or IP-over-USB4, so claims of a performance advantage would be premature.</li>
+<li><strong>Scope of 7.5.</strong> How much of the multi-system logic lands in this cycle versus being deferred to follow-ups remains to be seen.</li>
+</ul>
+<p>For the open-source and systems community, the story is less about a single feature and more about direction: Intel is treating USB4/Thunderbolt links as a first-class host-to-host packet fabric inside the kernel, rather than a peripheral interconnect that networking must be retrofitted onto. Testbed builders and kernel networking developers will want to watch the patch threads as 7.5 development proceeds, since the details of coupling will determine whether the feature fits their workflows.</p>
+<p>Phoronix's report was the basis for this coverage; definitive specifics should be confirmed against the patch series once it is public.</p>
+<hr>
+<p>```</p>
+<p>據 Phoronix 報道，Intel 正為即將到來的 Linux 7.5 開發周期準備 USB4STREAM 子系統的新「耦合」（coupling）功能，將原始封包傳輸層擴展至兩台以上系統透過 USB4 互連的應用場景。</p>
+<p>USB4STREAM 於今年初推出，用途是透過 USB4 或 Thunderbolt 連線，將原始封包直接由一台 Linux 主機傳送到另一台主機。此次新增的耦合功能，目標是超越簡單點對點配對的配置——這項區別對於建立多機測試平台或實驗室裝置的用戶尤為重要，而非僅限於桌面機連接手提電腦的單一連線。</p>
+<h4>為何 PC 對 PC 的封包傳輸具重要性</h4>
+<p>乍看之下，透過線纜在兩部電腦之間傳送原始封包，似乎是網絡技術早已解決的問題。然而 USB4STREAM 運作於一般抽象層之下：它透過主機對主機的直接傳輸，將封包交予內核的網絡堆疊（network stack），過程中無需 IP 堆疊、交換器或協議轉換器。</p>
+<p>這種設計對測試平台工作極具吸引力。內核網絡開發人員、封包分析流程以及硬件驗證裝置，經常需要在機器之間以可預測的延遲和最少的中介軟件來回傳送流量。目前這類配置通常依賴 Thunderbolt 網絡或 IP-over-USB4，兩者均是在連線之上疊加傳統網絡協議。當目標是觀察或注入流量而非運行普通應用時，原始封包路徑往往更容易設置量度工具，也更易於理解和分析。</p>
+<p>7.5 工作中的多主機方向，正是耦合功能登場之處。Phoronix 報道稱，Intel 正準備該功能「以協助兩台以上系統透過 USB4 連接的配置」。至於具體的協調機制——如何建立耦合、支援何種拓撲結構、以及如何處理連線故障——原文並未詳述，讀者宜將細節視為待定，直至補丁在郵件列表上公布。</p>
+<h4>仍屬未知的事項</h4>
+<p>以下若干實際問題，要待該系列補丁落地後方有答案：</p>
+<ul>
+<li><strong>耦合語義。</strong>「耦合」是指協調式多主機配對、共享傳輸域，抑或更狹義的機制，目前尚不明朗。</li>
+<li><strong>用戶空間 API 義務。</strong>若該功能引入新的 uAPI 界面，Linux 發行版本（distro）及工具開發者將需跟進追蹤。</li>
+<li><strong>吞吐量。</strong>目前未有與 Thunderbolt 網絡或 IP-over-USB4 的公開比較數據，因此聲稱具性能優勢仍言之過早。</li>
+<li><strong>7.5 的涵蓋範圍。</strong>多系統邏輯有多少會在本周期落地，抑或延至後續補丁，尚待觀察。</li>
+</ul>
+<p>對開源及系統社群而言，這則新聞的重點不在單一功能，而在於方向：Intel 正將 USB4/Thunderbolt 連線視為內核內的一等主機對主機封包網絡（packet fabric），而非需要事後為其加裝網絡功能的周邊互連。測試平台建設者及內核網絡開發者宜密切留意 7.5 開發期間的補丁討論串，因為耦合功能的具體細節將決定它是否適合其工作流程。</p>
+<p>本報道以 Phoronix 的報道為基礎；權威細節有待該補丁系列公開後予以核實。</p>
+<p><a href="https://www.phoronix.com/news/USB4STREAM-Coupling" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
