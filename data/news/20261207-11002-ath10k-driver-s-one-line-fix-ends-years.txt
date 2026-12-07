@@ -1,0 +1,40 @@
+Date: 2026-12-07 17:24:00
+Author: HKLUG Team
+Title: Ath10k Driver's One-Line Fix Ends Years of Unreliable WiFi on Torvalds' Laptop
+Content:
+<p>Linus Torvalds has finally put a years-long streak of unreliable WiFi on one of his laptops behind him — and the culprit turned out to be a single line in the Linux ath10k wireless driver, according to Phoronix.</p>
+<p>What the source reports is deliberately spare: the machine's wireless connection had been intermittently unstable for years, and the eventual resolution was a one-line change to driver logic, now merged into the kernel tree ahead of the Linux 7.4 release. The gap between the length of the problem and the size of its fix is the story.</p>
+<p>The driver in question handles Qualcomm Atheros QCA988x hardware and the 802.11ac standard, and Phoronix notes the change could potentially benefit other wireless adapters using the same ath10k code path, depending on how broadly the affected logic is exercised.</p>
+<p><strong>Why a one-line fix matters</strong></p>
+<p>The story's value for the wider community is less about the specific patch than what it illustrates. An intermittent connectivity fault on a mainstream chipset can survive years of use — including, evidently, use by the person who maintains the entire kernel — precisely because such symptoms tend to read as environmental flakiness rather than deterministic code defects. Phoronix does not detail what debugging steps were tried along the way; it establishes only that the WiFi stayed unreliable for years and that the fix was one line. The pattern, though, is a familiar one: hard-to-reproduce bugs tend to persist until someone with the standing and motivation to own the problem actually does so.</p>
+<p>That framing also carries a practical caveat for anyone maintaining ath10k hardware: not every dropped association or throughput dip is radio interference or an access point quirk. When a fault is reproducible across environments and outlives driver updates, the driver itself deserves a closer look.</p>
+<p><strong>What admins should do now</strong></p>
+<p>For Hong Kong administrators and operators running QCA988x or other 802.11ac-class ath10k hardware, the immediate takeaway is straightforward:</p>
+<ul>
+<li><strong>Track the fix through 7.4.</strong> The change is merged for the upcoming kernel, so distributions building against mainline will pick it up as they rebase. Watch your distribution's kernel changelog for the ath10k entry rather than expecting a standalone advisory.</li>
+<li><strong>Prepare a backport.</strong> Because the fix is a single line, it is an unusually clean candidate for stable-tree backports. Admins running long-lived LTS or distribution kernels should raise the patch with their vendor's stable maintenance process — this is likely the most actionable step available before 7.4 ships.</li>
+<li><strong>Scope your estate.</strong> Inventory which machines actually carry QCA988x or related ath10k devices, and correlate any long-standing "flaky WiFi" tickets against that hardware list before writing the issues off as environmental.</li>
+<li><strong>Re-test rather than assume.</strong> The source does not enumerate every affected variant, so treat benefits to other chipsets as conditional until the patch has landed on your specific kernel build.</li>
+</ul>
+<p>The patch itself, including its commit hash and exact diff, is documented in the Phoronix report linked above; administrators chasing the change in mainline should confirm it against the kernel repository before requesting a backport.</p>
+<p><strong>The broader lesson</strong></p>
+<p>Debugging lore is full of bugs that were "just how the hardware behaves." This one was not. It is a reminder that persistence in chasing an intermittent fault often pays off precisely when the fault seems most mundane — and that the distance between a years-old reliability complaint and a working fix can be a single line of code.</p>
+<hr>
+<p>Linus Torvalds 終於擺脫了其中一部手提電腦多年來 WiFi 不穩定的困擾——而元兇竟是 Linux ath10k 無線驅動程式中的一行程式碼，據 Phoronix 報導。</p>
+<p>消息來源刻意交代簡潔：該電腦的無線連接多年來一直間歇性不穩，最終的解決方法是對驅動程式邏輯作出一行修改，現已併入核心源碼庫，趕在 Linux 7.4 發布之前。問題存在時間之長與修正規模之小所形成的落差，正是這則新聞的焦點所在。</p>
+<p>有關驅動程式負責處理 Qualcomm Atheros QCA988x 硬件及 802.11ac 標準，Phoronix 指出，視乎受影響邏輯的使用範圍有多廣，該修改有可能惠及其他採用相同 ath10k 代碼路徑的無線網絡適配器。</p>
+<p><strong>為何一行修正意義重大</strong></p>
+<p>這則新聞對廣大社群的價值，與其說在於補丁本身，不如說在於它所揭示的問題。一款主流晶片組的間歇性連接故障可以在多年使用中持續存在——顯然包括由負責整個核心維護的人士使用——原因正是這類症狀往往被視為環境因素干擾，而非確定性的程式碼缺陷。Phoronix 並未詳述期間嘗試過哪些偵錯步驟；只確認了 WiFi 多年來一直不穩，而修正只有一行。不過，這種模式並不陌生：難以重現的 bug 往往會一直存在，直到既有地位又有動機接手問題的人真正著手處理為止。</p>
+<p>這種理解同時為所有維護 ath10k 硬件的人士帶來一個實際警示：並非每一次 association 中斷或吞吐量下降都是射頻干擾或 access point 怪異行為所致。當故障在不同環境下均可重現，而且歷經驅動程式更新後仍然存在，就值得對驅動程式本身作更深入檢視。</p>
+<p><strong>系統管理員現階段應採取的行動</strong></p>
+<p>對於香港正在運行 QCA988x 或其他 802.11ac 級別 ath10k 硬件的系統管理員和網絡營運者，即時的重點相當明確：</p>
+<ul>
+<li><strong>追蹤 7.4 的修正。</strong> 該修改已併入即將發布的核心，因此任何基於 mainline 組建的發行版都會在 rebase 時自動採用。請留意所用發行版核心 changelog 中的 ath10k 條目，而不是期望會有獨立的通告。</li>
+<li><strong>準備 backport。</strong> 由於修正只有一行，格外適合作為穩定版本分支 backport 的候選方案。運行長期 LTS 或發行版核心的管理員應向廠商的穩定版本維護流程提出該補丁——這很可能是 7.4 正式發布前最可行的行動。</li>
+<li><strong>盤點硬件範圍。</strong> 清查實際配備 QCA988x 或相關 ath10k 設備的機器，並將長期存在的「WiFi 不穩」工單與該硬件清單逐一對照，才將問題歸因於環境因素。</li>
+<li><strong>重新測試，切勿假設。</strong> 消息來源並未列出所有受影響型號，因此在補丁真正應用到你的特定核心版本之前，對其他晶片組的益處應視為尚未確定。</li>
+</ul>
+<p>補丁本身的 commit hash 及確切 diff 記載於上文連結的 Phoronix 報告中；在 mainline 追查該修改的管理員，應先向核心源碼庫核實，再要求進行 backport。</p>
+<p><strong>更廣泛的啟示</strong></p>
+<p>偵錯經驗中充斥著被認為「硬件本來就是這樣運作」的 bug。這一個並非如此。它提醒我們，追查間歇性故障時的堅持往往在故障看似最平淡無奇之時收穫回報——而一個存在多年的可靠性投訴，與一個行之有效的修正之間，距離可能只有一行程式碼。</p>
+<p><a href="https://www.phoronix.com/news/Ath10k-One-Line-Torvalds-Fix" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
