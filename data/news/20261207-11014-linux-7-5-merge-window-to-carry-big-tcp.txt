@@ -1,0 +1,32 @@
+Date: 2026-12-07 19:23:00
+Author: HKLUG Team
+Title: Linux 7.5 Merge Window To Carry BIG TCP Through Tunnel Encapsulation
+Content:
+<p>The Linux 7.5 merge window is set to extend BIG TCP support to IP tunnel functionality, allowing encapsulated traffic to carry the oversized segments the feature was originally designed for rather than being silently chopped back to legacy limits. Phoronix, which reported the pending change, frames the payoff around the workloads where packet rates run highest: VPN gateways, 5G/telco infrastructure and datacenter overlay networks.</p>
+<h4>What BIG TCP Does</h4>
+<p>BIG TCP first landed in the core networking stack several kernel cycles ago, lifting the long-standing 64KB ceiling on Generic Segmentation Offload (GSO) and TCP Segmentation Offload (TSO) segments so that a single segment could span multiple megabytes. Linux 7.5 completes that arc: the same large packet sizes can now survive encapsulation instead of being re-limited the moment traffic enters a tunnel.</p>
+<p>The practical effect targets two costs. First, larger segments mean fewer packets to process per byte moved, reducing per-packet overhead on NICs and CPUs. Second, it cuts down on interrupt and descriptor churn, which matters most on busy gateways where tunnels concentrate traffic from thousands of sessions.</p>
+<h4>The Re-Segmentation Problem</h4>
+<p>Tunnels — VXLAN, GENEVE, GRE, WireGuard, IPsec — work by wrapping an inner packet inside a new outer header. That wrapping forces re-segmentation: the kernel must break the inner payload into pieces that fit the outer packet's size constraints, and historically those constraints capped segments at roughly 64KB regardless of what BIG TCP allowed in the plain TCP path.</p>
+<p>The Linux 7.5 work lets the tunnel layer negotiate and pass through BIG TCP-sized segments, so encapsulation no longer re-introduces the limit that BIG TCP removed. In effect, the tunnel stops being the bottleneck that silently undoes the optimisation.</p>
+<p>The precedent for the mechanism sits with IPv6: BIG TCP support for IPv6 arrived in Linux 5.19, establishing the plumbing for multi-megabyte segments in the core stack. This cycle extends that same capability across the tunnel drivers and encapsulation paths that sit on top of it.</p>
+<h4>What To Watch</h4>
+<p>The headline numbers will depend on offload support. BIG TCP gains only fully materialise when the NIC driver and hardware can handle oversized segments via TSO/GSO and receive-side offload; on systems without that support, the kernel falls back and savings shrink considerably. Operators should benchmark per tunnel type, driver version and hardware configuration rather than assuming uniform gains across encapsulation paths.</p>
+<p>For teams tracking the kernel, the practical advice is straightforward: watch the first release candidates of the 7.5 cycle, confirm that the tunnel drivers relevant to your deployment carry the change, and test alongside a baseline.</p>
+<p>The wider significance for the open-source networking community is one of completion rather than novelty. BIG TCP has been available in the plain TCP path for several cycles, but tunnels — where much of today's VPN, 5G and overlay traffic actually flows — quietly reintroduced the old ceiling. Removing it closes a gap that has limited real-world returns from earlier BIG TCP work.</p>
+<p><em>Source: Phoronix, "BIG TCP Packets Coming To IP Tunnels In Linux 7.5 For Higher Throughput", https://www.phoronix.com/news/IP-Tunnels-BIG-TCP-Packets</em></p>
+<hr>
+<p>Linux 7.5 合併窗口將把 BIG TCP 支援擴展至 IP 隧道功能，令封裝流量得以承載該功能原本設計的超大分段，而不會被靜默切回傳統上限。率先報道這項即將到來的改動的 Phoronix，將其效益聚焦於封包率最高的工作負載：VPN 閘道、5G／電訊基礎設施，以及數據中心 overlay 網絡。</p>
+<h4>BIG TCP 的作用</h4>
+<p>BIG TCP 於數個 kernel 周期前首次進入核心網絡協議棧，解除長期存在的 64KB 上限——針對 Generic Segmentation Offload（GSO）及 TCP Segmentation Offload（TSO）分段——令單一分段可以橫跨數 MB。Linux 7.5 為這一進程補上最後一環：同樣的大封包尺寸如今可以安然通過封裝，而不會在流量一進入隧道時就被重新限制。</p>
+<p>實際效果針對兩項成本。其一，較大的分段意味著每傳輸一個 byte 所需處理的封包更少，降低 NIC 與 CPU 的每封包開銷。其二，減少中斷與描述符（descriptor）的翻動，這對繁忙閘道尤為重要——隧道在該處匯聚數以千計會話的流量。</p>
+<h4>重新分段的問題</h4>
+<p>隧道——VXLAN、GENEVE、GRE、WireGuard、IPsec——的做法是把內層封包包進新的外層 header。這種包裹強制觸發重新分段：核心必須把內層 payload 切成符合外層封包尺寸限制的片段，而歷史上這些限制無論 BIG TCP 在純 TCP 路徑允許什麼，都把分段封頂在約 64KB。</p>
+<p>Linux 7.5 的改動令隧道層可以協商並透傳 BIG TCP 尺寸的分段，封裝因此不再重新引入 BIG TCP 已移除的限制。換言之，隧道不再是那條會靜默令該項優化失效的瓶頸。</p>
+<p>此機制的先例見於 IPv6：IPv6 的 BIG TCP 支援於 Linux 5.19 到來，為核心協議棧中的多 MB 分段鋪設了管道。本周期把同一能力擴展至其上的各個隧道驅動及封裝路徑。</p>
+<h4>值得觀察之處</h4>
+<p>關鍵數字取決於 offload 支援。只有當 NIC 驅動及硬件能透過 TSO／GSO 及接收端 offload 處理超大分段時，BIG TCP 的收益才能完全實現；在缺乏此支援的系統上，核心會回退，效益將大幅縮減。營運商應按隧道類型、驅動版本及硬件配置分別進行基準測試，而非假設各封裝路徑的收益一致。</p>
+<p>對於追蹤核心進展的團隊，實務建議很直接：留意 7.5 周期的首批 release candidate，確認與你部署相關的隧道驅動包含這項改動，並與基準版本一同測試。</p>
+<p>對開源網絡社群而言，更廣泛的意義在於「補完」而非「新穎」。BIG TCP 在純 TCP 路徑已可用數個周期，但隧道——今日大部分 VPN、5G 及 overlay 網絡流量實際流經之處——悄然重新引入了舊有上限。移除它，補上了限制早前 BIG TCP 工作實際回報的一個缺口。</p>
+<p><em>Source: Phoronix, "BIG TCP Packets Coming To IP Tunnels In Linux 7.5 For Higher Throughput", https://www.phoronix.com/news/IP-Tunnels-BIG-TCP-Packets</em></p>
+<p><a href="https://www.phoronix.com/news/IP-Tunnels-BIG-TCP-Packets" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
