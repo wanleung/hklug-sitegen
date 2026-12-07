@@ -1,0 +1,32 @@
+Date: 2026-12-07 12:40:00
+Author: HKLUG Team
+Title: AMD's Enhanced SMT Protection Moves Enforcement From Host Into the Guest
+Content:
+<p>The isolation rule that keeps sibling threads from spying on each other has, until now, been something a hypervisor host had to enforce on its own. Guest-side support for AMD's Enhanced SMT Protection (ESMT) appears ready to ship in the upcoming Linux kernel, according to Phoronix — closing the loop by letting the guest itself take part in the policy rather than trusting host configuration alone.</p>
+<p>That shift in where enforcement lives is the core of the story. A control that only exists on the host is only as trustworthy as the host; moving a piece of it into the guest gives confidential-computing deployments one more layer they can verify themselves.</p>
+<p><strong>How the mechanism works</strong></p>
+<p>Enhanced SMT Protection targets a long-standing weakness in simultaneous multithreading: when two sibling threads share execution resources on one physical core, the co-resident thread can in principle leak information about its neighbour's work. The feature closes that gap by enforcing a simple invariant — the sibling thread of a given core must either be idle in host mode or be executing a vCPU belonging to the same virtual machine.</p>
+<p>According to Phoronix, the capability is available on Zen 5 and later EPYC server processors when paired with SEV-SNP, AMD's secure encrypted virtualisation with secure nested paging.</p>
+<p><strong>The operational detail: declaring vCPU relationships</strong></p>
+<p>The more immediately actionable piece is the ability to define relationships between vCPUs — an explicit record of which virtual processors may share a physical core. That replaces a blunt choice administrators otherwise face: disable SMT outright and absorb a measurable throughput penalty, or leave placement entirely to host schedulers and hope their co-residency decisions match the tenant isolation model.</p>
+<p>With vCPU-relationship declarations, operators can align placement policy with isolation requirements directly — keeping mutually untrusted virtual processors off the same core without giving up SMT's performance on workloads that need it.</p>
+<p><strong>Why it matters for data-centre operators</strong></p>
+<p>Hong Kong data-centre and enterprise teams evaluating SEV-SNP EPYC estates have a straightforward reason to follow this: confidential computing is only as strong as the weakest co-residency assumption in the stack, and SMT-based side channels have been a recurring concern in threat models for multi-tenant hosts. Hardware-enforced sibling-thread isolation is a more durable answer than a software workaround bolted onto the host.</p>
+<p>This article uses ESMT as the acronym for Enhanced SMT Protection; readers cross-referencing AMD's own documentation should confirm the vendor's official spelling.</p>
+<p>Looking ahead, the open question is how the guest interface will surface in QEMU and libvirt, and how vCPU-relationship declarations will be exposed to operators in practice. That is where the feature moves from kernel patch to something administrators can actually configure.</p>
+<p>Source: Phoronix.</p>
+<hr>
+<p>一直以來，防止同線程對（sibling threads）互相監察的隔離規則，均須由 hypervisor 主機自行執行。據 Phoronix 報道，AMD 增強版 SMT 保護（Enhanced SMT Protection，ESMT）的客戶機端支援即將隨 Linux 核心推出，補足最後一環——讓客戶機本身參與執行該政策，而非單靠主機配置。</p>
+<p>執行機制所在位置的轉變，正是本文的核心。僅存在於主機上的控制，其可信程度只能等同主機本身；將其中一部分移入客戶機，令機密運算（confidential computing）部署多了一層可自行驗證的保障。</p>
+<p><strong>機制運作原理</strong></p>
+<p>增強版 SMT 保護針對的是同時多線程（simultaneous multithreading）一項長期存在的弱點：當兩個同線程對共享同一實體核心的執行資源時，同處一核心的另一線程理論上可能洩露鄰近線程的工作資訊。該功能透過強制執行一項簡單不變式來彌補此漏洞——某個核心的同線程對必須處於閒置（主機模式），或正在執行屬於同一虛擬機的 vCPU。</p>
+<p>Phoronix 報道稱，此功能在配備 SEV-SNP（AMD 安全加密虛擬化及安全嵌套分頁技術）的 Zen 5 及其後 EPYC 伺服器處理器上可用。</p>
+<p><strong>操作細節：聲明 vCPU 之間的關係</strong></p>
+<p>更具即時操作價值的，是定義 vCPU 之間關係的能力——以明確記錄列明哪些虛擬處理器可以共享同一實體核心。這取代了管理員否則須面對的粗疏選擇：或者全面停用 SMT 並承受可量度的吞吐量損失，或者將放置決定完全交由主機排程器處理，並寄望其同處核心的決策符合租戶隔離模式。</p>
+<p>有了 vCPU 關係聲明，營運者可直接將放置政策配合隔離要求——令互不信任的虛擬處理器不會共用同一核心，同時在需要 SMT 的工作負載上保留其性能優勢。</p>
+<p><strong>為何數據中心營運者須關注</strong></p>
+<p>香港數據中心及企業團隊若正評估 SEV-SNP EPYC 系統，理應跟進此事：機密運算的強度取決於堆疊中最薄弱的同處核心假設，而基於 SMT 的側信道一直是多租戶主機威脅模型中的反覆憂患。以硬件執行同線程隔離，比在主機上加裝軟件權宜方案更為穩固持久。</p>
+<p>本文以 ESMT 作為增強版 SMT 保護（Enhanced SMT Protection）的縮寫；讀者若要對照 AMD 官方文件，應確認廠商的官方拼寫。</p>
+<p>展望將來，懸而未決的問題是客戶機介面在 QEMU 及 libvirt 中如何呈現，以及 vCPU 關係聲明在實務上將以何種形式向營運者開放。該功能正是在這一環節，由核心補丁轉化為管理員真正可以配置的功能。</p>
+<p>資料來源：Phoronix。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-AMD-Guest-ESMT" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
