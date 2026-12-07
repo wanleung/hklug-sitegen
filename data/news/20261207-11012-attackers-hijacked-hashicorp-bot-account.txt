@@ -1,0 +1,44 @@
+Date: 2026-12-07 19:36:00
+Author: HKLUG Team
+Title: Attackers hijacked HashiCorp bot accounts to plant credential-stealing jobs in GitHub repos
+Content:
+<p>HashiCorp has disclosed a breach in which attackers took control of two of the company's bot accounts and used them to run credential-harvesting jobs across 12 repositories — among them Vault and several widely used Terraform providers. The company's working assessment, as reported by BleepingComputer on 7 December, is that the aim was to capture release-signing credentials.</p>
+<h4>What happened</h4>
+<p>The intrusion never touched Vault or Terraform source code directly, according to HashiCorp. The entry point was GitHub Actions itself: both compromised bot accounts could edit workflow files, giving the attackers a way to plant and execute arbitrary code on GitHub-hosted runners across the affected repositories. In short, nobody had to break the products — only the automation that ships them.</p>
+<p>The planted workflows were built to siphon whatever credentials the runners could reach. HashiCorp believes release-signing credentials were likely among them, but has stopped short of confirming whether those credentials were ever used to push tampered artefacts.</p>
+<h4>Why it matters for Terraform and Vault users</h4>
+<p>This is a supply-chain incident with the damage deferred. If the signing keys were taken, poisoned packages could land on official registries still carrying valid signatures — defeating exactly the verification most teams depend on. The exposure is unusually broad: Terraform providers are downloaded and run with elevated privileges inside build pipelines, so a compromised release flows straight into downstream infrastructure-as-code deployments. Vault artefacts reach similarly far.</p>
+<p>Until HashiCorp clarifies the position, teams should treat the release-signing path as partially compromised. No attacker has been identified, and no confirmed misuse of the stolen credentials has been reported.</p>
+<h4>A recurring attack class</h4>
+<p>The breach follows a familiar script: compromise the build pipeline, not the product. Machine identities — bots, service accounts, CI tokens — routinely carry broad, implicit trust and rarely face the access reviews applied to human users. Here, two bot accounts that had escaped close scrutiny were enough to reach the release path of infrastructure tooling deployed around the world.</p>
+<h4>Hardening checklist for enterprise DevOps teams</h4>
+<p>Organisations that mirror or internally approve HashiCorp artefacts have a natural advantage — that verification step is the difference between absorbing a warning and absorbing an incident. Teams running GitHub Actions at scale should prioritise:</p>
+<ul>
+<li><strong>Least-privilege bot permissions.</strong> Restrict which accounts can edit workflow files; separate read and write identities.</li>
+<li><strong>Required review on workflow changes.</strong> Enforce branch protections so <code>.github/workflows</code> edits need human approval.</li>
+<li><strong>OIDC and short-lived credentials.</strong> Replace long-lived static secrets with runtime-injected, short-lived tokens.</li>
+<li><strong>Egress monitoring on CI runners.</strong> Alert on unexpected outbound connections from build jobs.</li>
+<li><strong>Checksum pinning and artefact mirroring.</strong> Verify provider and package checksums, and consume HashiCorp releases through an internally mirrored, approval-gated registry.</li>
+</ul>
+<p>HashiCorp has yet to publish detailed follow-up guidance on which credentials were reachable or whether any stolen keys were abused. Affected users should watch for that advisory — and, in the meantime, act on the assumption that the signing path is not fully trustworthy.</p>
+<hr>
+<p>HashiCorp 公布一宗保安事故：攻擊者控制了該公司兩個機械人帳戶，並利用它們在 12 個儲存庫中執行蒐集憑證的工作，當中包括 Vault 以及數個廣泛使用的 Terraform provider。根據 BleepingComputer 於 12 月 7 日的報導，該公司目前的初步評估認為，攻擊者的目標是擷取發佈簽署憑證（release-signing credentials）。</p>
+<h4>事件經過</h4>
+<p>根據 HashiCorp 的說法，入侵行動從未直接接觸 Vault 或 Terraform 的源碼。入口點是 GitHub Actions 本身：兩個被入侵的機械人帳戶均可編輯 workflow 檔案，令攻擊者得以在受影響儲存庫的 GitHub 托管 runner 上植入及執行任意 code。簡而言之，攻擊者無需攻破產品本身——只需攻破用來發佈產品的自動化流程。</p>
+<p>被植入的 workflow 旨在吸走 runner 能夠接觸到的一切憑證。HashiCorp 認為發佈簽署憑證很可能名列其中，但尚未確認這些憑證是否曾被用來推送遭篡改的 artefact。</p>
+<h4>對 Terraform 及 Vault 用戶的影響</h4>
+<p>這是一宗損害延後爆發的供應鏈事故。若簽署金鑰已被竊取，遭污染的 package 可能仍帶有有效簽章進入官方 registry——正好繞過大多數團隊所依賴的驗證機制。影響範圍異常廣泛：Terraform provider 會在 build pipeline 內以提升權限下載及執行，因此被入侵的發佈會直接流入下游的 infrastructure-as-code 部署。Vault 的 artefact 同樣影響深遠。</p>
+<p>在 HashiCorp 澄清情況之前，團隊應視發佈簽署路徑為部分已被入侵。目前尚未確認任何攻擊者身份，亦未有被竊憑證遭濫用的報告。</p>
+<h4>一類反覆出現的攻擊手法</h4>
+<p>本次入侵沿用一個熟悉的劇本：攻破 build pipeline，而非產品本身。機器身份——bot、service account、CI token——通常攜帶廣泛的隱含信任，極少接受針對人類用戶的權限審查。在事件中，兩個未受嚴格審查的機械人帳戶已足以觸及遍布全球部署的基礎設施工具之發佈路徑。</p>
+<h4>企業 DevOps 團隊加固清單</h4>
+<p>鏡像或內部審批 HashiCorp artefact 的機構具備天然優勢——該驗證步驟正是承受一次警告與承受一宗事故的分野。大規模使用 GitHub Actions 的團隊應優先處理：</p>
+<ul>
+<li><strong>bot 最低權限（least-privilege）。</strong> 限制哪些帳戶可編輯 workflow 檔案；將讀寫身份分離。</li>
+<li><strong>workflow 變更須經審批。</strong> 強制執行 branch protections，令 <code>.github/workflows</code> 的修改須經人工批准。</li>
+<li><strong>OIDC 及短效憑證。</strong> 以執行時注入的短效 token 取代長期有效的靜態 secret。</li>
+<li><strong>CI runner 出站監控。</strong> 對 build job 出現意外的外部連接發出警報。</li>
+<li><strong>checksum 固定及 artefact 鏡像。</strong> 驗證 provider 及 package 的 checksum，並透過內部鏡像、設有審批關卡的 registry 取用 HashiCorp 發佈。</li>
+</ul>
+<p>HashiCorp 尚未公布詳細的後續指引，說明哪些憑證可被觸及，以及被竊金鑰有否遭到濫用。受影響用戶應留意該項通告——與此同時，應假定簽署路徑並非完全可信，並相應採取行動。</p>
+<p><a href="https://www.bleepingcomputer.com/news/security/hashicorp-github-breach-exposes-keys-used-to-publish-software/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
