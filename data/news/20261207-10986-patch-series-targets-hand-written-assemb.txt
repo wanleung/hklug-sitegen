@@ -1,0 +1,138 @@
+Date: 2026-12-07 16:03:00
+Author: HKLUG Team
+Title: Patch Series Targets Hand-Written Assembly to Speed Up Linux MD RAID6 on x86_64
+Content:
+<p>A small series of patches reworking hand-written assembly in the Linux MD RAID6 code is set to deliver modest but measurable performance gains for x86_64 systems, according to Phoronix.</p>
+<p>The changes target the RAID6 syndrome-calculation routines — the CPU-bound mathematical core of any RAID6 array, responsible for computing parity so that data can be recovered in the event of a dual-disk failure. Because these routines are traditionally written in assembly to squeeze out every cycle, they have long been a candidate for careful re-optimisation rather than wholesale rewriting.</p>
+<h4>What the patches change</h4>
+<p>The series, as described by Phoronix, reorganises portions of the existing assembly rather than introducing new algorithms or altering how data is laid out on disk. In other words, the work is confined to how x86_64 processors execute the same computations they already perform.</p>
+<p>For administrators, that framing matters: an assembly-only adjustment to the RAID6 code path leaves the on-disk layout untouched and the array's behaviour from the filesystem's point of view unchanged, so the gains should arrive through a routine kernel update rather than any migration or rebuild exercise.</p>
+<h4>Why RAID6 assembly matters</h4>
+<p>RAID6's dual-parity design makes it a popular choice for large, capacity-dense arrays where the risk of a second disk failing during a rebuild is a real concern. The trade-off has always been computational overhead: every write and every consistency check incurs the cost of computing two parity blocks, and that cost scales directly with array throughput.</p>
+<p>On busy storage nodes — particularly self-hosted and on-premises systems running mdadm-managed arrays — those parity calculations sit squarely on the critical path. Even incremental improvements in the syndrome routine can translate into reduced CPU utilisation during heavy writes and resynchronisation, freeing headroom for other workloads.</p>
+<p>It is worth tempering expectations. The changes are described as modest rather than transformative, confined to how x86_64 processors execute the existing parity computations, with no change to the on-disk layout. What is clear is the direction of travel: incremental, low-risk optimisation of a hot code path, with no behavioural change expected downstream.</p>
+<h4>The maintainability angle</h4>
+<p>Hand-written assembly is a recurring tension in kernel development. It buys performance, but it is harder to read, review, and port than equivalent C code. Patches that improve both — speed and readability — are unusually welcome upstream, because they reduce the long-term maintenance burden without asking anyone to trade away throughput.</p>
+<p>For the open-source community, the story is a reminder that a significant share of storage performance still lives in a handful of assembly routines that most users never see.</p>
+<h4>Practical guidance for mdadm administrators</h4>
+<ul>
+<li>Track the patch series through the normal kernel merge cycle; no array migration or metadata conversion is expected to be needed, though that should be confirmed once the patches are formally merged.</li>
+<li>Benchmark your own workloads before and after upgrading — the gain will vary with CPU generation, stripe size, and write pattern.</li>
+<li>Confirm your distribution backports MD changes on its own schedule; upstream availability does not guarantee an immediate downstream release.</li>
+</ul>
+<h4>Glossary (繁體中文)</h4>
+<table>
+<thead>
+<tr>
+<th>English</th>
+<th>繁體中文</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MD RAID</td>
+<td>MD 軟體 RAID（Linux 磁碟陣列）</td>
+</tr>
+<tr>
+<td>RAID6</td>
+<td>RAID 6（雙重同位校驗磁碟陣列）</td>
+</tr>
+<tr>
+<td>Syndrome calculation</td>
+<td>校正子（syndrome）計算</td>
+</tr>
+<tr>
+<td>Parity</td>
+<td>同位校驗</td>
+</tr>
+<tr>
+<td>Hand-written assembly</td>
+<td>手寫組合語言</td>
+</tr>
+<tr>
+<td>mdadm</td>
+<td>mdadm（Linux RAID 管理工具）</td>
+</tr>
+<tr>
+<td>On-disk format</td>
+<td>磁碟上的資料格式</td>
+</tr>
+<tr>
+<td>Rebuild / resynchronisation</td>
+<td>重建／重新同步</td>
+</tr>
+<tr>
+<td>Self-hosted / on-premises</td>
+<td>自架／本地部署</td>
+</tr>
+</tbody>
+</table>
+<p><em>Source: Phoronix, "Faster MD RAID6 Is On The Way For Linux x86_64 Systems", https://www.phoronix.com/news/Linux-MD-RAID6-Faster-x86_64</em></p>
+<hr>
+<p>據 Phoronix 報導，一系列小型補丁重新整理 Linux MD RAID6 代碼中的手寫組合語言，將為 x86_64 系統帶來溫和但可量度的效能提升。</p>
+<p>是次改動針對 RAID6 的 syndrome（校正子）計算例程——這是任何 RAID6 陣列受 CPU 限制的數學核心，負責計算同位校驗（parity），以便在雙碟故障時還原資料。由於這些例程傳統上以組合語言編寫以榨取每一個時鐘週期，它們一直是需要仔細重新優化、而非全面重寫的候選對象。</p>
+<h4>補丁改動內容</h4>
+<p>據 Phoronix 描述，這系列補丁重新組織現有組合語言的部分內容，而非引入新演算法或改變磁碟上的資料佈局。換言之，工作僅限於 x86_64 處理器如何執行它們原本已經在做的運算。</p>
+<p>對系統管理員而言，這一點很重要：只調整 RAID6 代碼路徑的組合語言，磁碟上的佈局完全不變，從檔案系統角度而言陣列行為亦維持不變，因此效能提升應透過例行的核心更新即可取得，無需進行任何遷移或重建工作。</p>
+<h4>為何 RAID6 組合語言如此重要</h4>
+<p>RAID6 的雙重同位校驗設計，使其成為大型、高容量密度陣列的熱門選擇，因為在重建期間第二隻磁碟損壞的風險確實存在。代價一直是運算開銷：每一次寫入及每一次一致性檢查，都要付出計算兩個同位校驗區塊的成本，而此成本與陣列吞吐量直接成正比。</p>
+<p>在繁忙的儲存節點上——尤其是運行 mdadm 管理陣列的自架（self-hosted）及本地部署（on-premises）系統——這些同位校驗計算恰好處於關鍵路徑之上。即使 syndrome 例程只有漸進的改善，亦可轉化為密集寫入及重新同步期間 CPU 佔用率的下降，釋放剩餘容量予其他工作負載。</p>
+<p>值得收窄期望。有關改動被形容為溫和而非顛覆性，僅限於 x86_64 處理器如何執行現有同位校驗計算，磁碟上的佈局沒有任何改變。可以確定的是發展方向：對熱門代碼路徑進行漸進、低風險的優化，預期下游不會出現行為改變。</p>
+<h4>可維護性的角度</h4>
+<p>手寫組合語言是核心開發中反覆出現的張力。它換來效能，但比同等的 C 代碼更難閱讀、審查及移植。能同時改善速度與可讀性的補丁，在上游（upstream）特別受歡迎，因為它們在不要求任何人犧牲吞吐量的前提下，減輕了長期維護負擔。</p>
+<p>對開源社群而言，這個故事提醒我們：相當一部分的儲存效能，仍然存在於少數大多數用戶從未見過的組合語言例程之中。</p>
+<h4>對 mdadm 管理員的實務建議</h4>
+<ul>
+<li>透過正常的核心合併週期跟進補丁系列；預期無需陣列遷移或元資料（metadata）轉換，但補丁正式合入後應予確認。</li>
+<li>升級前後為自己的工作負載進行基準測試——提升幅度會隨 CPU 世代、條帶（stripe）大小及寫入模式而異。</li>
+<li>確認你的發行版按自身時間表移植 MD 改動；上游可用並不保證下游會立即發布。</li>
+</ul>
+<h4>詞彙表（繁體中文）</h4>
+<table>
+<thead>
+<tr>
+<th>English</th>
+<th>繁體中文</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MD RAID</td>
+<td>MD 軟體 RAID（Linux 磁碟陣列）</td>
+</tr>
+<tr>
+<td>RAID6</td>
+<td>RAID 6（雙重同位校驗磁碟陣列）</td>
+</tr>
+<tr>
+<td>Syndrome calculation</td>
+<td>校正子（syndrome）計算</td>
+</tr>
+<tr>
+<td>Parity</td>
+<td>同位校驗</td>
+</tr>
+<tr>
+<td>Hand-written assembly</td>
+<td>手寫組合語言</td>
+</tr>
+<tr>
+<td>mdadm</td>
+<td>mdadm（Linux RAID 管理工具）</td>
+</tr>
+<tr>
+<td>On-disk format</td>
+<td>磁碟上的資料格式</td>
+</tr>
+<tr>
+<td>Rebuild / resynchronisation</td>
+<td>重建／重新同步</td>
+</tr>
+<tr>
+<td>Self-hosted / on-premises</td>
+<td>自架／本地部署</td>
+</tr>
+</tbody>
+</table>
+<p><em>Source: Phoronix, "Faster MD RAID6 Is On The Way For Linux x86_64 Systems", https://www.phoronix.com/news/Linux-MD-RAID6-Faster-x86_64</em></p>
+<p><a href="https://www.phoronix.com/news/Linux-MD-RAID6-Faster-x86_64" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
