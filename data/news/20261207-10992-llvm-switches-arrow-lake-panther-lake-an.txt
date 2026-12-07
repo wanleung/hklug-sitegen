@@ -1,0 +1,44 @@
+Date: 2026-12-07 15:34:00
+Author: HKLUG Team
+Title: LLVM Switches Arrow Lake, Panther Lake, and Wildcat Lake to the Lunar Lake Scheduling Model
+Content:
+<p>LLVM has already landed a change that moves Intel's Arrow Lake, Panther Lake, and Wildcat Lake targets off the Alder Lake scheduling model and onto the Lunar Lake one. For anyone running continuous-integration pipelines or performance dashboards, the practical consequence arrives at the next toolchain bump: benchmark numbers on affected hardware may shift for reasons that have nothing to do with your code.</p>
+<p>As Phoronix reports, LLVM's target descriptions for those three Intel families will now characterize their execution resources using the scheduling model originally built for Lunar Lake, rather than the Alder Lake model they inherited.</p>
+<p><strong>What a scheduling model actually is</strong></p>
+<p>A scheduling model is the compiler's map of how a given CPU handles instruction throughput, port pressure, and latency. It governs how aggressively the backend hoists, bundles, and reorders instructions when it lays out the binary.</p>
+<p>That gives the change a clean split worth holding on to: swapping the model does not alter what your program computes, only how the generated binary is scheduled. The retargeting carries no ABI breakage and no change to language semantics. What does change is instruction ordering — and with it, performance. The effect is potentially for the better on workloads sensitive to execution-port pressure, but it is workload-dependent and may sit below the noise floor of a given test.</p>
+<p>For build engineers, that distinction is the whole story. After a compiler upgrade, a step change on a dashboard may be a scheduler effect rather than an application regression.</p>
+<p><strong>What CI teams should do</strong></p>
+<ul>
+<li><strong>Flag the transition on long-running dashboards.</strong> If a suite shows a step change on Arrow Lake, Panther Lake, or Wildcat Lake runners right after a compiler upgrade, treat it as a known scheduler effect first and a regression second. Chasing such deltas as application bugs wastes engineer time.</li>
+<li><strong>Expect reduced reproducibility across LLVM versions.</strong> Two machines building the same source with different LLVM releases may produce binaries with different performance characteristics on the same hardware, since the retargeting alters codegen at the target-description level.</li>
+<li><strong>Review downstream patches.</strong> Packaging teams carrying local modifications to Intel target descriptions should check them against the change; it is worth confirming nothing was silently dropped during the rebase.</li>
+<li><strong>Pin deliberately.</strong> Teams with strict performance budgets should lock their LLVM version until they have validated the new codegen, then re-baseline dashboards in one controlled pass rather than absorbing drift incrementally.</li>
+</ul>
+<p>A practical way to verify what you are actually running: ask the toolchain rather than the chip marketing. <code>llvm-mca</code> invoked with the relevant <code>-mcpu</code> will show how the model treats a workload, while <code>llc -debug-only=machine-scheduler</code> dumps the backend's scheduling decisions for a given target. Either confirms whether you are on the pre- or post-retargeting codegen.</p>
+<p><strong>Status and scope</strong></p>
+<p>The change has already landed in LLVM's tree and is expected to reach downstream builds as toolchains rebase on newer releases. The underlying commit modifying the Intel target descriptions remains the authoritative reference for exact scope and status, and teams tracking it should watch for follow-up fixes as the model is exercised at scale.</p>
+<p><strong>Why it matters beyond one compiler release</strong></p>
+<p>Scheduling-model refreshes are routine maintenance in LLVM, but each one invalidates a slice of accumulated benchmark history. "Same compiler, different version" is not a neutral variable in performance engineering. For organisations running heterogeneous Intel fleets in CI, treating compiler upgrades as performance-affecting events with their own validation gate is cheaper than reconciling mysterious deltas after the fact.</p>
+<p>The operational fix — pin, re-benchmark, document — is universal, and the change carries no region-specific dimension: any build fleet on recent Intel desktop and laptop silicon sees the same effect class.</p>
+<hr>
+<p>LLVM 已經落實一項變更，將 Intel 的 Arrow Lake、Panther Lake 及 Wildcat Lake 目標從 Alder Lake 排程模型移至 Lunar Lake 模型。對於任何運行持續整合（CI）流程或性能儀表板的人來說，實際影響會在下一次工具鏈升級時到來：受影響硬件上的基準測試數字可能出現變化，但原因與你的代碼毫無關係。</p>
+<p>據 Phoronix 報道，LLVM 對這三個 Intel 產品系列的目標描述，將改用原本為 Lunar Lake 建立的排程模型來描述其執行資源，而非沿用的 Alder Lake 模型。</p>
+<p><strong>排程模型究竟是什麼</strong></p>
+<p>排程模型是編譯器用來描述特定 CPU 如何處理指令吞吐量、埠（port）壓力及延遲的藍圖。它決定了後端在編排二進位代碼時，會以何等程度提升（hoist）、捆綁及重排指令。</p>
+<p>這令該變更形成一個值得牢記的清晰界線：更換模型不會改變程序的計算內容，只會改變所產生二進位代碼的排程方式。此次重新定向（retargeting）不涉及任何 ABI 破壞性變更，亦不改變語言語義。真正改變的是指令次序——以及隨之而來的性能。對執行埠壓力敏感的工作負載而言，效果有可能是正面的，但這取決於工作負載，而且可能低於特定測試的噪音水準（noise floor）。</p>
+<p>對建置工程師而言，這個區分就是全部重點。編譯器升級後，儀表板上出現的階躍式變化（step change），可能是排程器效應，而非應用程式回歸（regression）。</p>
+<p><strong>CI 團隊應採取的措施</strong></p>
+<ul>
+<li><strong>在長期運行的儀表板上標記此次轉變。</strong> 如果某測試套件在編譯器升級後，於 Arrow Lake、Panther Lake 或 Wildcat Lake 運行器上立即顯示階躍式變化，應先將其視為已知的排程器效應，其次才是回歸。把此類差異當作應用程式缺陷追查，只會浪費工程師時間。</li>
+<li><strong>預期跨 LLVM 版本的可重現性下降。</strong> 兩部機器使用不同 LLVM 版本建置同一份原始碼，在同一硬件上可能產生性能特性不同的二進位代碼，因為重新定向會在目標描述層面改變代碼生成（codegen）。</li>
+<li><strong>檢視下游 patches。</strong> 對 Intel 目標描述帶有本地修改的封裝團隊，應對照此次變更進行檢查；值得確認在 rebase 過程中沒有東西被無聲丟棄。</li>
+<li><strong>刻意固定版本。</strong> 有嚴格性能預算的團隊應鎖定其 LLVM 版本，直至驗證新代碼生成，然後以一次受控的流程為儀表板重新設立基準（re-baseline），而非逐步吸收漂移。</li>
+</ul>
+<p>一個實用的驗證方法：詢問工具鏈，而非晶片市場宣傳。以相關 <code>-mcpu</code> 呼叫 <code>llvm-mca</code>，可顯示模型如何處理某工作負載；而 <code>llc -debug-only=machine-scheduler</code> 會傾印（dump）後端對特定目標的排程決策。兩者均可確認你使用的是重新定向之前還是之後的代碼生成。</p>
+<p><strong>狀態與範圍</strong></p>
+<p>該變更已進入 LLVM 的原始碼樹，預計會隨工具鏈 rebase 至較新版本而到達下游建置。修改 Intel 目標描述的底層 commit 仍是確定其確切範圍及狀態的權威參考，追蹤它的團隊應留意後續修復，因為該模型將在大規模使用中接受考驗。</p>
+<p><strong>為何其重要性超越單一編譯器版本</strong></p>
+<p>排程模型更新在 LLVM 中屬例行維護，但每一次都會令部分累積的基準測試歷史失效。「同一編譯器、不同版本」在性能工程中並非一個中性變數。對於在 CI 中運行異質 Intel 機群的機構，將編譯器升級視為具有自身驗證關卡的性能影響事件，事後彌補神秘差異的成本更高。</p>
+<p>這個操作層面的解決方案——固定版本、重新基準測試、記錄文件——是通用的，該變更亦不帶有任何地域特定的維度：任何採用近期 Intel 桌面及手提電腦晶片的建置機群，都會見到同類效應。</p>
+<p><a href="https://www.phoronix.com/news/LLVM-Model-Arrow-Panther-Lake" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
