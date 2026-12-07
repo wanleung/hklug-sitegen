@@ -1,0 +1,18 @@
+Date: 2026-12-07 12:26:00
+Author: HKLUG Team
+Title: CachyOS 加大 Profile-Guided Optimization 推進力度，編譯器調校重回焦點
+Content:
+<p>CachyOS 這款以效能見長的 Arch Linux 衍生發行版，近來系統性地重新審視各軟件包的 Profile Guided Optimization（PGO）情況：開發者修復了數個既有 profile，亦為原本未經 PGO 處理的軟件包補上此技術。這項工作見諸 Phoronix 報道，也提醒我們一件事——發行版今天出貨的編譯器選項並非一次性決定，而是持續的維護承諾，直接影響日常二進位檔案跑得多快。</p>
+<p>PGO 分三個階段進行。軟件包先以 instrumentation（儀器化）編譯一次，產生的二進位檔案會記錄各程式碼路徑的執行次數；接著以具代表性的實際工作負載運行該檔案——例如編譯器或瀏覽器，盡量貼近真實使用情況——再把所得 profile 資料回饋到第二輪編譯，按實際執行路徑重新排序、裁剪程式碼。其成效是單靠手工內聯（inlining）難以取得的，而且毋須改動上游原始碼一行；不過增幅取決於工作負載，編譯器、瀏覽器與直譯器通常受益最大。</p>
+<p>CachyOS 這次行動值得注意之處，在於維護角度而非任何單一基準測試。profile 的價值取決於產生它的負載，以及編譯時所對應的程式碼。軟件包一旦更新，舊 profile 便可能過時——輕則浪費部分效能，最壞情況下會把優化決策導向錯誤方向。採用 PGO 的發行版因此繼承一項重複的審核工作：更新 profile、確認仍然吻合程式碼、淘汰不再適用的 profile。瀏覽器與工具鏈供應商多年來一直使用 profile-guided 與 post-link 優化；把這套做法納入打包流程的發行版，如今要在軟件包規模上面對同樣的保養負擔。</p>
+<p>對基礎設施團隊而言，實際問題是要把哪些二進位檔案標準化。採用 CachyOS 或其他經 PGO 調校的 Arch 衍生版的機群，開箱即獲優化建置，但代價是更快速變動的軟件包版本；原裝 Ubuntu 或 Debian 則以部分調校換取較慢、可預測的升級週期——對於重視可重現性多於峰值吞吐的長期建置與 CI 映像，通常是更合適的選擇。</p>
+<p>想知道實際運行的是甚麼，就要看對地方。像 <code>strings /usr/bin/program | grep __llvm_profile</code> 這類檢查，只會偵測到已加 instrumentation 的第一輪建置；完成 PGO 的二進位檔案早已移除 instrumentation，因此 grep 無結果並不代表該軟件包未經調校。真正證明 profile 流程已完成的證據存在於建置本身：在發行版的打包配方（packaging recipes）、建置記錄（build logs）或軟件包說明文件中尋找 <code>-fprofile-instr-use</code>（LLVM/Clang）或 <code>-fprofile-use</code>（GCC）。部分發行版亦會在軟件包清單或 wiki 標示哪些軟件包經 PGO 處理；抽查效能最敏感的工具，是判斷優化是否存在的廉價方法，再據此決定是否值得承擔相關取捨。</p>
+<p>對香港機構而言，在開發人員工作站與 CI runner 的基礎映像之間取捨時，Phoronix 報道帶來的功課與其說是「挑選最快的發行版」，不如說是「弄清楚發行版代你維護了哪些優化」——正如 CachyOS 持續進行的工作所示，這項優化是活的資產，不是一次設定便無需再管的旗標。</p>
+<hr>
+<p>CachyOS 這款以效能見長的 Arch Linux 衍生發行版，近來系統性地重新審視各軟件包的 Profile Guided Optimization（PGO）情況：開發者修復了數個既有 profile，亦為原本未經 PGO 處理的軟件包補上此技術。這項工作見諸 Phoronix 報道，也提醒我們一件事——發行版今天出貨的編譯器選項並非一次性決定，而是持續的維護承諾，直接影響日常二進位檔案跑得多快。</p>
+<p>PGO 分三個階段進行。軟件包先以 instrumentation（儀器化）編譯一次，產生的二進位檔案會記錄各程式碼路徑的執行次數；接著以具代表性的實際工作負載運行該檔案——例如編譯器或瀏覽器，盡量貼近真實使用情況——再把所得 profile 資料回饋到第二輪編譯，按實際執行路徑重新排序、裁剪程式碼。其成效是單靠手工內聯（inlining）難以取得的，而且毋須改動上游原始碼一行；不過增幅取決於工作負載，編譯器、瀏覽器與直譯器通常受益最大。</p>
+<p>CachyOS 這次行動值得注意之處，在於維護角度而非任何單一基準測試。profile 的價值取決於產生它的負載，以及編譯時所對應的程式碼。軟件包一旦更新，舊 profile 便可能過時——輕則浪費部分效能，最壞情況下會把優化決策導向錯誤方向。採用 PGO 的發行版因此繼承一項重複的審核工作：更新 profile、確認仍然吻合程式碼、淘汰不再適用的 profile。瀏覽器與工具鏈供應商多年來一直使用 profile-guided 與 post-link 優化；把這套做法納入打包流程的發行版，如今要在軟件包規模上面對同樣的保養負擔。</p>
+<p>對基礎設施團隊而言，實際問題是要把哪些二進位檔案標準化。採用 CachyOS 或其他經 PGO 調校的 Arch 衍生版的機群，開箱即獲優化建置，但代價是更快速變動的軟件包版本；原裝 Ubuntu 或 Debian 則以部分調校換取較慢、可預測的升級週期——對於重視可重現性多於峰值吞吐的長期建置與 CI 映像，通常是更合適的選擇。</p>
+<p>想知道實際運行的是甚麼，就要看對地方。像 <code>strings /usr/bin/program | grep __llvm_profile</code> 這類檢查，只會偵測到已加 instrumentation 的第一輪建置；完成 PGO 的二進位檔案早已移除 instrumentation，因此 grep 無結果並不代表該軟件包未經調校。真正證明 profile 流程已完成的證據存在於建置本身：在發行版的打包配方（packaging recipes）、建置記錄（build logs）或軟件包說明文件中尋找 <code>-fprofile-instr-use</code>（LLVM/Clang）或 <code>-fprofile-use</code>（GCC）。部分發行版亦會在軟件包清單或 wiki 標示哪些軟件包經 PGO 處理；抽查效能最敏感的工具，是判斷優化是否存在的廉價方法，再據此決定是否值得承擔相關取捨。</p>
+<p>對香港機構而言，在開發人員工作站與 CI runner 的基礎映像之間取捨時，Phoronix 報道帶來的功課與其說是「挑選最快的發行版」，不如說是「弄清楚發行版代你維護了哪些優化」——正如 CachyOS 持續進行的工作所示，這項優化是活的資產，不是一次設定便無需再管的旗標。</p>
+<p><a href="https://www.phoronix.com/news/CachyOS-More-PGO-EOY2026" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
