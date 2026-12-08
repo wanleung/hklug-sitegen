@@ -1,0 +1,30 @@
+Date: 2026-12-08 13:23:00
+Author: HKLUG Team
+Title: Nine-Year-Old TCP Port Hijack Buried in a 2,300-CVE Kernel Deluge
+Content:
+<p>A flaw that has apparently lain dormant in the Linux kernel for around nine years lets an unprivileged local user seize control of a TCP port that another user's service is bound to, causing incoming connections intended for that service to land with the attacker instead.</p>
+<p>The bug, catalogued as CVE-2026-143532, appeared on the Linux kernel's CVE list on 7 December, according to a report by The Hacker News, closing out an unusually dense two-week disclosure window that ran from 24 November to 7 December. Over that fortnight the project issued more than 2,300 CVE notices — a pace of roughly 160 per day.</p>
+<p>The specific flaw is a vivid illustration of a broader problem. CVE-2026-143532 is not a fresh regression introduced by recent code changes; it is a long-standing defect that only now has an identifier and a public write-up. The Hacker News report does not describe any known exploitation of the flaw. But its late arrival, buried inside a wall of thousands of other notices, is exactly the pattern that breaks conventional patch workflows: the bugs that get missed are rarely the ones announced on a quiet news cycle.</p>
+<p>For administrators running shared or multi-tenant hosts — where multiple users or tenants run services on the same machine — the port-hijacking class of vulnerability is the more pressing subset of this surge. On a single-user workstation, an unprivileged local attack surface is narrow. On a host where tenants routinely bind services to common ports, an attacker who can silently redirect someone else's traffic gains a foothold for interception and impersonation.</p>
+<p>That is the operational tension behind the numbers. A 2,300-CVE fortnight is not a list that can be worked through by hand, one advisory at a time. It exceeds human triage capacity, which means teams need a filtering strategy rather than a completionist one. A practical approach:</p>
+<ol>
+<li><strong>Sort by reachability first, not score alone.</strong> Prioritise flaws exploitable by unprivileged local users on shared hosts, or remotely without authentication, before remote-only or high-privilege prerequisites.</li>
+<li><strong>Batch by subsystem, not by CVE.</strong> Kernel fixes arrive in trees, not in isolation — triage and test at the component or release level rather than evaluating thousands of identifiers individually.</li>
+<li><strong>Treat multi-tenant hosts as a distinct tier.</strong> Any flaw that lets one local user affect another's services — sockets, ports, namespaces — should be escalated ahead of what its nominal severity would suggest.</li>
+<li><strong>Reserve capacity for the long tail.</strong> Set aside recurring time to review newly disclosed older vulnerabilities like CVE-2026-143532, since these are the ones most likely to have been present in deployed systems for years.</li>
+</ol>
+<p>None of this is specific to any single organisation, and the sheer volume means some residual risk will remain regardless of process. But the surge documented in the report is a useful stress test: if a team's patch pipeline could not surface an apparently nine-year-old port-hijacking flaw inside a 2,300-notice backlog, the pipeline — not the backlog — is what needs attention. For open-source and infrastructure teams alike, that is the durable lesson of the fortnight — one that will outlast the news cycle around any single advisory.</p>
+<hr>
+<p>Linux kernel 中一個據悉已潛伏約九年的漏洞，讓無特權的本地用戶可奪取另一用戶服務所綁定的 TCP 端口控制權，令原本發往該服務的傳入連接落入攻擊者手中。</p>
+<p>據 The Hacker News 報道，該漏洞編號為 CVE-2026-143532，於 12 月 7 日出現在 Linux kernel 的 CVE 清單上，為 11 月 24 日至 12 月 7 日為期兩星期、異常密集的披露期劃上句號。在這兩星期內，項目發出了超過 2,300 則 CVE 通告——平均每日約 160 則。</p>
+<p>該漏洞具體情況生動說明了一個更廣泛的問題。CVE-2026-143532 並非近期代碼改動引入的新回歸（regression），而是一項長期存在的缺陷，只是直到現在才獲分配識別碼及公開技術文件。The Hacker News 的報道未提及有任何已知的漏洞利用案例。但它遲遲才現身、被埋沒在數以千計的其他通告之中，正正是打亂常規修補流程的典型模式：被遺漏的漏洞，很少是那些在平淡新聞週期中公佈的漏洞。</p>
+<p>對於管理共享或多租戶主機的管理員而言——即多名用戶或租戶在同一部機器上運行服務——端口劫持類漏洞是本輪通告激增中較為迫切的範疇。在單用戶工作站上，無特權的本地攻擊面相當狹窄；但在租戶經常將服務綁定至常用端口的主機上，能悄然重定向他人流量的攻擊者，便取得攔截和冒充的立足點。</p>
+<p>這正是數字背後的營運張力。一個兩星期內 2,300 則 CVE 的清單，無法靠人手逐則通告逐一處理。它超出了人力分類（triage）的負荷，意味著團隊需要的是一套篩選策略，而非面面俱到的策略。以下是實際可行的做法：</p>
+<ol>
+<li><strong>先按可觸達性排序，而非只看評分。</strong> 優先處理可由共享主機上的無特權本地用戶利用、或可無需認證遠端利用的漏洞，然後才考慮僅限遠端或需高權限前提條件的漏洞。</li>
+<li><strong>按子系統分批處理，而非按 CVE 逐宗處理。</strong> kernel 修正是以樹狀（tree）形式交付，而非零散發布——應在組件或版本層面進行分類與測試，而非逐一評估數以千計的識別碼。</li>
+<li><strong>將多租戶主機列為獨立層級。</strong> 任何令一名本地用戶得以影響另一名用戶服務——socket、端口、namespace——的漏洞，其處理優先級應高於其名義嚴重程度所建議的水平。</li>
+<li><strong>為長尾漏洞預留資源。</strong> 定期撥出時間檢視新披露的舊有漏洞，例如 CVE-2026-143532，因為這類漏洞最有可能已在部署系統中存在多年。</li>
+</ol>
+<p>以上所述並非針對任何單一機構，而且如此巨大的數量意味著，無論流程如何完善，總會有部分殘餘風險存在。但報道所記錄的這輪激增是一次有用的壓力測試：如果一個團隊的修補 pipeline 無法從 2,300 則通告的積壓中，揪出一個據稱已存在九年的端口劫持漏洞，那麼需要關注的是 pipeline，而非積壓清單。對開源團隊和基礎設施團隊而言，同樣如此——這正是兩星期以來經得起考驗的教訓，其意義將遠超任何單一通告的新聞週期。</p>
+<p><a href="https://thehackernews.com/2026/12/linux-issues-2300-cve-notices-in-2.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
