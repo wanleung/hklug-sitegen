@@ -1,0 +1,42 @@
+Date: 2026-12-08 16:37:00
+Author: HKLUG Team
+Title: NVIDIA Blackwell 驅動程式缺陷促成 DXVK 3.2.1 臨時發佈
+Content:
+<h4>ENGLISH_ARTICLE</h4>
+<p>A defect in NVIDIA's driver for its Blackwell-generation GPUs has pushed the DXVK project to ship a point release — DXVK 3.2.1 — whose primary purpose is to route around a problem that lives in closed-source driver code, not in the translation layer itself.</p>
+<p>Phoronix reported the release on 8 December, positioning it as a follow-up to DXVK 3.2 that carries several fixes, with the Blackwell workaround chief among them. For anyone evaluating or running an RTX 50-series card on Linux, the practical instruction is straightforward: upgrade to DXVK 3.2.1 if you are on Blackwell hardware. Users on other GPU generations can treat the release as routine maintenance.</p>
+<h5>Why a userspace translation layer is absorbing a driver bug</h5>
+<p>DXVK's role in the stack is unusual. It translates Direct3D calls into Vulkan, sitting above the driver but below the game or application. Because it is open source, its maintainers can ship a workaround within days of a defect being confirmed — something no one can do for a proprietary driver blob.</p>
+<p>That is exactly what has happened here. Rather than wait for an NVIDIA driver revision, DXVK has implemented a mitigation inside the layer itself, so affected titles route around the faulty behaviour automatically. For end users, the fix arrives as a library update rather than a driver package, which in most Linux distributions means a faster and less disruptive path to a working system.</p>
+<p>The trade-off is that the workaround is only as durable as NVIDIA's willingness to address the root cause. Until the driver itself is corrected, the mitigation ships with every title DXVK touches, and future driver revisions could alter how it behaves — or make it redundant. Maintainers will need to keep it under review rather than treating it as a permanent fixture.</p>
+<h5>A recurring pattern in the graphics stack</h5>
+<p>The episode illustrates a recurring burden in Linux graphics: translation-layer maintainers are often the first responders to new-GPU-generation driver defects that sit outside their own code. DXVK, VKD3D-Proton and similar projects have historically absorbed this kind of triage work, diagnosing symptoms that originate in vendor drivers and deciding whether a userspace mitigation is viable.</p>
+<p>That dynamic carries over into Proton and Steam Play, where DXVK is a core component. A Blackwell driver problem that might otherwise surface as game crashes or rendering faults for Windows-games-on-Linux users is neutralised at the layer — provided players are on a current DXVK build. Users running older Proton-GE or distribution-packaged versions may need to update before the workaround applies.</p>
+<p>For the broader open-source community, the story is a reminder of how much of the Linux gaming stack's resilience depends on volunteer-maintained components sitting above proprietary drivers. DXVK's speed in shipping a workaround is a point in favour of that architecture; the fact that it was needed at all is a point in NVIDIA's disfavour.</p>
+<p>According to Phoronix, DXVK 3.2.1 is available now from the project's repository. Blackwell owners should pick it up promptly; everyone else can follow it as an ordinary maintenance release — and as a yardstick for how quickly NVIDIA responds.</p>
+<hr />
+<h4>正文</h4>
+<p>NVIDIA Blackwell 世代 GPU 的驅動程式存在一項缺陷，促使 DXVK 項目推出點版本更新 DXVK 3.2.1。這次發佈的主要目的，是繞過一個存在於閉源驅動程式碼中的問題，而非翻譯層本身的錯誤。</p>
+<p>Phoronix 在 12 月 8 日報道了這次發佈，將其定位為 DXVK 3.2 的後續更新，包含多項修正，其中以 Blackwell 的規避方案為主。對於正在評價或使用 RTX 50 系列顯示卡並在 Linux 上運行的用戶，實際操作相當直接：如果你使用 Blackwell 硬件，請升級至 DXVK 3.2.1。其他顯示卡世代的用戶則可將此次更新視為例行維護。</p>
+<h5>為何使用者空間翻譯層要吸收驅動程式的錯誤</h5>
+<p>DXVK 在技術堆疊中的角色相當特殊。它將 Direct3D 呼叫轉換為 Vulkan，位置高於驅動程式、低於遊戲或應用程式。由於其開源特性，維護人員可以在缺陷確認後數日內推出規避方案——這是閉源驅動程式碼無法做到的。</p>
+<p>本次正是如此。DXVK 沒有等待 NVIDIA 推出驅動程式修訂版，而是在翻譯層內部實作了緩解措施，使受影響的遊戲自動繞過有問題的行為。對最終用戶而言，修正以函式庫更新的形式到來，而非驅動程式安裝檔，在大多數 Linux 發行版中意味著更快、更少干擾的修復路徑。</p>
+<p>代價在於這項規避方案的持久性取決於 NVIDIA 是否願意處理根本原因。在驅動程式本身被修正之前，緩解措施會隨每一次 DXVK 觸及的遊戲一同發佈，未來的驅動程式修訂版可能改變其運作方式——或令其變得冗餘。維護人員需要持續檢視這項措施，而非將其視為永久性的修復。</p>
+<h5>圖形堆疊中的反覆模式</h5>
+<p>這次事件反映了 Linux 圖形領域的一項反覆出現的負擔：翻譯層維護人員往往是新一代 GPU 驅動程式缺陷的第一線回應者，而這些缺陷並不在他們自己的程式碼中。DXVK、VKD3D-Proton 及類似項目歷來都承擔這類分流工作，診斷源自廠商驅動程式的症狀，並判斷使用者空間的緩解方案是否可行。</p>
+<p>這種動態延續到 Proton 和 Steam Play，DXVK 是其核心元件之一。Blackwell 驅動程式問題原本可能以遊戲崩潰或渲染故障的形式，出現在 Windows 遊戲於 Linux 執行的用戶面前——如今在翻譯層就被化解，前提是玩家使用的是最新版 DXVK。使用較舊 Proton-GE 或發行版打包版本的用戶，可能需要先行更新才能套用規避方案。</p>
+<p>對更廣泛的開源社群而言，這個故事提醒我們：Linux 遊戲堆疊的韌性，在很大程度上依賴於疊加於專有驅動程式之上的志願者維護元件。DXVK 迅速推出規避方案，是支持這種架構的有利論據；而這個問題本就不該出現，則是 NVIDIA 的失分項。</p>
+<p>根據 Phoronix，DXVK 3.2.1 現已可從項目儲存庫取得。Blackwell 用戶應盡快更新；其他用戶可將其視為例行維護更新——同時也可作為衡量 NVIDIA 回應速度的指標。</p>
+<hr>
+<p>NVIDIA 為其 Blackwell 世代 GPU 提供的驅動程式存在一項缺陷，促使 DXVK 項目推出點版本更新 DXVK 3.2.1。這次發佈的主要目的，是繞過一個存在於閉源驅動程式碼中的問題，而非翻譯層本身的錯誤。</p>
+<p>Phoronix 在 12 月 8 日報道了這次發佈，將其定位為 DXVK 3.2 的後續更新，包含多項修正，其中以 Blackwell 的規避方案為主。對於正在評價或使用 RTX 50 系列顯示卡並在 Linux 上運行的用戶，實際操作相當直接：如果你使用 Blackwell 硬件，請升級至 DXVK 3.2.1。其他顯示卡世代的用戶則可將此次更新視為例行維護。</p>
+<h5>為何使用者空間翻譯層要吸收驅動程式的錯誤</h5>
+<p>DXVK 在技術堆疊中的角色相當特殊。它將 Direct3D 呼叫轉換為 Vulkan，位置高於驅動程式、低於遊戲或應用程式。由於其開源特性，維護人員可以在缺陷確認後數日內推出規避方案——這是閉源驅動程式碼無法做到的。</p>
+<p>本次正是如此。DXVK 沒有等待 NVIDIA 推出驅動程式修訂版，而是在翻譯層內部實作了緩解措施，使受影響的遊戲自動繞過有問題的行為。對最終用戶而言，修正以函式庫更新的形式到來，而非驅動程式安裝檔，在大多數 Linux 發行版中意味著更快、更少干擾的修復路徑。</p>
+<p>代價在於這項規避方案的持久性取決於 NVIDIA 是否願意處理根本原因。在驅動程式本身被修正之前，緩解措施會隨每一次 DXVK 觸及的遊戲一同發佈，未來的驅動程式修訂版可能改變其運作方式——或令其變得冗餘。維護人員需要持續檢視這項措施，而非將其視為永久性的修復。</p>
+<h5>圖形堆疊中的反覆模式</h5>
+<p>這次事件反映了 Linux 圖形領域的一項反覆出現的負擔：翻譯層維護人員往往是新一代 GPU 驅動程式缺陷的第一線回應者，而這些缺陷並不在他們自己的程式碼中。DXVK、VKD3D-Proton 及類似項目歷來都承擔這類分流工作，診斷源自廠商驅動程式的症狀，並判斷使用者空間的緩解方案是否可行。</p>
+<p>這種動態延續到 Proton 和 Steam Play，DXVK 是其核心元件之一。Blackwell 驅動程式問題原本可能以遊戲崩潰或渲染故障的形式，出現在 Windows 遊戲於 Linux 執行的用戶面前——如今在翻譯層就被化解，前提是玩家使用的是最新版 DXVK。使用較舊 Proton-GE 或發行版打包版本的用戶，可能需要先行更新才能套用規避方案。</p>
+<p>對更廣泛的開源社群而言，這個故事提醒我們：Linux 遊戲堆疊的韌性，在很大程度上依賴於疊加於專有驅動程式之上的志願者維護元件。DXVK 迅速推出規避方案，是支持這種架構的有利論據；而這個問題本就不該出現，則是 NVIDIA 的失分項。</p>
+<p>根據 Phoronix，DXVK 3.2.1 現已可從項目儲存庫取得。Blackwell 用戶應盡快更新；其他用戶可將其視為例行維護更新——同時也可作為衡量 NVIDIA 回應速度的指標。</p>
+<p><a href="https://www.phoronix.com/news/DXVK-3.2.1" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
