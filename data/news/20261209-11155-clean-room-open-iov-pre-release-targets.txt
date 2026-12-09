@@ -1,0 +1,38 @@
+Date: 2026-12-09 16:03:00
+Author: HKLUG Team
+Title: Clean-Room Open-IOV Pre-Release Targets NVIDIA vGPU Without the Licence Fees
+Content:
+<p>Open-IOV, a new open-source project, is taking an unusual route around one of virtualisation's most stubborn cost problems: running accelerated NVIDIA graphics workloads inside virtual machines without paying NVIDIA vGPU licence fees or running into GeForce device restrictions.</p>
+<p>The project's 1.0 pre-release, covered by Phoronix, delivers a clean-room virtualisation layer that lets the <strong>unmodified</strong> NVIDIA Linux driver stack execute inside a guest VM with CUDA, OpenGL, Vulkan and other acceleration intact. The trick is not to patch or rewrite the driver at all — instead, Open-IOV implements NVIDIA's GSP and GSP-RM firmware interfaces over VFIO mediated devices, putting the interception point at the firmware boundary rather than inside driver code.</p>
+<h4>Why the interception point matters</h4>
+<p>That architectural choice is what lets the project's two headline claims hold up at the same time. Because Open-IOV never touches the driver binary, the "clean-room" label is defensible: what gets reverse-engineered and reimplemented is an interface, not NVIDIA's proprietary code. And because the guest runs NVIDIA's stock, unmodified driver, users sidestep the fragile patched-driver setups that have historically sunk open GPU virtualisation efforts.</p>
+<p>The approach also tracks where NVIDIA has been heading anyway. Across recent driver generations, a growing share of driver logic has moved into GSP firmware running on the GPU — so a project that emulates the firmware interface sits at an increasingly natural seam in the stack.</p>
+<h4>The cost angle</h4>
+<p>For teams running AI training, VDI, CI or general GPU-sharing workloads on NVIDIA hardware, the appeal is obvious. NVIDIA's vGPU licensing model charges per-instance fees for the right to partition a datacentre GPU across multiple VMs, while GeForce-class cards are excluded from vGPU use entirely. Open-IOV aims at both barriers at once, potentially enabling multi-instance GPU sharing on hardware and configurations that NVIDIA's own licensing terms would otherwise rule out.</p>
+<p>For Hong Kong organisations running AI or VDI deployments on a budget — smaller teams, research groups and homelab operators in particular — a licence-free path to shared GPU acceleration could be materially relevant, provided the project matures enough for production use.</p>
+<h4>Caveats before anyone gets excited</h4>
+<p>Several significant caveats temper the announcement.</p>
+<p><strong>Pre-release status.</strong> Open-IOV is at a 1.0 pre-release stage, not a stable release. Projects that reverse-engineer firmware interfaces typically face long tails of compatibility work: new driver revisions introduce unhandled GSP commands, multi-instance edge cases emerge, and hardware-specific quirks accumulate. Verify current status and licensing terms directly against the project repository before planning any deployment.</p>
+<p><strong>Hardware requirements.</strong> The GSP-based approach limits support to Turing-generation and newer NVIDIA GPUs. Older cards fall outside the project's scope.</p>
+<p><strong>Legal grey area.</strong> NVIDIA's EULA and licensing posture toward projects of this kind remains unresolved. Whether NVIDIA would respond to an open-source firmware-interface emulator with legal action, accommodation, or silence is speculative at this stage — and any such response could significantly affect the project's trajectory if it reaches stability.</p>
+<h4>The bottom line</h4>
+<p>Open-IOV's core insight — that the firmware interface, not the driver, is the right place to interpose — is technically elegant and could deliver real cost savings for GPU-sharing deployments. But it is a pre-release project tackling a proprietary stack owned by one of the industry's most litigation-conscious vendors. Watch the repository, verify licensing independently, and treat any production plans as provisional until a stable release proves itself across driver versions and hardware configurations.</p>
+<p><em>Source: <a href="https://www.phoronix.com/news/Open-IOV-1.0-Pre-Release">Phoronix — Open-IOV Enabling NVIDIA vGPU Support With Unmodified NVIDIA Linux Driver Stack</a></em></p>
+<hr>
+<p>Open-IOV 是一個新的開源項目，它以一條非典型途徑解決虛擬化領域最棘手的成本問題之一：在虛擬機內運行 NVIDIA 加速圖形工作負載，無需支付 NVIDIA vGPU 授權費，亦不會觸發 GeForce 裝置限制。</p>
+<p>Phoronix 報導了該項目的 1.0 預發布版本，它提供了一個 clean-room 虛擬化層，讓<strong>未經修改</strong>的 NVIDIA Linux driver stack 在 guest VM 內完整運行，CUDA、OpenGL、Vulkan 等加速功能一應俱全。竅門並不在於修改或重寫驅動程式——Open-IOV 是透過 VFIO mediated devices 實現 NVIDIA 的 GSP 及 GSP-RM firmware interfaces，將攔截點設於 firmware 邊界，而非 driver code 內部。</p>
+<h4>為何攔截點至關重要</h4>
+<p>正是這一架構選擇，令該項目的兩大核心主張得以同時成立。由於 Open-IOV 從不接觸驅動程式的 binary，「clean-room」的定位站得住腳：被逆向工程及重新實現的是一個 interface，而非 NVIDIA 的專有代碼。同時，由於 guest 運行的是 NVIDIA 原裝、未經修改的驅動程式，用戶得以避開歷來令開源 GPU 虛擬化項目折戟的脆弱 patch 驅動方案。</p>
+<p>這一路徑亦與 NVIDIA 近年來的發展方向一致。在最近數代驅動程式中，越來越多的 driver logic 已轉移至運行於 GPU 上的 GSP firmware——因此，一個模擬 firmware interface 的項目，正好落在 stack 中越來越自然的接縫位置。</p>
+<h4>成本因素</h4>
+<p>對於在 NVIDIA 硬件上運行 AI 訓練、VDI、CI 或一般 GPU 共享工作負載的團隊來說，吸引力顯而易見。NVIDIA 的 vGPU 授權模式就將 datacentre GPU 劃分至多個 VM 的權利按 instance 收費，而 GeForce 級別顯示卡則完全不獲准用於 vGPU。Open-IOV 同時瞄準這兩大障礙，令在 NVIDIA 自身授權條款原本會排除的硬件及配置上實現多實例 GPU 共享成為可能。</p>
+<p>對於預算有限、在香港部署 AI 或 VDI 的機構——尤其是小型團隊、研究小組及 homelab 用戶——一條免授權費的共享 GPU 加速路徑可能極具實際價值，前提是該項目成熟至足以投入生產使用。</p>
+<h4>樂觀之前的注意事項</h4>
+<p>數項重要注意事項為這則消息降溫。</p>
+<p><strong>預發布狀態。</strong> Open-IOV 目前處於 1.0 預發布階段，並非穩定版本。逆向工程 firmware interface 的項目通常面臨漫長的兼容性工作：新的驅動程式版本會引入未處理的 GSP command、多實例邊緣情況浮現、特定硬件的怪異之處亦會不斷積累。在規劃任何部署之前，請直接向項目 repository 核實現狀及授權條款。</p>
+<p><strong>硬件要求。</strong> 基於 GSP 的方案只支援 Turing 世代及更新的 NVIDIA GPU。舊一代顯示卡不在項目範圍之內。</p>
+<p><strong>法律灰色地帶。</strong> NVIDIA 的 EULA 及針對此類項目的授權立場仍未明朗。NVIDIA 會以法律行動、讓步還是沉默來回應一個開源 firmware-interface 模擬器，目前純屬推測——而任何此類回應，若項目達至穩定版本，都可能顯著影響其發展軌跡。</p>
+<h4>總結</h4>
+<p>Open-IOV 的核心洞見——應當攔截的是 firmware interface 而非 driver——在技術上相當精妙，並可為 GPU 共享部署帶來實實在在的成本節省。但這畢竟是一個預發布項目，挑戰的是由業內最重視訴訟的廠商之一所擁有的專有 stack。密切留意 repository、獨立核實授權條款，並在穩定版本經不同驅動程式版本及硬件配置驗證之前，將一切生產計劃視為暫定安排。</p>
+<p><em>Source: <a href="https://www.phoronix.com/news/Open-IOV-1.0-Pre-Release">Phoronix — Open-IOV Enabling NVIDIA vGPU Support With Unmodified NVIDIA Linux Driver Stack</a></em></p>
+<p><a href="https://www.phoronix.com/news/Open-IOV-1.0-Pre-Release" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
