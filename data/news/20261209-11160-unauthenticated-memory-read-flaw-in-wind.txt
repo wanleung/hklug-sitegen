@@ -1,0 +1,54 @@
+Date: 2026-12-09 17:34:00
+Author: HKLUG Team
+Title: Unauthenticated memory-read flaw in Windows could expose ASP.NET machine keys
+Content:
+<h4>Unauthenticated memory-read flaw in Windows could expose ASP.NET machine keys</h4>
+<p>A Windows vulnerability tracked as CVE-2026-145705 and nicknamed IIS2Bleed lets unauthenticated remote attackers read server memory and extract sensitive material, potentially laying a path to remote code execution on affected IIS/ASP.NET setups, according to BleepingComputer's report.</p>
+<p>What should drive urgency is that the attack needs no credentials at all — only network reachability to the IIS server. In stacks where secrets such as machine keys are trusted implicitly, a memory read amounts to credential theft, and a single recovered farm-wide key can open every server that trusts it.</p>
+<h5>Am I exposed? A quick triage checklist</h5>
+<p>Administrators running Microsoft IIS with ASP.NET applications should work through the following before anything else:</p>
+<ol>
+<li><strong>Identify affected systems.</strong> Inventory every Windows Server running IIS and note version and patch level. The flaw sits in Windows itself, so any exposed IIS host is a candidate until confirmed otherwise.</li>
+<li><strong>Confirm exposure surface.</strong> Is the IIS listener reachable from untrusted networks? Anything behind a public endpoint or a broadly reachable internal segment is in scope. Treat network reachability as the exploitation precondition.</li>
+<li><strong>Check for static <code>&lt;machineKey&gt;</code> entries.</strong> Inspect <code>web.config</code> files for hard-coded machine keys, especially keys shared across a web farm. A shared key amplifies a single compromise into a fleet-wide one.</li>
+<li><strong>Verify authentication and cookie hardening.</strong> Confirm cookies carry <code>RequireSSL</code> and <code>HttpOnly</code> flags and that validation is configured deliberately rather than left at defaults.</li>
+<li><strong>Track the fix.</strong> Watch the Microsoft advisory for a patch and prioritise deployment the moment it lands; until a fix is available, compensating controls are your primary defence.</li>
+</ol>
+<h5>Prioritised remediation</h5>
+<ul>
+<li><strong>Rotate machine keys</strong> as part of — not after — your patching cycle. If a static key exists in <code>web.config</code>, plan its rotation now so it can be executed alongside any eventual fix.</li>
+<li><strong>Harden authentication cookies.</strong> Enforce <code>RequireSSL</code>, <code>HttpOnly</code>, and explicit validation settings across all applications.</li>
+<li><strong>Reduce IIS attack surface.</strong> Remove unused handlers, modules, and sites; restrict management interfaces to trusted networks.</li>
+<li><strong>Enable logging and monitoring.</strong> Look for anomalous unauthenticated request patterns against IIS endpoints, and make sure logs are shipped somewhere tamper-resistant.</li>
+<li><strong>Monitor the Microsoft advisory.</strong> Treat compensating controls as the working mitigation and revisit the remediation order as soon as a fix is confirmed.</li>
+</ul>
+<h5>Why this matters</h5>
+<p>The machine-key angle is what elevates this beyond a routine memory-leak advisory. When the flaw surfaces the machine key — which underpins forms-authentication cookies and view-state integrity — whoever holds it can forge both. That is a path from unauthenticated access to authentication bypass, and from there, in some configurations, to code execution.</p>
+<p>This matters for any team running line-of-business ASP.NET apps on IIS — a common pattern across Hong Kong's enterprise sector. Organisations with long-lived internal web applications, legacy .NET stacks, or shared farm keys should treat this as a live triage task rather than a wait-for-patch advisory.</p>
+<p>Administrators should verify CVE details and any fix availability directly against the Microsoft advisory and the original BleepingComputer report before finalising remediation plans.</p>
+<hr>
+<h4>Windows 無需驗證記憶體讀取漏洞可洩露 ASP.NET machine key</h4>
+<p>據 BleepingComputer 報道，一個編號為 CVE-2026-145705、代號 IIS2Bleed 的 Windows 漏洞，允許未經身份驗證的遠端攻擊者讀取伺服器記憶體並擷取敏感資料，有潛在路徑可在受影響的 IIS/ASP.NET 環境實現遠端代碼執行（RCE）。</p>
+<p>令人必須正視的關鍵在於，整個攻擊完全不需要任何憑證——只需能夠連線至 IIS 伺服器即可。在 machine key 等機密資訊被預設信任的架構中，一次記憶體讀取就等同於憑證被竊，而一把還原出來的 web farm 共用金鑰，便足以開啟所有信任該金鑰的伺服器。</p>
+<h5>我是否受影響？快速排查清單</h5>
+<p>管理員若正在運行配備 ASP.NET 應用程式的 Microsoft IIS，應優先完成以下各項：</p>
+<ol>
+<li><strong>識別受影響系統。</strong> 盤點每一台運行 IIS 的 Windows Server，記錄版本及補丁級別。漏洞存在於 Windows 本身，因此任何有暴露風險的 IIS 主機在確認排除之前，都應視為候選對象。</li>
+<li><strong>確認暴露面。</strong> IIS listener 是否可從不受信任的網絡連線？任何位於公開端點背後、或處於可大範圍連通的內部網段的服務均納入範圍。應將網絡可達性視為漏洞利用的前提條件。</li>
+<li><strong>檢查是否存在靜態 <code>&lt;machineKey&gt;</code> 項目。</strong> 檢視 <code>web.config</code> 檔案中有否硬編碼的 machine key，尤其是跨 web farm 共用的金鑰。共用金鑰會令單一入侵放大為整個機群的失陷。</li>
+<li><strong>核實身份驗證及 cookie 加固。</strong> 確認 cookie 設有 <code>RequireSSL</code> 及 <code>HttpOnly</code> 標記，且驗證設定為刻意配置，而非維持預設值。</li>
+<li><strong>追蹤修復進度。</strong> 密切留意 Microsoft 官方通告的補丁消息，補丁一經發佈便優先部署；在修復方案出台之前，補償性控制措施（compensating controls）是你的主要防線。</li>
+</ol>
+<h5>優先處理的補救措施</h5>
+<ul>
+<li><strong>輪換 machine key</strong>——應納入而非排在補丁週期之後。若 <code>web.config</code> 中存在靜態金鑰，應即時規劃輪換，以便日後與最終修復方案同步執行。</li>
+<li><strong>加固身份驗證 cookie。</strong> 在所有應用程式中強制設定 <code>RequireSSL</code>、<code>HttpOnly</code> 及明確的驗證設定。</li>
+<li><strong>縮減 IIS 攻擊面。</strong> 移除不再使用的 handler、module 及網站；將管理介面限制為僅可信網絡可訪問。</li>
+<li><strong>啟用日誌記錄及監控。</strong> 留意 IIS 端點上異常的未經驗證請求模式，並確保日誌傳送至難以篡改的儲存位置。</li>
+<li><strong>監察 Microsoft 官方通告。</strong> 將補償性控制措施視為現行緩解手段，一旦確認修復方案，隨即重新檢視補救工作的優先次序。</li>
+</ul>
+<h5>為何此事重要</h5>
+<p>machine key 這一角度，正是令此次通告超越一般記憶體洩露事件之處。當漏洞令 machine key——即支撐 forms authentication cookie 及 view-state 完整性的關鍵——曝光時，持有者即可偽造兩者。這構成了一條從未經驗證訪問，到身份驗證繞過，再在某些配置下延伸至代碼執行的攻擊路徑。</p>
+<p>對於任何在 IIS 上運行業務核心 ASP.NET 應用程式的團隊而言，此事至關重要——這種組合在香港企業界十分常見。擁有長年運行的內部 web 應用程式、舊版 .NET 技術架構或共用 farm 金鑰的機構，應將此視為需即時處理的排查工作，而非等待補丁的例行通告。</p>
+<p>管理員在敲定補救計劃前，應直接查閱 Microsoft 官方通告及 BleepingComputer 原始報道，核實 CVE 詳情及修復方案的可用情況。</p>
+<p><a href="https://www.bleepingcomputer.com/news/security/windows-iis2bleed-flaw-lets-hackers-steal-aspnet-keys-gain-rce/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
