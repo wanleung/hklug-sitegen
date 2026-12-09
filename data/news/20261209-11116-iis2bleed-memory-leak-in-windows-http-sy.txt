@@ -1,0 +1,54 @@
+Date: 2026-12-09 09:50:00
+Author: HKLUG Team
+Title: IIS2Bleed: Memory Leak in Windows HTTP.sys Escalates to Unauthenticated RCE on IIS
+Content:
+<p><strong>In short</strong></p>
+<ul>
+<li><strong>Affected component:</strong> HTTP.sys, the Windows kernel-mode driver that receives and parses HTTP requests for IIS.</li>
+<li><strong>The leak:</strong> A memory-disclosure flaw lets anyone who can reach the server over the network read portions of its memory.</li>
+<li><strong>The escalation:</strong> Researchers at HWG Sababa and Equixly showed in a lab that leaked memory can expose an ASP.NET application's cryptographic keys, turning a bug rated 7.5 into unauthenticated remote code execution.</li>
+<li><strong>Patch status:</strong> Microsoft has shipped a fix through its regular Windows update channels.</li>
+</ul>
+<h4>What happened</h4>
+<p>A vulnerability in HTTP.sys can disclose server memory to an unauthenticated network peer, according to coverage of the research by The Hacker News. Working in a controlled environment, teams from HWG Sababa and Equixly demonstrated that the leaked data is not limited to innocuous buffers: it can include the cryptographic keys an ASP.NET application uses to protect its requests. With those keys in hand, the researchers were able to execute commands on the target without ever supplying valid credentials.</p>
+<p>The finding matters less for its headline severity score than for what the chain reveals. A memory leak is routinely categorised as an information-disclosure issue, but disclosure of <em>secrets</em> — keys, tokens, connection strings — is qualitatively different from disclosure of documents. Once key material leaves the process, authentication assumptions collapse, and a "moderate-to-high" rating understates the realistic outcome.</p>
+<h4>Why HTTP.sys is high-value attack surface</h4>
+<p>HTTP.sys sits in kernel mode and parses untrusted HTTP traffic before any application code runs. A flaw there is therefore not confined to one site or one app pool: it affects everything hosted on that IIS instance, and it sits largely outside the application-layer protections — input validation, WAF rules, framework patching — that teams typically rely on to mediate untrusted input.</p>
+<p>That position also explains why the bug is reachable by anyone who can open a connection to the port. There is no application login to bypass, because the vulnerability triggers at a layer that runs long before a login page would ever be served.</p>
+<h4>From leaked memory to a shell</h4>
+<p>The chain the researchers demonstrated has three links, and they are best read as a single progression: <strong>disclose → recover keys → forge requests</strong>.</p>
+<p>First, the disclosure flaw reads server memory remotely. Second, if that memory happens to contain ASP.NET cryptographic keys, the attacker obtains the material needed to forge or decrypt protected requests. Third, forged requests translate into code execution on the host. Each step alone is serious; combined, they convert a network-reachable read into pre-authentication RCE.</p>
+<h4>What administrators should do</h4>
+<ul>
+<li><strong>Apply the fix.</strong> HTTP.sys ships with Windows, so the patched component arrives through normal update channels. Confirm the update is installed rather than assuming it.</li>
+<li><strong>Verify rollout across every IIS host.</strong> Internal instances, load-balanced nodes, and separately managed servers are frequently missed during rollout audits — treat them as part of the inventory, not an exception.</li>
+<li><strong>Reduce exposure as containment, not as a cure.</strong> Placing IIS behind a reverse proxy or applying connection filtering limits who can reach the driver, but it does not remove the flaw. Exposure reduction buys time; only the patch closes the hole.</li>
+</ul>
+<h4>The takeaway</h4>
+<p>IIS2Bleed is a case study in why severity scores should be read alongside exploit chains rather than in isolation. It is also a reminder that kernel-level request handling is shared infrastructure: one flaw in a Windows component propagates to every workload on the box. For teams anywhere — including Hong Kong operators running internet-facing IIS — the practical message is the same, and it is entirely general: know which hosts run IIS, confirm the update has covered all of them, and treat network placement as a layer of defence rather than a substitute for patching.</p>
+<hr>
+<p><strong>重點摘要</strong></p>
+<ul>
+<li><strong>受影響的組件：</strong> HTTP.sys，負責為 IIS 接收及解析 HTTP 請求的 Windows kernel mode 驅動程式。</li>
+<li><strong>洩漏內容：</strong> 一項 memory disclosure 漏洞令任何能通過網絡連線到伺服器的人，均可讀取其部分記憶體。</li>
+<li><strong>升級路徑：</strong> HWG Sababa 與 Equixly 的研究人員在實驗室環境中證明，洩漏的記憶體可暴露 ASP.NET 應用程式的 cryptographic keys，令一項評分為 7.5 的漏洞升級為未經身份驗證的遠端代碼執行（RCE）。</li>
+<li><strong>修補狀態：</strong> Microsoft 已透過其慣常的 Windows 更新渠道發布修復程式。</li>
+</ul>
+<h4>事件經過</h4>
+<p>據 The Hacker News 對該研究的報導，HTTP.sys 的一項漏洞可向未經驗證的網絡對端洩露伺服器記憶體。在受控環境下，來自 HWG Sababa 和 Equixly 的團隊證明，洩漏的數據並不僅限於無害的 buffer：當中可以包括 ASP.NET 應用程式用來保護其請求的 cryptographic keys。研究人員取得這些 keys 後，無需提供任何有效憑證，即可在目標上執行命令。</p>
+<p>這項發現的重要性，與其標題式的嚴重性評分相比，更在於該漏洞鏈所揭示的本質。Memory leak 通常被歸類為 information disclosure 問題，但洩露 <em>機密</em> —— keys、tokens、connection strings —— 與洩露文件在性質上截然不同。一旦 key material 離開進程，身份驗證的假設便會崩塌，「中至高」的評分反而低估了實際可造成的後果。</p>
+<h4>為何 HTTP.sys 是高價值攻擊面</h4>
+<p>HTTP.sys 處於 kernel mode，在任何應用程式碼運行之前便解析不可信的 HTTP 流量。因此該處的漏洞並不限於單一站點或單一 app pool：它影響該 IIS 實例上托管的所有內容，而且它很大程度上處於應用層防護 —— input validation、WAF 規則、框架修補 —— 之外，而這些正是團隊通常依賴來過濾不可信輸入的手段。</p>
+<p>這一位置也解釋了為何任何能連接到該端口的人都能觸發此漏洞。這裡沒有應用程式登入可繞過，因為漏洞觸發的層級遠早於任何登入頁面被呈現之前。</p>
+<h4>從洩漏記憶體到取得 shell</h4>
+<p>研究人員展示的漏洞鏈包含三個環節，最好把它們理解為一個整體遞進過程：<strong>披露 → 還原 keys → 偽造請求</strong>。</p>
+<p>第一步，披露漏洞可遠端讀取伺服器記憶體。第二步，如果該記憶體恰好包含 ASP.NET cryptographic keys，攻擊者便取得偽造或解密受保護請求所需的材料。第三步，偽造的請求轉化為主機上的代碼執行。單獨來看每一步已屬嚴重；三者結合，則把一個可通過網絡進行的讀取操作轉化為 pre-authentication RCE。</p>
+<h4>管理員應採取的措施</h4>
+<ul>
+<li><strong>套用修復程式。</strong> HTTP.sys 隨 Windows 出廠，因此已修補的組件會透過正常更新渠道送達。請確認更新已安裝，而非想當然假設已安裝。</li>
+<li><strong>核實所有 IIS 主機的部署情況。</strong> 內部實例、負載均衡節點以及獨立管理的伺服器，在部署審計中經常被遺漏 —— 應將它們納入資產清單之內，而非視為例外。</li>
+<li><strong>將減少暴露範圍作為遏制手段，而非根治方法。</strong> 將 IIS 置於 reverse proxy 之後或套用連線過濾，可以限制誰能接觸到該驅動程式，但並不能消除漏洞。減少暴露爭取的是時間；只有修補才能真正封堵漏洞。</li>
+</ul>
+<h4>總結</h4>
+<p>IIS2Bleed 是一個典型個案，說明為何嚴重性評分應與 exploit chain 一同閱讀，而非孤立看待。它亦提醒我們，kernel 層級的請求處理屬共享基礎設施：Windows 組件中的一個漏洞會傳播到該機器上的所有工作負載。對於任何地方的團隊 —— 包括香港運行面向公網 IIS 的營運者 —— 實際的訊息是相同的，而且完全通用：清楚哪些主機運行 IIS，確認更新已覆蓋所有主機，並將網絡部署位置視為防禦的一層，而非修補的替代品。</p>
+<p><a href="https://thehackernews.com/2026/12/iis2bleed-researchers-turn-75-rated.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
