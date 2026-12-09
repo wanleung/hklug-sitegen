@@ -1,0 +1,64 @@
+Date: 2026-12-09 13:03:00
+Author: HKLUG Team
+Title: Zero-click NemesIIS flaw puts internet-facing IIS and ASP.NET servers at risk of one-request takeover
+Content:
+<p>A critical flaw in Microsoft's Internet Information Services (IIS) web server and the ASP.NET framework — tracked as <strong>CVE-2026-142748</strong> and nicknamed <strong>NemesIIS</strong> — can be exploited with a single unauthenticated HTTP request, requiring no credentials and no interaction from the victim. According to BleepingComputer, which reported the issue, one crafted request is enough to breach corporate applications built on the affected stack.</p>
+<p>That combination of zero-click delivery and full application compromise makes NemesIIS one of the more consequential web-server bugs to surface this year, and one that applies directly to the Windows servers that underpin much of enterprise infrastructure.</p>
+<h4>Blast radius: Exchange, RD Web Access, Citrix</h4>
+<p><strong>IIS and ASP.NET are not just standalone web servers.</strong> They quietly power a range of high-value, internet-facing services that organisations rely on daily, including:</p>
+<ul>
+<li><strong>Microsoft Exchange</strong> email front-ends</li>
+<li><strong>RD Web Access</strong> remote desktop portals</li>
+<li><strong>Citrix</strong> remote access gateways</li>
+</ul>
+<p>These services are exposed to the public internet by design — and they are themselves prized footholds, holding mailboxes, remote sessions and application-delivery channels. A compromise of the underlying runtime can cascade into all of them.</p>
+<p>A common blind spot compounds the risk: many operators do not know exactly how many IIS instances they run, or that Exchange, RD Web Access and Citrix depend on the same underlying stack. <strong>Inventory is therefore as important as patching</strong> — you cannot patch what you have not found.</p>
+<h4>Why this matters to the IT community</h4>
+<p>Two factors together turn a single CVE into a potential mass-exploitation event:</p>
+<ol>
+<li><strong>Enormous attack surface.</strong> IIS/ASP.NET deployments are ubiquitous on Windows Server estates worldwide, particularly in Hong Kong organisations running Microsoft-centric infrastructure.</li>
+<li><strong>Near-zero exploitation barrier.</strong> The attack needs no stolen credentials, no phishing, no macro and no user click — just one HTTP request per target.</li>
+</ol>
+<p>The practical consequence is how attacker effort scales: <strong>difficulty does not rise with each intrusion; only volume does.</strong> An attacker's cost is essentially the number of reachable servers, not the skill required per server. Experience from previous unauthenticated web-server bugs shows that once details are public, scanner-driven mass exploitation typically follows within days.</p>
+<h4>What to do now</h4>
+<ol>
+<li><strong>Deploy Microsoft's patch for CVE-2026-142748</strong> across every IIS and ASP.NET host, and confirm auto-update is enabled. Verify the advisory status on Microsoft's official channels before deploying.</li>
+<li><strong>Inventory all IIS instances</strong>, including hidden dependencies inside Exchange, RD Web Access and Citrix deployments.</li>
+<li><strong>Review external exposure and access logs</strong> for anomalous single-request traffic patterns against your web servers.</li>
+<li><strong>For systems that cannot be patched immediately</strong>, place them behind a reverse proxy or gateway, apply WAF rules targeting single-request traffic, and monitor logs closely during the patching window.</li>
+<li><strong>Segment IIS-hosted applications as high-value assets</strong> in your network design to limit lateral movement if something does get through.</li>
+</ol>
+<h4>Bottom line</h4>
+<p>NemesIIS lowers the bar for attacking some of the most sensitive internet-facing services in a typical Windows estate to a single unauthenticated request. Scanner-driven exploitation will not wait for convenient maintenance windows. <strong>Patch first, ask questions afterwards.</strong></p>
+<p><em>Source: BleepingComputer — <a href="https://www.bleepingcomputer.com/news/security/nemesiis-flaw-exposes-microsoft-iis-servers-to-zero-click-attacks/">NemesIIS flaw exposes Microsoft IIS servers to zero-click attacks</a>. Organisations should confirm CVE-2026-142748 patch availability and mitigation guidance against Microsoft's official advisory before acting.</em></p>
+<hr>
+<p>微軟 Internet Information Services（IIS）網絡伺服器及 ASP.NET 框架存在一個嚴重漏洞，編號為 <strong>CVE-2026-142748</strong>，別名 <strong>NemesIIS</strong>，只需一個未經認證的 HTTP 請求即可利用，毋需任何憑證，亦毋須受害者作出任何互動。據率先報道此事的 BleepingComputer 稱，一個精心構造的請求已足以攻破建基於受影響技術堆疊的企業應用程式。</p>
+<p>零點擊發動攻擊加上完全接管應用程式，這兩項特徵結合起來，令 NemesIIS 成為今年浮現的最具影響力的網絡伺服器漏洞之一，而且直接影響支撐大部分企業基礎架構的 Windows 伺服器。</p>
+<h4>影響範圍：Exchange、RD Web Access、Citrix</h4>
+<p><strong>IIS 及 ASP.NET 並非獨立的網絡伺服器而已。</strong>它們默默驅動着一系列機構日常依賴的高價值、面向互聯網的服務，包括：</p>
+<ul>
+<li><strong>Microsoft Exchange</strong> 電郵前端</li>
+<li><strong>RD Web Access</strong> 遙距桌面入口網站</li>
+<li><strong>Citrix</strong> 遙距訪問閘道</li>
+</ul>
+<p>這些服務按設計本來就向公眾互聯網開放，而它們本身更是兵家必爭的據點，儲存着郵箱、遙距會話及應用程式交付渠道。底層執行環境一旦被攻陷，可以連鎖波及上述所有服務。</p>
+<p>一個常見的盲點令風險進一步加劇：許多維運人員並不確切知道自己運行了多少個 IIS 實例，亦不知道 Exchange、RD Web Access 及 Citrix 依賴同一個底層技術堆疊。<strong>因此，盤點與打補丁同等重要</strong>——未被發現的東西是無法修補的。</p>
+<h4>為何此事與 IT 社區息息相關</h4>
+<p>兩項因素同時作用，令單一 CVE 有可能演變為大規模遭利用事件：</p>
+<ol>
+<li><strong>龐大的攻擊面。</strong>IIS/ASP.NET 部署在全球 Windows Server 環境中無處不在，尤其在香港以微軟技術為核心的機構中更為普遍。</li>
+<li><strong>幾乎零門檻的利用方式。</strong>攻擊毋需被盜憑證、毋需釣魚郵件、毋需巨集、毋需用戶點擊——每個目標只需一個 HTTP 請求。</li>
+</ol>
+<p>實際後果在於攻擊者的投入如何擴展：<strong>難度並不會隨每次入侵而上升，上升的只有數量。</strong>攻擊者的成本本質上取決於可觸及的伺服器數量，而非每台伺服器所需的技術水平。過往未經認證的網絡伺服器漏洞經驗顯示，一旦細節公開，由掃描器驅動的大規模利用通常在數天內隨之而來。</p>
+<h4>現在應採取的行動</h4>
+<ol>
+<li><strong>部署微軟針對 CVE-2026-142748 的補丁</strong>，覆蓋所有 IIS 及 ASP.NET 主機，並確認已啟用自動更新。部署前請先在微軟官方渠道核實安全公告狀態。</li>
+<li><strong>盤點所有 IIS 實例</strong>，包括 Exchange、RD Web Access 及 Citrix 部署中隱藏的依賴關係。</li>
+<li><strong>檢視對外暴露情況及訪問日誌</strong>，留意網絡伺服器上異常的單一請求流量模式。</li>
+<li><strong>對於無法立即打補丁的系統</strong>，將其置於 reverse proxy 或閘道後方，套用針對單一請求流量的 WAF 規則，並在修補期間密切監控日誌。</li>
+<li><strong>在網絡設計中將託管於 IIS 的應用程式劃分為高價值資產</strong>，以限制一旦有系統被攻破時的橫向移動。</li>
+</ol>
+<h4>總結</h4>
+<p>NemesIIS 將攻擊典型 Windows 環境中部分最敏感的面向互聯網服務的門檻，降至單一未經認證的請求。由掃描器驅動的利用不會等待方便的維護窗口。<strong>先打補丁，之後再作解釋。</strong></p>
+<p><em>資料來源：BleepingComputer — <a href="https://www.bleepingcomputer.com/news/security/nemesiis-flaw-exposes-microsoft-iis-servers-to-zero-click-attacks/">NemesIIS 漏洞令微軟 IIS 伺服器面臨零點擊攻擊</a>。機構在採取行動前，應先根據微軟官方安全公告核實 CVE-2026-142748 的補丁可用性及緩解指引。</em></p>
+<p><a href="https://www.bleepingcomputer.com/news/security/nemesiis-flaw-exposes-microsoft-iis-servers-to-zero-click-attacks/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
