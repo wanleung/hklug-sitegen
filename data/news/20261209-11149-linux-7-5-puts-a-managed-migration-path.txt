@@ -1,0 +1,40 @@
+Date: 2026-12-09 15:23:00
+Author: HKLUG Team
+Title: Linux 7.5 Puts a Managed Migration Path Between Nouveau and Nova in Place
+Content:
+<p>Linux 7.5 is set to add a mechanism for choosing between the Nouveau driver and NVIDIA's emerging Nova driver for NVIDIA GPUs, according to Phoronix. On its own that sounds like a quality-of-life switch. The more consequential reading is that the kernel is treating the Nouveau-to-Nova handover as a staged migration with a fallback path — the same pattern used in the radeon-to-amdgpu transition. That framing points to a multi-kernel rollout rather than a single-release event.</p>
+<p>Expectations still need setting, however. Nova remains in active development and is not shipping in 7.5; the upcoming change is a selection mechanism, not Nova's debut, and it should be read as groundwork rather than a prompt to migrate today. The proprietary NVIDIA driver remains the recommended path for CUDA workloads and certified professional deployments.</p>
+<h4>Why two open-source drivers exist</h4>
+<p>Nova represents a different approach to open-source NVIDIA support. Where Nouveau has historically reverse-engineered support for NVIDIA hardware — and has struggled with power management and modern feature parity — Nova is being written with direct involvement from the vendor. NVIDIA and Red Hat have been steadily landing code for the driver, aiming for an in-kernel solution that covers current GPU generations more completely than Nouveau has managed.</p>
+<p>For the wider Linux community, that vendor participation is the story. An in-kernel, vendor-backed open-source driver could eventually reduce the friction that has long defined NVIDIA-on-Linux: the split between the fully featured proprietary driver and the feature-limited open-source alternative. Linux 7.5's selection option is a small but visible step toward making that choice a first-class kernel feature rather than a workaround — and giving administrators a fallback if Nova does not yet meet their needs when it arrives.</p>
+<h4>Rust grows under the hood</h4>
+<p>Nova is not arriving alone. The Rust DRM infrastructure surrounding it continues to be integrated, with additional functionality scheduled for 7.5, Phoronix reports. That infrastructure matters beyond Nova itself: it serves as a reference implementation for other in-kernel Rust drivers, giving future DRM and hardware drivers a tested pattern to follow. A vendor-backed driver is the most demanding real-world test case for in-kernel Rust yet, and the patterns that survive it are the ones future drivers will copy.</p>
+<p>This is part of the kernel's broader, incremental adoption of Rust for subsystems where memory safety and modern tooling offer tangible benefits. The DRM layer has been one of the more active proving grounds, and Nova's development is effectively stress-testing that foundation at scale.</p>
+<h4>What administrators should do now</h4>
+<p>Three points for anyone managing NVIDIA GPU infrastructure:</p>
+<ul>
+<li><strong>No immediate action required.</strong> The selector in 7.5 is an option, not a mandate, and Nova is still in development. Existing Nouveau and proprietary driver setups will continue to work as they do today.</li>
+<li><strong>Keep the proprietary driver for production GPU work.</strong> CUDA, certified application support, and production virtualisation deployments remain firmly in the proprietary driver's territory for now.</li>
+<li><strong>Watch the merge window.</strong> As with any feature targeting a specific kernel release, the exact form of the selection option could shift before 7.5 is finalised. Treat current details as provisional.</li>
+</ul>
+<p>The significance of this change will become clearer as Nova matures. For now, Linux 7.5 signals that the kernel community and NVIDIA are laying the plumbing for a genuine open-source choice — one that administrators can evaluate on their own timeline.</p>
+<p>Source: <a href="https://www.phoronix.com/news/Linux-7.5-Nova-Rust-DRM">Phoronix</a></p>
+<hr>
+<p>Linux 7.5 將新增機制，讓用戶在 Nouveau 驅動與 NVIDIA 新興的 Nova 驅動之間輕鬆切換，據 Phoronix 報導。單看這點，像是一項提升使用體驗的改進；更有意義的解讀是，內核正把 Nouveau 到 Nova 的交接當成附帶後備路徑的分階段遷移來處理——與先前 radeon 到 amdgpu 的轉換如出一轍。這個角度指向的是橫跨多個內核版本的部署，而非單一版本內的事件。</p>
+<p>不過仍需先設定期望。Nova 仍在積極開發中，並不會隨 7.5 推出；即將到來的變更只是一套選擇機制，並非 Nova 的首次亮相，應視為奠基工作，而非催促用戶即時遷移的訊號。專有 NVIDIA 驅動依然是 CUDA 工作負載及經認證專業部署的建議路徑。</p>
+<h4>為何會有兩套開源驅動</h4>
+<p>Nova 代表了開源 NVIDIA 支援的另一條路。Nouveau 歷來仰賴逆向工程來支援 NVIDIA 硬件——在電源管理與現代功能對等方面亦一直力有未逮——Nova 則是在原廠直接參與下撰寫而成。NVIDIA 與 Red Hat 持續為該驅動合入代碼，目標是提供一套內核中的解決方案，覆蓋現役 GPU 世代的程度較 Nouveau 更完整。</p>
+<p>對更廣大的 Linux 社群而言，原廠的參與本身就是焦點。一套由原廠支持、內置於內核的開源驅動，長遠而言或可減輕長期以來困擾 NVIDIA-on-Linux 的摩擦：功能完整的專有驅動與功能受限的開源替代品之間的割裂。Linux 7.5 提供的選擇功能，是朝著讓此選擇成為內核的一等功能、而非權宜之計所邁出的小而明確的一步——同時讓管理員在 Nova 推出後若未能滿足需求時，仍有後備方案可依。</p>
+<h4>Rust 在底層持續壯大</h4>
+<p>Nova 並非單獨到來。圍繞它的 Rust DRM 基礎設施持續整合中，並有額外功能安排於 7.5 加入，Phoronix 報導。這套基礎設施的重要性不止於 Nova 本身：它為其他內核中的 Rust 驅動提供了參考實現，讓未來的 DRM 與硬件驅動有一套經過測試的模式可循。由原廠支持的驅動，是至今對內核 Rust 最嚴苛的真實世界測試案例，能在其中存活下來的模式，就是未來驅動會效法的範本。</p>
+<p>這是內核在記憶體安全與現代工具鏈確有實益的子系統中，逐步採用 Rust 的一環。DRM 層一直是較活躍的試驗場之一，Nova 的開發實質上正以大規模方式對這套基礎進行壓力測試。</p>
+<h4>管理員目前應如何應對</h4>
+<p>給管理 NVIDIA GPU 基礎設施人士的建議共三點：</p>
+<ul>
+<li><strong>毋須即時行動。</strong> 7.5 中的選擇器只是選項，並非強制措施，且 Nova 仍在開發中。現行的 Nouveau 與專有驅動配置將一如既往運作。</li>
+<li><strong>生產環境 GPU 工作仍應保留專有驅動。</strong> CUDA、經認證的應用程式支援及生產環境虛擬化部署，在可見的未來仍牢牢屬於專有驅動的範疇。</li>
+<li><strong>留意合併視窗。</strong> 與任何鎖定特定內核版本的功能一樣，選擇功能的具體形式在 7.5 定案前仍可能有所調整。現階段細節應視為暫定。</li>
+</ul>
+<p>這項變更的意義，會隨著 Nova 日趨成熟而愈見清晰。目前而言，Linux 7.5 表明內核社群與 NVIDIA 正為一個真正的開源選擇鋪設基建——管理員可按自身時間表評估這項選擇。</p>
+<p>資料來源：<a href="https://www.phoronix.com/news/Linux-7.5-Nova-Rust-DRM">Phoronix</a></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Nova-Rust-DRM" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
