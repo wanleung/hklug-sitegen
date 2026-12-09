@@ -1,0 +1,42 @@
+Date: 2026-12-09 12:25:00
+Author: HKLUG Team
+Title: Notification Feeds, Not Code: The WordPress Supply Chain Attack That Left Sites Clean on Disk
+Content:
+<p>The plugin files on disk were untouched. The site looked patched, the checksums matched, and every version number was current — yet the attacker already had an administrator account. Cybersecurity researchers have disclosed a software supply chain attack against the ExtendThemes ecosystem in which hackers poisoned the remote notification feeds of eight WordPress plugins to run malicious JavaScript inside wp-admin and plant rogue administrator accounts, all without modifying a single line of the plugin source code hosted on WordPress.org.</p>
+<p>According to The Hacker News, which reported the disclosure in December 2026, the attackers left the plugin files distributed through the official repository alone. What they compromised instead were the notification feeds that the plugins fetch over the network to display in-app notices and update messages inside the WordPress dashboard.</p>
+<p>The distinction matters. Conventional hardening advice — keep plugins updated, verify checksums, watch version numbers — assumes the adversary will tamper with code. Here, the code stayed intact. What changed was a remote data channel that plugins pull independently of the release cycle, then render inside a privileged administrative context. File integrity monitoring and update-discipline checks produce no alert for that class of manipulation: the tampered element is data arriving from a remote endpoint, not a file on disk.</p>
+<p>The poisoned JavaScript executed in the dashboard, where it was used to establish hidden administrator accounts. Because those accounts persist in the WordPress user table, they can survive a plugin update or even a complete reinstall of the affected plugin: patching closes the injection vector but does not evict an intruder who already holds credentials.</p>
+<p>The researchers said eight plugins within the ExtendThemes portfolio were affected. The specific plugin names and the status of any vendor advisory were not enumerated in the material reviewed for this report, and readers should consult the original disclosure and the plugin pages on WordPress.org for confirmation before acting.</p>
+<h4>What defenders should do</h4>
+<p>For site operators, the incident points to several checks that go beyond routine patching:</p>
+<ul>
+<li><strong>Audit the user table.</strong> List every account with administrator or editor privileges and compare against your records. Look for usernames, email addresses, and registration dates you do not recognise.</li>
+<li><strong>Review outbound feed requests.</strong> Identify which plugins call home to fetch notices, and whether those endpoints are still legitimate. Consider blocking or monitoring unexpected destinations at the network layer.</li>
+<li><strong>Treat dashboard notices as untrusted input.</strong> Prompts rendered inside wp-admin are attacker-controllable in this scenario, regardless of how official they appear.</li>
+<li><strong>Prune unused plugins.</strong> An inactive plugin may still execute its feed-fetching code; removal, not deactivation, is the meaningful step.</li>
+<li><strong>Rotate credentials after cleanup.</strong> Reset administrator passwords, review application passwords and API keys, and check for added cron jobs or rogue file drops.</li>
+</ul>
+<h4>Why this matters</h4>
+<p>The attack is a reminder that trust in open-source ecosystems extends well beyond published source code. WordPress.org's repository integrity controls are designed to protect what is shipped; they say nothing about the auxiliary channels — update servers, notification endpoints, remote configuration — that installed software continues to contact after deployment. Those channels are updated on their own schedule, inspected far less rigorously, and rendered with full administrative privilege.</p>
+<p>That gap is worth weighing well beyond the ExtendThemes case. Organisations of every size — including the small businesses and web agencies in Hong Kong that routinely run WordPress in production — tend to treat a green update indicator as evidence of a clean site. This incident suggests a broader definition of the attack surface: not just the files on disk, but every remote relationship the site maintains once installed.</p>
+<p>Source: The Hacker News, https://thehackernews.com/2026/12/hackers-poison-wordpress-plugin.html</p>
+<hr>
+<p>磁碟上的外掛檔案完全未被改動。網站看似已打上補丁，checksum 全部相符，版本號亦是最新的——然而攻擊者早已取得一個管理員帳戶。網絡安全研究人員披露了一宗針對 ExtendThemes 生態系統的軟件供應鏈攻擊：黑客污染了八個 WordPress 外掛的遠端通知推送（notification feed），在 wp-admin 內執行惡意 JavaScript，並植入非法管理員帳戶，全程沒有修改 WordPress.org 上託管的外掛原始碼的任何一行。</p>
+<p>據 The Hacker News 於 2026 年 12 月報道該次披露，攻擊者對透過官方儲存庫分發的外掛檔案置之不理。他們真正入侵的是外掛透過網絡抓取、用於在 WordPress 控制台內顯示應用程式內通知及更新訊息的推送頻道。</p>
+<p>這種區別至關重要。傳統的加固建議——保持外掛更新、核對 checksum、留意版本號——都假設對手會篡改程式碼。但今次程式碼完好無損。被改變的是一條遠端數據頻道，外掛會脫離發布週期獨立抓取，再於具權限的管理環境中渲染。檔案完整性監察及更新紀律檢查對這類篡改不會發出任何警報：被動過手腳的元素，是來自遠端端點的數據，而不是磁碟上的檔案。</p>
+<p>被污染的 JavaScript 在控制台內執行，藉此建立隱藏的管理員帳戶。由於這些帳戶儲存在 WordPress 使用者資料表中，即使外掛更新、甚至該受影響外掛完全重新安裝，它們仍然可以留存：修補漏洞只會關閉注入途徑，卻不會趕走早已持有憑證的入侵者。</p>
+<p>研究人員表示，ExtendThemes 產品組合中有八個外掛受到影響。本次報道所審閱的材料並未列出具體外掛名稱，亦未交代廠商通告的狀態，讀者在採取行動前應查閱原始披露及 WordPress.org 上的外掛頁面以作確認。</p>
+<h4>防守方應採取的措施</h4>
+<p>對網站營運者而言，這次事件指向數項超越例行補丁修復的檢查：</p>
+<ul>
+<li><strong>審核使用者資料表。</strong> 列出所有擁有管理員或編輯權限的帳戶，並與你的紀錄逐一核對。留意你不認識的用戶名稱、電郵地址及註冊日期。</li>
+<li><strong>檢查外向推送請求。</strong> 確認哪些外掛會「回報主機」抓取通知，以及相關端點是否仍然合法。考慮在網絡層封鎖或監察預期以外的目的地。</li>
+<li><strong>將控制台通知視為不可信輸入。</strong> 在此情境下，wp-admin 內顯示的提示訊息可由攻擊者控制，不論其外表看似多麼官方。</li>
+<li><strong>清理不再使用的外掛。</strong> 停用中的外掛仍可能執行其抓取推送的程式碼；有意義的步驟是移除，而非停用。</li>
+<li><strong>清理後輪換憑證。</strong> 重設管理員密碼，檢查應用程式密碼及 API 金鑰，並查看是否有新增的 cron 任務或非法的檔案投放。</li>
+</ul>
+<h4>為何此事重要</h4>
+<p>這次攻擊提醒我們，對開源生態系統的信任遠不止於已公開的原始碼。WordPress.org 的儲存庫完整性控制旨在保護「已出貨」的內容；它們完全無法說明那些輔助頻道——更新伺服器、通知端點、遠端配置——的狀況，而軟件在部署之後仍會持續聯絡這些頻道。這些頻道按各自的時間表更新，所接受的檢查遠沒那麼嚴謹，並會以完整的管理權限渲染。</p>
+<p>這個缺口值得我們在 ExtendThemes 事件以外作更深入的衡量。各種規模的機構——包括在香港日常於生產環境運行 WordPress 的中小企及網頁製作公司——傾向把綠色的更新指示燈視為網站乾淨的證據。這次事件提示了一個更廣義的攻擊表面定義：不只磁碟上的檔案，還包括網站在安裝後所維持的每一項遠端關係。</p>
+<p>Source: The Hacker News, https://thehackernews.com/2026/12/hackers-poison-wordpress-plugin.html</p>
+<p><a href="https://thehackernews.com/2026/12/hackers-poison-wordpress-plugin.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
