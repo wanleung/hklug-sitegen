@@ -1,0 +1,40 @@
+Date: 2026-12-09 10:03:00
+Author: HKLUG Team
+Title: One HTTP Request, No Login: Microsoft Patches 9.8-Severity Classic ASP.NET RCE
+Content:
+<p>Microsoft has patched a critical flaw in classic ASP.NET that lets an attacker execute code on a vulnerable server with a single unauthenticated HTTP request — no credentials, no user interaction, and no multi-stage chain required.</p>
+<p>The vulnerability, tracked as <strong>CVE-2026-142748</strong> and nicknamed <strong>NemesIIS</strong>, carries a CVSS score of 9.8 and was fixed in the December 2026 Patch Tuesday updates, shipped on 8 December. The Hacker News, which covered the issue earlier on 9 December, reports that no attacks exploiting the flaw have been observed in the wild.</p>
+<p><strong>What's exposed</strong></p>
+<p>The affected component is classic ASP.NET — the web framework that ships with the .NET Framework — running on Internet Information Services (IIS). The advisory as reported scopes the issue to that legacy stack; teams running ASP.NET Core or modern .NET on IIS should confirm the boundary against Microsoft's advisory rather than assume they fall outside it. In practice, any legacy instance still serving classic ASP.NET pages on an internet-facing IIS box should be treated as potentially in scope.</p>
+<p>The practical hook for .NET operators is the exploit's simplicity. There is no need to phish a user, steal a session token, or chain together several bugs. A lone HTTP request against an unpatched, ASP.NET-enabled IIS server is enough to trigger remote code execution. For defenders, that collapses the detection window considerably — there is no credential abuse or anomalous login to alert on before the payload lands.</p>
+<p><strong>What to do now</strong></p>
+<ul>
+<li><strong>Apply the December 2026 security updates</strong> on all Windows servers hosting IIS with classic ASP.NET enabled. The fix is already available through the normal Patch Tuesday channel.</li>
+<li><strong>Inventory legacy IIS instances.</strong> Internet-facing and forgotten staging boxes running the .NET Framework are the highest-priority targets; internal-only deployments matter too if they sit behind a weak perimeter.</li>
+<li><strong>Assume scanning will follow.</strong> Although Microsoft and The Hacker News report no known exploitation, public disclosure typically triggers automated probing and proof-of-concept research within days. The absence of observed attacks today is a reprieve, not a guarantee.</li>
+</ul>
+<p>Operators should treat any unpatched, internet-facing instance as presumptively exposed until the update is verified in place.</p>
+<p><strong>Why this matters beyond the patch</strong></p>
+<p>NemesIIS fits a pattern the open-source and web-operations community keeps rediscovering: mature, ubiquitously deployed frameworks that no longer attract active development attention. Classic ASP.NET still powers a long tail of enterprise and government sites, yet it rarely makes the news — until a 9.8-severity bug reminds everyone it is still running.</p>
+<p>The uncomfortable truth is that the gap between "patch available" and "patch applied" is where exploitation actually happens. For teams that still maintain .NET Framework workloads, this month's update is routine; the risk lies entirely in the delay.</p>
+<p>The disclosure forms part of Microsoft's broader December Patch Tuesday release. For coverage of the full set of fixes across Microsoft's product line, see our <a href="/patch-tuesday">Patch Tuesday anchor</a> for context on this month's overall security update.</p>
+<p><strong>Source:</strong> The Hacker News, 9 December 2026.</p>
+<hr>
+<p>微軟已修補一項傳統 ASP.NET 的嚴重漏洞，攻擊者只需發出單一未經認證的 HTTP 請求，即可在有漏洞的伺服器上執行代碼——毋須任何憑證、毋須用戶互動，亦毋須多階段漏洞鏈。</p>
+<p>該漏洞編號為 <strong>CVE-2026-142748</strong>，代號 <strong>NemesIIS</strong>，CVSS 評分為 9.8，已於 2026 年 12 月 8 日發出的 Patch Tuesday 更新中修補。The Hacker News 曾於 12 月 9 日率先報道有關問題，並指目前未有觀察到利用該漏洞的實際攻擊。</p>
+<p><strong>受影響範圍</strong></p>
+<p>受影響的元件是傳統 ASP.NET——即隨 .NET Framework 一同出貨的 web framework——在 Internet Information Services（IIS）上執行的環境。根據已披露的公告，問題範圍限於該舊有技術堆疊；仍在 IIS 上運行 ASP.NET Core 或現代 .NET 的團隊，應對照微軟公告確認邊界，而非假定自己不在影響範圍之內。實際上，任何仍以傳統 ASP.NET 頁面對外提供服務、並架設於面向互聯網 IIS 主機上的舊有實例，均應視為可能受影響。</p>
+<p>對 .NET 系統維護人員而言，最實際的重點是 exploit 極為簡單。毋須釣魚獲取用戶資料、偷取 session token，或把多個漏洞串連起來。只需向一台未修補且啟用 ASP.NET 的 IIS 伺服器發出單一 HTTP 請求，即足以觸發遠端代碼執行。對防禦方而言，這大大縮窄了偵測時間窗——在 payload 落地之前，根本沒有憑證濫用或異常登入可供發出警報。</p>
+<p><strong>現階段應採取的措施</strong></p>
+<ul>
+<li><strong>套用 2026 年 12 月的安全更新</strong>於所有啟用傳統 ASP.NET 並承載 IIS 的 Windows 伺服器。修補程式已透過正常的 Patch Tuesday 渠道提供。</li>
+<li><strong>盤點舊有 IIS 實例。</strong> 面向互聯網、以及被遺忘的 staging 主機如運行 .NET Framework，屬最高優先處理目標；純內部部署同樣不可忽視，只要其身處薄弱的邊界防禦之後。</li>
+<li><strong>預期隨後會出現掃描。</strong> 儘管微軟及 The Hacker News 均表示未有已知的實際利用，但公開披露通常會在數日內觸發自動化探測及概念驗證（proof-of-concept）研究。今日未見攻擊只是暫時緩解，並非保證。</li>
+</ul>
+<p>系統維護人員應視任何未修補、面向互聯網的實例為已受影響，直至更新確認妥為安裝為止。</p>
+<p><strong>為何此事的重要性不限於補丁本身</strong></p>
+<p>NemesIIS 正是 open source 及 web 維護社群一再重新發現的典型模式：成熟、廣泛部署的 framework，已不再吸引積極的開發關注。傳統 ASP.NET 仍然支撐著大量企業及政府網站的長尾，但鮮少登上新聞——直至一個 9.8 嚴重度的 bug 提醒大家，它仍在運行。</p>
+<p>令人不安的事實是，「已有補丁」與「已套用補丁」之間的落差，正是實際發生利用的地方。對仍然維護 .NET Framework 工作負載的團隊而言，本月更新屬例行事項；風險完全來自延遲。</p>
+<p>今次披露是微軟更大規模的 12 月 Patch Tuesday 發布的一部分。如欲了解微軟產品線全套修補程式的報道，請參閱我們的 <a href="/patch-tuesday">Patch Tuesday 專題</a>，以掌握本月整體安全更新的背景。</p>
+<p><strong>資料來源：</strong> The Hacker News，2026 年 12 月 9 日。</p>
+<p><a href="https://thehackernews.com/2026/12/critical-microsoft-aspnet-flaw-enables.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
