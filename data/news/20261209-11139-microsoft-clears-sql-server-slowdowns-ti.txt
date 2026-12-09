@@ -1,0 +1,58 @@
+Date: 2026-12-09 13:25:00
+Author: HKLUG Team
+Title: Microsoft clears SQL Server slowdowns tied to October's Windows patches
+Content:
+<p>Microsoft has closed a known issue that left on-premises SQL Server instances running slow or unstable after Windows updates released from the October 2026 Patch Tuesday onward, according to BleepingComputer. The fix is being delivered through Microsoft's standard update channel via a dedicated knowledge base article, with admins directed to the Windows health dashboard to confirm coverage for their specific builds.</p>
+<h4>What admins saw</h4>
+<p>The symptoms were blunt: queries that had been returning in milliseconds began taking seconds, CPU and memory pressure appeared without an obvious workload change, and connections stalled or the database engine restarted on its own. In most reports the onset followed shortly after a Windows update was applied — but not always immediately. In affected estates, the problem often surfaced only after a maintenance window had closed the change record, leaving operators staring at a database layer that had done nothing wrong.</p>
+<h4>Root cause: the bug was never in the database</h4>
+<p>Microsoft's acknowledgement places the trigger in the Windows updates themselves, not in the SQL Server binaries. That distinction has practical consequences: repairing or reinstalling the database engine will not resolve the problem, and no amount of SQL-side tuning will address a fault that originates in the OS servicing stack. Diagnosing at the database layer when the defect sits in the Windows update history risks wasted incident-response time.</p>
+<p>Microsoft has also warned that administrators should confirm version coverage in the KB rather than assume a single blanket patch applies; Server 2016 through 2025 sit on multiple cumulative update tracks.</p>
+<p>The impact extends past the host itself. A routine OS update destabilising the database layer can ripple into ERP, line-of-business, reporting and data-warehouse stacks that depend on the instance, turning a patch-cycle slip into a business-wide availability event.</p>
+<h4>Getting the fix</h4>
+<p>The path back to stable operation follows four steps:</p>
+<ol>
+<li><strong>Confirm the timeline.</strong> Establish whether the affected host received an October 2026 Patch Tuesday-era update or later, and correlate the onset of symptoms against that date.</li>
+<li><strong>Identify the KB.</strong> Use the Windows health dashboard to locate the specific knowledge base article matching the host's Windows version and update branch.</li>
+<li><strong>Stage before deploying.</strong> Apply the fix on a non-production instance first and compare behaviour against your pre-incident baseline before touching production.</li>
+<li><strong>Bridge if you must delay.</strong> Where patching cannot proceed immediately, apply the mitigations documented in the KB as a temporary measure.</li>
+</ol>
+<p>On-premises SQL Server estates run the same update pipeline — and the next cycle will not wait.</p>
+<h4>Pre-update checklist for the next cycle</h4>
+<ul>
+<li>Capture a performance baseline (query latency, CPU, memory, connection counts) <strong>before</strong> any patch window.</li>
+<li>Ring-fence database servers as a distinct patching population with their own change window, rather than folding them into the general server rollout.</li>
+<li>Read the known-issues list for every update before approving it — the trigger for this defect was documented there.</li>
+<li>Log the applicable KB number per host, so the OS servicing history is traceable from the database side.</li>
+<li>Watch the first 24 hours after deployment specifically for the symptoms above; delayed onset is part of this defect's signature.</li>
+</ul>
+<p>The procedural takeaway: database hosts benefit from their own baseline, their own change window, their own read of the known-issues list, a tested rollback, and a 24-hour follow-up. Treating the OS and database layers as one patching population is how a Windows update becomes a SQL Server incident.</p>
+<p><em>Source: BleepingComputer, December 2026. KB number and affected-version matrix to be confirmed against Microsoft's Windows health dashboard.</em></p>
+<hr>
+<p>據 BleepingComputer 報導，微軟已解決一項已知問題：自 2026 年 10 月 Patch Tuesday 起發布的 Windows 更新，會令本地（on-premises）SQL Server 實例運行緩慢或不穩定。修補程式正透過微軟標準更新渠道發佈，並附有專門的 knowledge base（KB）文章；管理員需前往 Windows health dashboard，確認其特定 build 是否已涵蓋在內。</p>
+<h4>管理員所見症狀</h4>
+<p>症狀十分明顯：原本在數毫秒內返回的查詢開始需要數秒才能完成；在工作負載沒有明顯變動的情況下，CPU 和記憶體壓力突然出現；連線停滯，或 database engine 自行重新啟動。在大多數報告中，症狀在套用 Windows 更新後不久出現——但並非總是即時發生。在受影響的環境中，問題往往要到維護時段已關閉變更記錄（change record）之後才浮現，令操作員面對一個本身並無任何問題的數據庫層。</p>
+<h4>根本原因：bug 從來不在數據庫</h4>
+<p>微軟的確認將觸發點歸於 Windows 更新本身，而非 SQL Server binaries。這區別具有實際影響：修復或重新安裝 database engine 並不能解決問題，任何 SQL 端的調校亦無法處理源自 OS servicing stack 的故障。當缺陷存在於 Windows 更新歷史之中，卻在數據庫層診斷，只會浪費事故應對時間。</p>
+<p>微軟亦警告，管理員應在 KB 中確認版本涵蓋範圍，而非假設單一的全面性 patch 已適用；Server 2016 至 2025 分佈於多條 cumulative update 軌道。</p>
+<p>影響範圍不限於主機本身。常規 OS 更新令數據庫層不穩定，會波及依賴該實例的 ERP、line-of-business、報表及 data warehouse 管線，令一次 patch cycle 的延誤演變成全公司的可用性事件。</p>
+<h4>取得修補程式</h4>
+<p>恢復穩定運作的路徑分四步：</p>
+<ol>
+<li><strong>確認時間線。</strong> 確定受影響主機是否已收到 2026 年 10 月 Patch Tuesday 時期或其後的更新，並將症狀出現時間與該日期對照。</li>
+<li><strong>找出 KB。</strong> 使用 Windows health dashboard，定位與主機 Windows 版本及更新分支（update branch）相符的特定 knowledge base 文章。</li>
+<li><strong>先分階段部署。</strong> 先在非生產實例套用修補程式，將其行為與事故前的基準（baseline）比較，然後才觸碰生產環境。</li>
+<li><strong>如有需要延遲，先作緩解。</strong> 若無法立即進行 patching，可暫時套用 KB 中記錄的緩解措施（mitigations）。</li>
+</ol>
+<p>本地 SQL Server 環境運行相同的更新 pipeline——而下一個 cycle 不會等人。</p>
+<h4>下一輪更新前的檢查清單</h4>
+<ul>
+<li>在任何 patch window 之前，先擷取效能基準（查詢延遲、CPU、記憶體、連線數目）。</li>
+<li>將數據庫伺服器劃為獨立的 patching 群體，設有專屬的變更時段，而非納入一般伺服器的部署計劃。</li>
+<li>批准任何更新前，先閱讀其 known issues 清單——此次缺陷的觸發因素早有記錄在案。</li>
+<li>為每台主機記錄適用的 KB 編號，使 OS servicing 歷史可從數據庫端追溯。</li>
+<li>部署後首 24 小時特別留意上述症狀；延遲出現是此缺陷的特徵之一。</li>
+</ul>
+<p>程序上的要點是：數據庫主機應有自身的基準、自身的變更時段、自身對 known issues 清單的查閱、經測試的回滾（rollback）方案，以及 24 小時的跟進。把 OS 與數據庫層視作同一個 patching 群體，正是 Windows 更新演變成 SQL Server 事故的原因。</p>
+<p><em>資料來源：BleepingComputer，2026 年 12 月。KB 編號及受影響版本矩陣須向 Microsoft 的 Windows health dashboard 核實。</em></p>
+<p><a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-resolves-sql-server-issues-caused-by-windows-updates/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
