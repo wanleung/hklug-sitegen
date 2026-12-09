@@ -1,0 +1,30 @@
+Date: 2026-12-09 12:43:00
+Author: HKLUG Team
+Title: Linux 7.5 Merge Window Brings Faster Software RAID5/RAID6 at No Extra Cost
+Content:
+<p>Linux 7.5 is set to improve the performance of software RAID5 and RAID6 arrays, according to Phoronix's coverage of the merge window — a change that arrives through the kernel itself, with no new controller card, no firmware update, and no reconfiguration of existing arrays.</p>
+<p>The upgrade is notable precisely because of what it does not require. Software RAID has long carried a reputation as the budget option: workable, but slower than a dedicated hardware RAID card. A kernel-level speedup to the md (multiple device) RAID5/RAID6 path changes the arithmetic for anyone weighing whether a hardware controller is worth the purchase price, the vendor lock-in, and the extra failure point in a storage node.</p>
+<h4>Two fronts, one stack</h4>
+<p>Phoronix describes two distinct but related pieces of work landing in the same release. The first is a general improvement to the software RAID5/RAID6 code path, which applies across architectures. The second is a separate x86_64-specific acceleration of RAID6 computations using SIMD instructions.</p>
+<p>These are not the same change reported twice. Administrators who have been tracking the x86_64 SIMD work should expect the general-path improvement as well, and vice versa. The general-path change is the broader story: it benefits arrays on ARM-based storage appliances and cloud instances, not only x86_64 hosts.</p>
+<p>The magnitude of the speedup remains an open question. No concrete throughput or latency figures have been published yet; those arrive after the merge window closes and independent benchmarks run against release-candidate kernels. Early characterizations of the gains should therefore be treated as provisional, and the two changes should be evaluated together, since real-world performance will depend on how they interact.</p>
+<h4>What it means for NAS and backup boxes</h4>
+<p>For teams running local NAS boxes, backup targets, or small virtualization hosts on plain software RAID, the practical upshot is a narrowing of the classic RAID5/RAID6-versus-RAID10 trade-off. RAID10 offers straightforward performance but wastes half the raw capacity on mirroring; RAID5 and RAID6 reclaim usable capacity but have historically taxed the CPU. If the kernel-side cost drops, the density argument for parity RAID gets stronger — more usable terabytes per node for roughly the same hardware spend.</p>
+<p>That matters where usable TB per node is a line item: build farms, log clusters, backup targets, and virtualization hosts all benefit from fitting more data onto existing chassis. There is a second dividend worth weighing. CPU cycles returned to co-located workloads — container scheduling, log ingestion, application serving — may be worth more to an operation than raw sequential throughput on the array itself.</p>
+<h4>Looking ahead</h4>
+<p>The changes are part of the Linux 7.5 merge window, per Phoronix, and will not be usable in production until the release candidate cycle completes and the kernel ships. Two questions will shape follow-up coverage: whether independent benchmarks confirm meaningful gains once rc kernels are testable, and how the general RAID5/RAID6 improvement composes with the x86_64 SIMD acceleration in practice.</p>
+<p>For now, the headline is the one that costs nothing to act on: the next kernel makes parity-based software RAID cheaper to run — in hardware, in capacity, and in CPU — and no purchase order is required to get it.</p>
+<hr>
+<p>據 Phoronix 對合併窗口（merge window）的報道，Linux 7.5 將提升軟件 RAID5 及 RAID6 陣列的效能——此項改進直接來自核心本身，毋須更換控制卡、毋須更新韌體，亦毋須重新設定現有陣列。</p>
+<p>這項升級值得注意之處，正在於它無須任何額外要求。軟件 RAID 長期被視為預算之選：可用，但速度不及專用硬件 RAID 卡。核心層面的 md（multiple device）RAID5/RAID6 路徑提速，將改變任何人衡量硬件控制器是否值回其售價、廠商鎖定（vendor lock-in）以及存儲節點額外故障點的計算。</p>
+<h4>兩條戰線，同一套堆疊</h4>
+<p>Phoronix 描述了兩項各有特色但彼此關聯的工作，將於同一版本落地。其一是軟件 RAID5/RAID6 代碼路徑的通用改進，適用於各個處理器架構；其二是另一項針對 x86_64 的 RAID6 運算加速，採用 SIMD 指令。</p>
+<p>這並非同一項改動被報道兩次。一直留意 x86_64 SIMD 工作的管理員，同樣應預期通用路徑的改進，反之亦然。通用路徑的改動才是較宏觀的故事：受惠的不只 x86_64 主機，亦包括採用 ARM 的存儲設備及雲端實例上的陣列。</p>
+<p>提速幅度幾何仍是未知之數。目前尚未公布具體的吞吐量（throughput）或延遲（latency）數據；相關數字要待合併窗口關閉、獨立基準測試在 release candidate 核心上完成後才會出現。因此，對效能增益的初期描述應視為暫定，而兩項改動亦應一併評估，因為實際效能將取決於兩者如何交互作用。</p>
+<h4>對 NAS 及備份設備的意義</h4>
+<p>對於以純軟件 RAID 維運本地 NAS 設備、備份目標或小型虛擬化主機的團隊而言，實際影響在於：經典的 RAID5/RAID6 對 RAID10 取捨，如今收窄了。RAID10 效能直接，但鏡像（mirroring）浪費一半原始容量；RAID5 及 RAID6 則可取回可用容量，但歷來對 CPU 造成負擔。若核心端的成本下降，同位（parity）RAID 的密度優勢將更為突出——以大致相同的硬件開銷，換取每個節點更多可用 terabyte。</p>
+<p>當「每節點可用 TB」是會計項目時，這點至關重要：build farm、日誌叢集（log cluster）、備份目標及虛擬化主機，皆受惠於在現有機箱內塞入更多數據。另有一項紅利值得衡量：回饋給同置（co-located）工作負載的 CPU 時間——容器排程、日誌攝取（log ingestion）、應用服務——對營運的價值，可能高於陣列本身的原始順序吞吐量。</p>
+<h4>展望</h4>
+<p>據 Phoronix 報道，這些改動屬 Linux 7.5 合併窗口的一部分，要待 release candidate 週期完成並發佈核心後方可在生產環境使用。後續報道將圍繞兩個問題：獨立基準測試在 rc 核心可供測試後，能否確認有意義的效能增益；以及通用 RAID5/RAID6 改進與 x86_64 SIMD 加速在實務上如何協同運作。</p>
+<p>目前而言，最值得留意的標題是那項毋須付出任何代價即可受惠的改進：下一個核心令基於同位校驗的軟件 RAID 運行成本更低——無論硬件、容量還是 CPU——而要得到這一切，並不需要下任何採購單。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-RAID5-Improvement" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
