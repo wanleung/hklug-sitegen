@@ -1,0 +1,44 @@
+Date: 2026-12-09 12:53:00
+Author: HKLUG Team
+Title: iis2bleed: a single HTTP/2 request turns an IIS crash into remote code execution
+Content:
+<p>A flaw that looks like a routine denial-of-service on Windows Server can be escalated into remote code execution on Internet Information Services (IIS), according to research by HWG Sababa disclosed in a Security Affairs report. The vulnerability, tracked as CVE-2026-145705 and nicknamed iis2bleed, was discovered in November.</p>
+<h4>From crash to code execution</h4>
+<p>The attack chain unfolds in three stages. First, a single crafted HTTP/2 request is enough to crash <code>http.sys</code>, the kernel-mode HTTP listener that Windows routes web traffic through. Because <code>http.sys</code> is shared infrastructure rather than a per-site component, the blast radius extends to everything passing through it, not just the targeted virtual host.</p>
+<p>Second, the crash is used to expose sensitive data from IIS websites — most critically the ASP.NET <code>machineKey</code>. That key functions as a master credential: it protects viewstate blobs, forms-authentication cookies and session tokens. Any token forged under it is trusted by the application.</p>
+<p>Third, with the key in hand, an attacker can mint valid tokens and pivot to remote code execution on the IIS server.</p>
+<h4>Why the leak matters more than the crash</h4>
+<p>The severity reclassification is the story's core lesson. On CVSS availability metrics alone, a <code>http.sys</code> crash scores as a medium-severity DoS — the kind of bug that gets filed and deprioritised. Deeper analysis revealed escalation potential that the availability score does not capture.</p>
+<p>The corollary for defenders is uncomfortable: patching alone does not remediate a leaked <code>machineKey</code>. The extracted key remains valid after Microsoft ships its fix, so rotation must be paired with the patch for the fix to be meaningful. A single HTTP/2 request against a cheap, shared kernel-mode component buys an attacker a credential that governs every virtual host sharing that key.</p>
+<h4>What operators should do</h4>
+<p>Defenders running on-premises IIS should treat this as a checklist rather than a single patch cycle:</p>
+<ol>
+<li><strong>Apply the Microsoft fix</strong> for CVE-2026-145705 as soon as it is available in your update channel.</li>
+<li><strong>Rotate the ASP.NET <code>machineKey</code></strong> across affected applications — verifying the patch was installed is not sufficient if a key may already have been extracted.</li>
+<li><strong>Re-examine DoS-class crash reports</strong> in <code>http.sys</code> and similar shared components for escalation paths before closing them as availability-only issues.</li>
+<li><strong>Review HTTP/2 request handling</strong> and log for anomalous single-request activity against the listener.</li>
+</ol>
+<p>Operators running IIS on their own infrastructure should note that the vulnerable component sits in the operating system beneath the web server, and that full remediation involves both a vendor patch and an application-level key change that only the operator can perform.</p>
+<p>The iis2bleed research is a reminder that in shared kernel components, a cheap trigger and a broad blast radius are not mutually exclusive — and that a crash report can be the visible edge of a much larger problem.</p>
+<p><em>Source: Security Affairs, reporting on HWG Sababa's CVE-2026-145705 research.</em></p>
+<hr>
+<p>根據 HWG Sababa 的研究並由 Security Affairs 報導披露，一個表面上看似例行拒絕服務（denial-of-service）的 Windows Server 漏洞，實際可升級為 Internet Information Services（IIS）上的遠程代碼執行。該漏洞編號為 CVE-2026-145705，代號 iis2bleed，於 11 月被發現。</p>
+<h4>從崩潰到代碼執行</h4>
+<p>攻擊鏈分三個階段展開。第一步，單一個精心構造的 HTTP/2 請求已足以令 <code>http.sys</code> 崩潰——那是 Windows 用以路由網絡流量的核心模式（kernel-mode）HTTP 監聽器。由於 <code>http.sys</code> 屬於共享基礎設施而非個別網站的組件，其影響範圍涵蓋所有經其傳輸的流量，而不僅限於被針對的虛擬主機。</p>
+<p>第二步，攻擊者利用這次崩潰揭露 IIS 網站的敏感數據，其中最关键的是 ASP.NET 的 <code>machineKey</code>。該密鑰充當主憑證的角色：保護 viewstate blob、表單驗證（forms-authentication）cookie 及 session token。任何以該密鑰偽造的 token 都會被應用程式信任。</p>
+<p>第三步，取得密鑰後，攻擊者即可鑄造有效 token，進而在 IIS 伺服器上實現遠程代碼執行。</p>
+<h4>為何資料外洩比崩潰更關鍵</h4>
+<p>嚴重性重新分級是本文的核心啟示。單看 CVSS 可用性指標，<code>http.sys</code> 崩潰只屬中等嚴重程度的 DoS——這類漏洞往往只會被存檔並降低處理優先級。深入分析則揭示了可用性分數未能反映的升級潛力。</p>
+<p>對防禦者而言，這個推論令人不安：僅安裝修補程式並不能補救已外洩的 <code>machineKey</code>。即使 Microsoft 發布修復更新，被提取的密鑰仍然有效，因此必須同時輪替（rotate）密鑰，修復才有意義。透過一個廉價的共享核心模式組件發出單一 HTTP/2 請求，攻擊者便可取得一項主宰所有共用該密鑰的虛擬主機的憑證。</p>
+<h4>營運商應採取的措施</h4>
+<p>運行本地部署（on-premises）IIS 的防禦者應將此事視為一份清單，而非單次修補週期：</p>
+<ol>
+<li><strong>套用 Microsoft 針對 CVE-2026-145705 的修復更新</strong>，一旦更新通道提供便應立即部署。</li>
+<li><strong>輪替受影響應用程式的 ASP.NET <code>machineKey</code></strong>——若密鑰可能已被提取，僅確認補丁已安裝並不足夠。</li>
+<li><strong>重新審視 <code>http.sys</code> 及同類共享組件中的 DoS 類別崩潰報告</strong>，在將其歸類為純可用性問題而結案前，先檢查是否存在升級攻擊路徑。</li>
+<li><strong>檢視 HTTP/2 請求處理機制</strong>，並對監聽器的異常單一請求活動進行日誌記錄（log）。</li>
+</ol>
+<p>在自有基礎設施上運行 IIS 的營運商須留意，存在漏洞的組件位於 Web 伺服器之下的作業系統層面，而完整的補救措施既需要供應商補丁，也需要只有營運商才能執行的應用程式層面密鑰更換。</p>
+<p>iis2bleed 的研究提醒我們：在共享核心組件中，廉價的觸發條件與廣闊的影響範圍並非互相排斥——而一份崩潰報告，可能只是一個更大問題的冰山一角。</p>
+<p><em>資料來源：Security Affairs，報道 HWG Sababa 的 CVE-2026-145705 研究。</em></p>
+<p><a href="https://securityaffairs.com/205069/hacking/iis2bleed-how-an-http-2-crash-in-windows-became-remote-code-execution-on-iis.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
