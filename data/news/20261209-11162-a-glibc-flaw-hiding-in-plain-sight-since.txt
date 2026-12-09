@@ -1,0 +1,82 @@
+Date: 2026-12-09 17:23:00
+Author: HKLUG Team
+Title: A glibc Flaw Hiding in Plain Sight Since 2000 Lets Local Users Reach Root
+Content:
+<p>A defect in the GNU C Library has been sitting in the codebase since November 2000 — roughly 26 years — and it lets a local attacker climb from an unprivileged account to root through ordinary setuid programs, according to maintainers' disclosure, as reported by The Hacker News.</p>
+<p>The bug is tracked as <strong>CVE-2026-136270</strong> with a <strong>CVSS score of 7.8</strong>. Debian and Ubuntu have already shipped fixed packages, so this is a patch-now item rather than a wait-for-upstream exercise.</p>
+<h5>What the bug does</h5>
+<p>glibc is the C runtime underneath almost every Linux program. The vulnerable code path is reached via <strong>setuid binaries</strong> — the everyday utilities that borrow elevated privileges for a moment, including <code>su</code>, <code>sudo</code>, <code>passwd</code>, and <code>mount</code>. By arranging conditions along that path, a local attacker can push a setuid process past what it was meant to do, converting a low-privileged session into root.</p>
+<p>The attack needs no network reach: the CVSS vector is local-only. That tempers the headline severity, but the practical threshold is low. Anyone who already holds a foothold — a compromised service account, a shared-hosting tenant, a multi-user workstation, or an endpoint implant — has everything they need in the form of a trivially reachable setuid binary.</p>
+<h5>Why 26 years matters</h5>
+<p>Code that has shipped for a quarter-century tends to attract scrutiny out of proportion to the corners people actually look at. This is the widest-reach, least-probed region of the stack: mature, stable, and presumed correct by default. The lesson runs both ways — decades of uninterrupted operation are not proof of safety, and "it has always worked this way" is not the same as "it has always been safe."</p>
+<h5>Patch checklist for administrators</h5>
+<ol>
+<li>
+<p><strong>Confirm exposure.</strong> Inspect the installed glibc package:
+   <code>bash
+   dpkg -l libc6</code>
+   Match the installed version against your distribution's security advisory for CVE-2026-136270. The disclosure identifies glibc 2.2 as the earliest affected version; confirm the full affected range — including any upper bound — against the primary glibc advisory, since secondary summaries of the disclosure may truncate it.</p>
+</li>
+<li>
+<p><strong>Update from the distro repository:</strong>
+   <code>bash
+   sudo apt update &amp;&amp; sudo apt upgrade libc6</code>
+   Debian users should work from the Debian Security Tracker; Ubuntu users should check the Ubuntu CVE page for the fixed version that applies to their release.</p>
+</li>
+<li>
+<p><strong>Verify the fix landed:</strong>
+   <code>bash
+   apt list --upgradable 2&gt;/dev/null | grep libc6
+   dpkg -l libc6 | grep ^ii</code>
+   A clean result, combined with a re-run of step 1 showing a version at or above the advisory's fixed release, confirms remediation.</p>
+</li>
+<li>
+<p><strong>Clear stale copies.</strong> In-memory instances of the old library outlive the package upgrade. Reboot the host — or at minimum restart long-running services — before calling the system patched.</p>
+</li>
+</ol>
+<p>Hosts with automatic security updates should absorb the fix unattended. The systems that won't are <strong>pinned versions, custom-built images, embedded targets, and long-term-support deployments that defer repository updates</strong> — each needs hands-on verification.</p>
+<h5>Local cloud and managed environments</h5>
+<p>Public cloud and managed Kubernetes operators should not assume provider images move in lockstep with their distribution's mainline repository. Review your provider's security bulletins for the images and base layers you actually run, and confirm that autoscaling groups, AMIs or equivalent images, and container base images reference a patched glibc build. Provider-maintained images can lag or lead upstream fixes depending on the release channel.</p>
+<p>For an issue this old and this widely deployed, the primary glibc advisory and the Ubuntu and Debian security notices are the authoritative references — treat secondary coverage as a pointer, not a substitute.</p>
+<h5>The bottom line</h5>
+<p>A contained incident and a full compromise often differ by exactly one privilege boundary. CVE-2026-136270 erases that boundary for anyone with local access — on hosts ranging from multi-tenant CI runners to containerized workloads sharing a kernel. Patch the library, restart whatever depends on it, and audit the systems that will not patch themselves.</p>
+<hr>
+<p>根據維護者的披露（由 The Hacker News 報道），GNU C Library（glibc）中的一項缺陷自 2000 年 11 月起便一直存在於程式碼庫中——前後約 26 年——它可讓本機攻擊者透過一般的 setuid 程式，由無特權帳戶攀升至 root 權限。</p>
+<p>該漏洞編號為 <strong>CVE-2026-136270</strong>，<strong>CVSS 評分為 7.8</strong>。Debian 和 Ubuntu 已經發布修復後的軟件包，因此這是一項應立即修補的事項，而非等待上游處理的項目。</p>
+<h5>漏洞運作原理</h5>
+<p>glibc 是幾乎所有 Linux 程式底層的 C runtime。受影響的代碼路徑透過 <strong>setuid 二進位檔</strong>觸發——即日常用於暫時借用提升權限的工具，包括 <code>su</code>、<code>sudo</code>、<code>passwd</code> 及 <code>mount</code>。攻擊者只要沿該路徑安排條件，便可令 setuid 程序超出其應有行為，將低權限 session 轉變為 root。</p>
+<p>攻擊不需網絡接觸：CVSS 向量僅限本機（local-only）。這點稍微緩和了標題所指的嚴重程度，但實際門檻很低。任何已佔據立足點的人——被入侵的服務帳戶、共享託管租戶、多用戶工作站，或端點植入程式——都已具備所需的一切，只需一個輕易可達的 setuid 二進位檔。</p>
+<h5>為何 26 年值得關注</h5>
+<p>已發布四分之一世紀的代碼，往往會受到與實際檢查範圍不成比例的審視。這是整個 stack 中觸及範圍最廣、被最少探查的區域：成熟、穩定，且預設被視為正確。這個教訓有雙重含意——數十年不間斷運作並非安全的證明，而「一直以來都是這樣運作」並不等於「一直以來都是安全的」。</p>
+<h5>系統管理員修補清單</h5>
+<ol>
+<li>
+<p><strong>確認影響範圍。</strong> 檢查已安裝的 glibc 軟件包：
+   <code>bash
+   dpkg -l libc6</code>
+   將已安裝版本與你所用發行版針對 CVE-2026-136270 的安全公告比對。披露文件指出 glibc 2.2 是最早受影響的版本；完整的受影響範圍（包括任何上限）應以 glibc 主要公告為準，因為披露的二手摘要可能會將其截斷。</p>
+</li>
+<li>
+<p><strong>從發行版 repository 更新：</strong>
+   <code>bash
+   sudo apt update &amp;&amp; sudo apt upgrade libc6</code>
+   Debian 用戶應以 Debian Security Tracker 為依據；Ubuntu 用戶則應查閱 Ubuntu CVE 頁面，確認適用於自己版本的修復版本。</p>
+</li>
+<li>
+<p><strong>驗證修復已生效：</strong>
+   <code>bash
+   apt list --upgradable 2&gt;/dev/null | grep libc6
+   dpkg -l libc6 | grep ^ii</code>
+   結果乾淨，加上重新執行步驟 1 顯示版本已達或高於公告所列的修復版本，即可確認補救完成。</p>
+</li>
+<li>
+<p><strong>清除殘留副本。</strong> 舊函式庫的 in-memory 實例會在軟件包升級後仍然存活。在宣告系統已修補之前，請重新啟動主機——或至少重啟長時間運行的服務。</p>
+</li>
+</ol>
+<p>啟用了自動安全更新的主機應可自動完成修復。不會自動修補的系統包括<strong>固定版本（pinned versions）、自建鏡像、嵌入式目標，以及推遲 repository 更新的長期支援部署</strong>——這些均需人工驗證。</p>
+<h5>本機雲端及託管環境</h5>
+<p>公有雲及託管 Kubernetes 營運者不應假設供應商鏡像與其發行版主 repository 同步推進。請查閱你實際運行的鏡像及基礎層對應的供應商安全公告，並確認 autoscaling group、AMI 或同等鏡像，以及容器基礎鏡像均引用了已修補的 glibc build。供應商維護的鏡像可能因 release channel 而較上游修復落後或超前。</p>
+<p>對於如此陳舊且部署如此廣泛的問題，glibc 主要公告以及 Ubuntu 和 Debian 的安全通知才是權威參考——應將二手報道視為指引，而非替代。</p>
+<h5>總結</h5>
+<p>一宗受控事件與完全入侵之間，往往只差一個權限邊界。CVE-2026-136270 為任何擁有本機存取權的人抹去該邊界——主機範圍由多租戶 CI runner 以至共享 kernel 的容器化工作負載不等。請修補函式庫、重啟所有依賴它的服務，並審計那些不會自行修補的系統。</p>
+<p><a href="https://thehackernews.com/2026/12/26-year-old-glibc-flaw-could-let-local.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
