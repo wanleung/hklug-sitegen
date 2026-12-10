@@ -1,0 +1,50 @@
+Date: 2026-12-10 19:23:00
+Author: HKLUG Team
+Title: No Patch in Sight: Code Execution and Data Tampering Bugs Leave orjson's 238M-Download User Base Exposed
+Content:
+<p>Do you know whether orjson is in your dependency tree? For many Python teams, the honest answer is no — and that question has become urgent after Trail of Bits and OpenAI disclosed unpatched flaws in the popular JSON library. The bugs cut two ways: attackers can run their own code, and they can silently change what an application reads back from JSON it parses.</p>
+<p>The Hacker News reported the issues on 10 December. Crucially, no fixed orjson release exists at the time of writing — the standard "upgrade immediately" playbook has nothing to execute against.</p>
+<h4>What happened</h4>
+<p>orjson is a fast JSON serialization and parsing library for Python, installed as a drop-in replacement for the standard library's <code>json</code> module. It records roughly 238 million monthly downloads on PyPI, a scale that makes it one of the most widely pulled packages in the Python ecosystem — and one that frequently arrives in projects transitively, through frameworks, SDKs, or other libraries rather than as a declared direct dependency.</p>
+<p>The Hacker News report states that the flaws let attackers execute arbitrary code and tamper with the values an application receives after parsing. Both Trail of Bits and OpenAI demonstrated the attacks during testing.</p>
+<p>The second effect deserves as much attention as the first. Code execution announces itself; corrupted parse results do not. A silently altered value can propagate through an application with no crash and no error signal, which makes tampering the quieter — and potentially longer-lived — of the two risks.</p>
+<h4>The conditions for exploitation</h4>
+<p>The risk is real but conditional. Exploitation requires an application to serialize or parse JSON data that an attacker can influence. Applications that only handle internally generated JSON are far less exposed than services accepting JSON from users, webhooks, third-party APIs, or message queues.</p>
+<p>That boundary is the right triage axis: teams should prioritise response by where attacker-influenced JSON enters the system, rather than by version number alone — especially since affected version ranges have not been published. This is a prioritisation exercise, not an all-hands incident.</p>
+<p>It is not a remote-by-default flaw, but it is a supply-chain problem in the purest sense: a widely deployed dependency with no patch available and no visibility for teams that never deliberately installed it.</p>
+<h4>What to do now</h4>
+<p>With no corrective release on the horizon, the standard incident playbook breaks down. A practical checklist:</p>
+<ol>
+<li><strong>Inventory first.</strong> Use <code>pipdeptree</code>, <code>pip show</code>, or an SBOM to determine whether orjson is present — directly or transitively. This is the highest-priority action, since most application authors will not know it is in their tree until they specifically check.</li>
+<li><strong>Constrain untrusted input — the primary interim mitigation.</strong> Limit the size and structure of externally sourced JSON before it reaches the parser, and reduce serialization paths an attacker can influence. With no patch to apply, shrinking the attack surface is the most direct control available.</li>
+<li><strong>Evaluate alternatives — as a fallback, not a first move.</strong> Swapping to the standard library's <code>json</code> or to <code>ujson</code> is possible, but neither is a true drop-in replacement, and either would partly defeat the performance reason orjson was adopted in the first place. The libraries differ from orjson in number formatting and precision, custom-type serialization, and exception types. Treat replacement as a last resort requiring regression testing on hot paths.</li>
+<li><strong>Track the fix and document your workarounds.</strong> Monitor the orjson repository and PyPI for a corrective release, record the temporary mitigations you have put in place so they can be deliberately retired once a patch lands, and revert them when it does.</li>
+</ol>
+<h4>Standing commitment: this story will be updated</h4>
+<p>Affected version ranges and CVE identifiers had not been assigned at the time of publication, which limits how precisely teams can scope their exposure. This article will be updated when orjson maintainers respond, when a fix ships, and when affected version ranges and CVE identifiers are published.</p>
+<h4>The bigger picture</h4>
+<p>orjson's situation illustrates an uncomfortable gap in open-source hygiene: download volume is not a security signal. A library can be fast, ubiquitous, and quietly carried into thousands of projects while its security posture remains opaque. Performance-motivated dependencies — the ones teams adopt for a measurable speed gain — need the same inventory and patch-monitoring discipline as anything else in the production stack, arguably more so, because their popularity enlarges the blast radius of any flaw that slips through.</p>
+<hr>
+<p>你是否清楚 orjson 有沒有出現在你的 dependency tree 裏？對不少 Python 團隊而言，誠實的答案是「否」——而自 Trail of Bits 與 OpenAI 公開披露這套熱門 JSON 函式庫存在未修補的缺陷後，這個問題已變得迫在眉睫。漏洞帶來雙重風險：攻擊者既可執行自身代碼，亦可暗中篡改應用程式從已解析 JSON 讀取回來的內容。</p>
+<p>The Hacker News 已於 12 月 10 日報道有關問題。關鍵在於，撰稿時 orjson 尚未有任何已修正版本——慣常「立即升級」的應變手冊無從執行。</p>
+<h4>事件始末</h4>
+<p>orjson 是一套供 Python 使用的高效能 JSON 序列化及解析函式庫，作為標準函式庫 <code>json</code> 模組的 drop-in replacement 安裝。其在 PyPI 每月下載量約達 2.38 億次，規模之大令它成為 Python 生態系統中被引用最多的套件之一——而且它經常以間接方式進入項目，透過框架、SDK 或其他函式庫引入，而非作為已明列的直接 dependency。</p>
+<p>The Hacker News 的報道指出，有關缺陷可讓攻擊者執行任意代碼，並竄改應用程式在解析後取得的數值。Trail of Bits 與 OpenAI 均在測試期間示範了相關攻擊。</p>
+<p>第二種影響值得與第一種同等重視。代碼執行會露出痕跡；被破壞的解析結果則不會。一個被悄悄改動的數值，可以在應用程式中四處傳播，既不觸發崩潰，亦不發出錯誤信號——這令資料竄改成為兩種風險中較為隱蔽、亦可能潛伏更久的一種。</p>
+<h4>漏洞利用的條件</h4>
+<p>風險確實存在，但須符合條件。利用漏洞的前提，是應用程式需要序列化或解析攻擊者能夠影響的 JSON 資料。僅處理內部產生 JSON 的應用程式，其暴露程度遠低於那些接收來自用戶、webhook、第三方 API 或訊息佇列 JSON 的服務。</p>
+<p>這條界線正是正確的分類軸線：團隊應按照攻擊者可影響的 JSON 從哪裏進入系統來排定應對優先次序，而非單憑版本號——尤其是在受影響版本範圍尚未公布的情況下。這是一項優先次序編排工作，並非全體動員的重大事故。</p>
+<p>它並非預設可遠端利用的缺陷，但卻是純粹意義上的供應鏈問題：一個被廣泛部署的 dependency，既沒有補丁可用，亦從未被有意安裝它的團隊察覺其存在。</p>
+<h4>現階段應做的事</h4>
+<p>修正版本遙遙無期，標準事故應變手冊難以奏效。以下是一份實務清單：</p>
+<ol>
+<li><strong>先作盤點。</strong> 使用 <code>pipdeptree</code>、<code>pip show</code> 或 SBOM 確定 orjson 是否存在——不論是直接還是間接引入。這是最高優先的行動，因為大多數應用程式作者在未主動檢查之前，並不會知道它已出現在 dependency tree 中。</li>
+<li><strong>限制不受信任的輸入——首要的過渡性緩解措施。</strong> 在外部來源的 JSON 到達 parser 之前，限制其大小與結構，並減少攻擊者可影響的序列化路徑。在沒有補丁可套用的情況下，收窄攻擊面是最直接可控的手段。</li>
+<li><strong>評估替代方案——作為後備，而非首選。</strong> 轉用標準函式庫的 <code>json</code> 或 <code>ujson</code> 並非不可行，但兩者都不是真正的 drop-in replacement，而且會令 orjson 當初因效能而被採用的理由部分落空。這些函式庫與 orjson 在數值格式及精度、自訂類型序列化以及例外類型方面均有差異。更換方案應視為最後手段，須先對熱路徑進行回歸測試。</li>
+<li><strong>追蹤修復進展，並記錄你的權宜措施。</strong> 監察 orjson repository 及 PyPI 是否推出修正版本，記錄你已實施的臨時緩解措施，以便補丁落實後可有計劃地撤回，並在補丁到來時將其還原。</li>
+</ol>
+<h4>長期承諾：本文將持續更新</h4>
+<p>受影響版本範圍及 CVE 識別碼在刊出時尚未分配，這限制了團隊準確評估自身暴露範圍的能力。本文將在 orjson 維護者作出回應、修復版本發布、以及受影響版本範圍與 CVE 識別碼公布後作出更新。</p>
+<h4>更宏觀的視野</h4>
+<p>orjson 的處境揭示了開源保安衞生中一個令人不安的盲點：下載量並非保安指標。一套函式庫可以既快且無處不在，被悄悄帶入數以千計的項目之中，而其保安狀況卻始終不透明。出於效能考量的 dependency——即團隊為可量度的速度提升而採用的那些——需要與生產環境堆疊中其他組件同樣嚴格的盤點及補丁監察紀律，甚至可以說更為重要，因為其受歡迎程度會擴大任何漏網缺陷所造成的影響範圍。</p>
+<p><a href="https://thehackernews.com/2026/12/python-library-with-238-million-monthly.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
