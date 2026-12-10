@@ -1,0 +1,20 @@
+Date: 2026-12-10 09:45:00
+Author: HKLUG Team
+Title: Apache HTTP Server Bug Puts Servers Using HTTP/2 and Reverse DNS at Risk of Code Execution
+Content:
+<p>A memory-corruption flaw in the Apache HTTP Server's HTTP/2 module can let a remote attacker crash server worker processes and, potentially, execute code — but only on machines where two specific settings are both active. That unusual two-condition trigger gives operators an immediate way to assess their own exposure: check whether HTTP/2 is enabled and whether reverse DNS lookups of client addresses are turned on.</p>
+<p>According to The Hacker News, which reported the flaw on 10 December, the vulnerability allows a remote attacker to corrupt server memory, crash one of the child processes, and potentially lead to remote code execution. Servers running HTTP/2 <strong>and</strong> performing reverse DNS lookups of a connecting client's address are the ones at risk; machines missing either setting are not reachable through this bug.</p>
+<p>The Apache Software Foundation shipped the fix in version 2.4.72 on 9 December. Older 2.4.x releases with both features active should be treated as affected until confirmed otherwise. Notably, the ASF published no CVSS score with the advisory, so descriptions of the issue as "critical" are a reasoned characterisation of the impact rather than a cited rating — the outcome that reliably repeats is a worker-process crash (denial of service), while code execution remains plausible but not guaranteed.</p>
+<p>Both available mitigations carry real costs, which is part of why patching is preferable. Disabling reverse DNS lookups degrades the usefulness of access logs and any rules that depend on hostnames; disabling HTTP/2 sacrifices protocol performance for clients that support it. Administrators who cannot patch immediately should weigh those trade-offs rather than assuming either workaround is free.</p>
+<p>The ASF distributes the fix through its own release channel, but downstream Linux distributions ship backported packages on their own schedules — so a running server may still be exposed until the distro's update lands. Operators should check their package source rather than assuming a distro build already contains the fix.</p>
+<p>For sysadmins in Hong Kong running typical hosting or VM images, the practical first step is a two-line audit: confirm whether <code>mod_http2</code> is active and whether reverse DNS resolution of client addresses is configured. If either answer is "no," exposure through this particular bug is limited; if both are "yes," upgrading to 2.4.72 — or applying the distribution's backported patch once available — should move to the top of the queue.</p>
+<p>The full advisory and fix are available from the Apache Software Foundation.</p>
+<hr>
+<p>Apache HTTP Server 的 HTTP/2 模組存在一項記憶體損壞缺陷，可使遠端攻擊者令伺服器 worker 進程崩潰，並有可能執行代碼——但前提是伺服器同時啟用了兩項特定設定。這種罕見的雙重條件觸發機制，令管理員可以即時評估自身風險：檢查 HTTP/2 是否已啟用，以及是否已開啟對客戶端地址的反向 DNS 查閱。</p>
+<p>根據 The Hacker News 於 12 月 10 日報道的該項缺陷，漏洞允許遠端攻擊者損壞伺服器記憶體、令其中一個子進程崩潰，並有可能導致遠端代碼執行。<strong>同時</strong>執行 HTTP/2 <strong>並</strong>對連線客戶端地址進行反向 DNS 查閱的伺服器才有風險；缺少任一設定的機器則無法透過此漏洞被利用。</p>
+<p>Apache 軟件基金會（ASF）已於 12 月 9 日在 2.4.72 版本中發布修復。同時啟用這兩項功能的舊版 2.4.x 版本，在未經確認前應視為受影響。值得注意的是，ASF 在安全公告中並未發布 CVSS 評分，因此將該問題描述為「嚴重（critical）」是基於影響作出的合理判斷，而非引用的評級——可靠且可重複出現的結果是 worker 進程崩潰（拒絕服務），而代碼執行雖有可能但並非必然。</p>
+<p>現有的兩種緩解措施均會帶來實際代價，這正是修補漏洞更為可取的原因。停用反向 DNS 查閱會降低存取紀錄以及所有依賴主機名規則的實用性；停用 HTTP/2 則會犧牲支援該協定的客戶端的效能。無法即時修補的管理員應權衡這些取捨，而非假設任何一種繞過方案是沒有成本的。</p>
+<p>ASF 透過自身發布渠道分發修復，但下游 Linux 發行版會按各自時間表提供移植（backport）套件——因此運作中的伺服器在發行版更新發布前仍可能處於風險之中。管理員應檢查自己的套件來源，而非假設發行版版本已包含修復。</p>
+<p>對於香港管理典型託管或 VM 映像的系統管理員而言，實際第一步是進行兩行審計：確認 <code>mod_http2</code> 是否已啟用，以及是否已設定客戶端地址的反向 DNS 解析。若其中一項答案為「否」，透過此特定漏洞的風險有限；若兩項均為「是」，升級至 2.4.72——或在發行版提供後應用其移植補丁——應列為優先處理事項。</p>
+<p>完整的安全公告及修復可於 Apache 軟件基金會取得。</p>
+<p><a href="https://thehackernews.com/2026/12/apache-patches-critical-http2-flaw-that.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
