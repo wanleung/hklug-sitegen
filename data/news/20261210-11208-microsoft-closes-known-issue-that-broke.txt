@@ -1,0 +1,60 @@
+Date: 2026-12-10 11:24:00
+Author: HKLUG Team
+Title: Microsoft closes known issue that broke printing after November Windows security updates
+Content:
+<h3>Microsoft closes known issue that broke printing after November Windows security updates</h3>
+<p>Microsoft has resolved a known issue introduced by the November 2026 Windows security updates that caused printing failures for documents with complex formatting, according to BleepingComputer. The entry previously sat in Microsoft's known issues list; administrators who flagged it for tracking can now move it to resolved. The fix itself has arrived through Microsoft's regular servicing channel, meaning admins do not need to install a separate patch — but they do need to confirm it has actually landed.</p>
+<p>This is housekeeping, not a security incident: the underlying updates remain the ones you should install. The problem is a regression, and regressions are only closed once someone verifies them.</p>
+<h4>Why this one was hard to diagnose</h4>
+<p>The regression did not fail loudly. Simple documents continued to print normally, while documents with complex layouts — tables, multi-column content, unusual formatting — failed. To an administrator triaging a helpdesk ticket, that pattern looks like a printer driver or spooler fault, not a patch side effect. Time went into driver reinstallation, spooler restarts, and queue purges before the cause was traced to the update.</p>
+<p>That diagnostic ambiguity is the main reason this story matters to anyone running Windows print infrastructure.</p>
+<h4>What to verify, in order</h4>
+<ol>
+<li><strong>Confirm the fix is present.</strong> Check that your November security updates have fully installed across the estate — including machines that may have deferred or failed mid-cycle. The resolution ships with normal servicing rather than as a standalone download, so absence of a new KB usually means the update chain has not completed.</li>
+<li><strong>Identify affected builds and KB numbers.</strong> Microsoft lists the specific Windows versions and KB identifiers covered by the advisory under the Known issues tab of the Windows release health dashboard. Confirm your build numbers against that listing rather than assuming coverage from a partial deployment report.</li>
+<li><strong>Test a representative sample.</strong> Print a set of complex documents — multi-column forms, table-heavy reports, formatted correspondence — on each printer model in use. Do not rely on a single test page; the bug specifically did not affect simple output.</li>
+<li><strong>Check spooler logs for residue.</strong> Even after the fix is applied, look for lingering driver errors or repeated job failures that may indicate a separate, unrelated spooler problem worth cleaning up.</li>
+<li><strong>Verify per-printer-model, not per-server.</strong> A fix confirmed on one driver stack does not prove coverage on another. Sample across your MFP fleet and any legacy or vendor-specific drivers.</li>
+</ol>
+<p>If failures persist after steps 1–4, raise it with the printer vendor as well as checking Microsoft's release health updates for follow-up revisions.</p>
+<h4>Which common Hong Kong printing workflows are affected?</h4>
+<p>The following is inferred from Microsoft's described failure pattern; it is not an official Microsoft classification. Broadly, the picture differs by document type:</p>
+<ul>
+<li><strong>Receipts and invoices:</strong> usually plain text, single-column and simply formatted — these fall into the "continued to print normally" category, so the risk of disruption is comparatively low. If your receipt templates include complex tables or graphic elements, however, test them anyway.</li>
+<li><strong>Multi-column forms, financial statements and reconciliation reports:</strong> multi-column layouts, merged table cells and special fonts place these squarely in the higher-risk range for this issue. They should be prioritised for sampling.</li>
+<li><strong>Customer letters and contract documents:</strong> the more complex the formatting, the higher the risk — once the fix is confirmed, verify with real business documents rather than test pages.</li>
+</ul>
+<p>Because the fix ships automatically with regular updates, the administrator's job is to <strong>confirm coverage</strong>, not to install an additional patch. If your organisation runs staged deployments or a pilot ring, this incident is another argument for keeping rollback paths and a test checklist for critical functions such as printing as a routine investment.</p>
+<h4>The bigger picture</h4>
+<p>Printing regressions in Patch Tuesday releases are a recurring cost for IT teams. The pattern strengthens the case for staged roll-outs, documented pilot rings, and a rollback path that does not depend on reverse-engineering a driver stack under pressure.</p>
+<p>Readers should note that this advisory is a global Microsoft issue; it is not specific to Hong Kong. Administrators anywhere running affected Windows builds face the same verification steps.</p>
+<p><strong>Source:</strong> BleepingComputer, "Microsoft fixes printing issues triggered by security updates."</p>
+<hr>
+<h3>微軟修復 11 月 Windows 安全更新後導致列印失效的已知問題</h3>
+<p>據 BleepingComputer 報導，微軟已解決一項由 2026 年 11 月 Windows 安全更新引入的已知問題，該問題會令複雜格式的文件無法列印。該項目原本列於微軟的已知問題清單中；先前已標記追蹤的管理員現在可將其移至「已解決」。修復本身透過微軟的常規維護通道（servicing channel）發出，意味管理員毋須另行安裝獨立 patch——但必須確認修復確實已經落地。</p>
+<p>這是例行整理，而非保安事件：底層更新仍是你應該安裝的更新。問題屬回歸缺陷（regression），而回歸缺陷只有在有人核實後才會正式關閉。</p>
+<h4>為何這次難以診斷</h4>
+<p>這次回歸並未明顯出錯。簡單文件繼續正常列印，而版面複雜的文件——表格、多欄內容、特殊格式——則無法列印。對負責分類服務台工單的管理員而言，這種模式看似打印機驅動程式或列印佇列（spooler）故障，而非 patch 副作用。不少人先後重新安裝驅動程式、重啟 spooler、清除列印佇列，最後才追查到更新才是源頭。</p>
+<p>這種診斷上的模糊性，正是本則新聞對所有營運 Windows 列印基礎設施者重要的主因。</p>
+<h4>應按序核實的事項</h4>
+<ol>
+<li><strong>確認修復已經存在。</strong>檢查 11 月安全更新是否已在整個系統內完整安裝——包括可能延後安裝或中途失敗的機器。修復隨常規維護服務發出，而非獨立下載，因此若沒有新的 KB，通常代表更新鏈尚未完成。</li>
+<li><strong>識別受影響的版本及 KB 編號。</strong>微軟在 Windows 發行健康狀況儀表板（Windows release health dashboard）的「已知問題」（Known issues）分頁列出公告涵蓋的特定 Windows 版本及 KB 識別碼。請按該清單核對你的版本號碼，而非依賴部分部署報告假設已獲涵蓋。</li>
+<li><strong>抽樣測試具代表性的文件。</strong>在每款使用中的打印機型號上，列印一組複雜文件——多欄表單、表格繁多的報告、帶格式的信函。不要只依賴一張測試頁；該錯誤並不影響簡單輸出。</li>
+<li><strong>檢查 spooler 日誌有無殘留。</strong>即使已套用修復，仍要查看有沒有持續存在的驅動程式錯誤或重複失敗的列印工作，這些可能反映另一個獨立且無關的 spooler 問題，值得順手清理。</li>
+<li><strong>按打印機型號核實，而非按伺服器。</strong>在一套驅動程式堆疊（driver stack）上確認的修復，不能證明在另一套上同樣有效。請在你的多功能打印機（MFP）機隊及任何舊式或廠商專用驅動程式之間抽樣測試。</li>
+</ol>
+<p>若完成第 1 至 4 步後問題仍然存在，除了查閱微軟的發行健康狀況更新有沒有後續修訂外，亦應向打印機廠商反映。</p>
+<h4>哪些常見的香港列印工作流程受影響？</h4>
+<p>以下為按微軟所述的故障模式推斷，並非微軟的官方分類。大致而言，情況因文件類型而異：</p>
+<ul>
+<li><strong>收據及發票：</strong>通常為純文字、單欄、格式簡單，屬於「仍可正常列印」的一類，受中斷影響的風險相對較低。但若收據模板包含複雜表格或圖形元素，仍建議實測。</li>
+<li><strong>多欄表單、財務報表及對帳報告：</strong>多欄排版、合併表格儲存格及特殊字型，令這類文件正好落在本次問題的較高風險範圍，應優先抽樣測試。</li>
+<li><strong>客戶信函及合約文件：</strong>格式越複雜，風險越高——一旦確認修復生效，應以真實業務文件而非測試頁核實。</li>
+</ul>
+<p>由於修復隨常規更新自動發出，管理員的職責是<strong>確認覆蓋</strong>，而非另外安裝 patch。若貴機構採分階段部署或試點環（pilot ring），此次事件亦再次說明：為列印等關鍵功能保留回滾路徑與測試清單，是一項應納入常規的投資。</p>
+<h4>更宏觀的圖景</h4>
+<p>Patch Tuesday 發布中的列印回歸缺陷，對 IT 團隊而言是持續性成本。這種模式進一步支持分階段推出、有文件記錄的試點環，以及不依賴在壓力下逆向工程驅動程式堆疊的回滾路徑。</p>
+<p>讀者須留意，本公告屬微軟全球性問題，並非香港獨有。任何地方的管理員若營運受影響的 Windows 版本，均須面對同樣的核實步驟。</p>
+<p><strong>來源：</strong> BleepingComputer，〈Microsoft fixes printing issues triggered by security updates〉。</p>
+<p><a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-fixes-printing-issues-caused-by-november-windows-security-updates/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
