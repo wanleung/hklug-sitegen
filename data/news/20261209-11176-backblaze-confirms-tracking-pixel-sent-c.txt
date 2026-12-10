@@ -1,0 +1,40 @@
+Date: 2026-12-09 23:37:00
+Author: HKLUG Team
+Title: Backblaze Confirms Tracking Pixel Sent Customer File Names to LinkedIn
+Content:
+<h3>Backblaze Confirms Tracking Pixel Sent Customer File Names to LinkedIn</h3>
+<p>Cloud backup provider Backblaze has acknowledged that a tracking pixel embedded in its web interface transmitted customers' file names to LinkedIn, after a customer discovered the script and reported it. According to Ars Technica, which covered the finding this month, the company has called the inclusion of the pixel a mistake — but has not yet disclosed how many customers were affected or how long the data was being transmitted.</p>
+<p>Critically, what left Backblaze was metadata rather than content. File names associated with a customer's backups were exposed; the file contents themselves were not. For a storage vendor, that distinction does little to reduce the impact: file and folder names routinely encode project names, client identities, health information, or case details — data that should never have left Backblaze's environment.</p>
+<p>The incident is also not Backblaze's first brush with this failure mode. Ars Technica notes that in 2021 the company accidentally added a Facebook pixel to some of its website pages. Two similar episodes five years apart suggest a process gap rather than a one-off coding slip: marketing tags propagate outside security review, and they persist long after the campaigns that justified them have ended.</p>
+<h4>A failure at the wrong layer</h4>
+<p>The uncomfortable lesson for IT teams is which trust boundary failed. Cloud vendors are routinely evaluated on encryption and access controls, and by those measures Backblaze's storage layer was never in play. The exfiltration happened at the web-application layer — a third-party script running on an authenticated page, able to read what the user could see and fire it to an advertising network before any storage control was engaged. Encryption at rest and strict identity policies offer no defence against a script loaded from another domain with visibility into the DOM.</p>
+<p>That makes Content Security Policy configuration and third-party script inventories first-class security controls for any provider serving authenticated interfaces, not just a web-performance hygiene item.</p>
+<h4>A due-diligence prompt</h4>
+<p>For organisations in Hong Kong, the episode is a useful reminder of how vendor oversight works under the Personal Data (Privacy) Ordinance: accountability for personal data typically stays with the collecting organisation even when processing is delegated, so the practices of a cloud provider's own web stack are legitimately within scope of due diligence. Practical checks worth adding to any vendor review:</p>
+<ol>
+<li><strong>Request a third-party script inventory</strong> — ask the vendor to list every external domain contacted by its authenticated web application, and the purpose of each.</li>
+<li><strong>Inspect Content Security Policy</strong> — review <code>connect-src</code> and related directives to see which analytics or advertising endpoints are permitted.</li>
+<li><strong>Monitor live traffic</strong> — from an account with test data, watch the browser network panel during login and dashboard use for unexpected outbound requests.</li>
+<li><strong>Treat file naming as disclosure</strong> — review internal naming conventions with the assumption that metadata may leak, not just content.</li>
+<li><strong>Check remediation and recurrence</strong> — ask vendors whether past incidents were scoped, what changed in script-review processes, and whether marketing tools now require security sign-off.</li>
+</ol>
+<p>Backblaze has acknowledged the error but has not stated the scope of exposure or the remediation steps it plans to take. That gap between admission and disclosure — rather than the pixel itself — is the open question worth tracking, and a reasonable one for customers to press their providers on.</p>
+<hr>
+<h3>Backblaze 承認追蹤像素曾將客戶檔案名稱傳送至 LinkedIn</h3>
+<p>雲端備份服務供應商 Backblaze 已承認，其網頁介面內嵌的追蹤像素曾將客戶的檔案名稱傳送至 LinkedIn，事源一名客戶發現該指令碼並作出舉報。據本月報道此事的 Ars Technica 稱，該公司形容加入該像素是「一個錯誤」——但尚未披露受影響的客戶人數，亦未說明數據傳輸持續了多久。</p>
+<p>值得留意的是，離開 Backblaze 的是元數據（metadata）而非內容本身。遭曝光的是與客戶備份相關的檔案名稱，檔案內容本身則未有外洩。然而對一家儲存服務供應商而言，這分別並不能大幅降低事件影響：檔案及資料夾名稱往往包含項目名稱、客戶身份、健康資料或案件詳情——這些數據根本不應離開 Backblaze 的環境。</p>
+<p>今次亦非 Backblaze 首次遇上同類失誤。Ars Technica 指出，2021 年該公司曾意外地在其部分網頁加入 Facebook pixel。前後相隔五年發生兩宗相似事件，反映的是流程漏洞而非一次性的編碼疏忽：市場推廣用的追蹤標記會繞過安全審核而散播出去，而且在其原本服務的推廣活動早已結束後仍長久留存。</p>
+<h4>出錯於錯誤的層面</h4>
+<p>令 IT 團隊最為難堪的教訓，在於哪一道信任邊界失效。雲端供應商通常會按加密及存取控制來評核，而以這些標準衡量，Backblaze 的儲存層從未出問題。數據外洩發生在網頁應用程式層——一段運行於已驗證頁面的第三方指令碼，能夠讀取使用者可見的內容，並在任何儲存層防禦啟動之前，將資料發送至廣告網絡。靜態加密（encryption at rest）及嚴謹的身份管理政策，對付由另一個域名載入、且能讀取 DOM 的指令碼毫無防禦能力。</p>
+<p>因此，Content Security Policy 的設定及第三方指令碼清單，對任何提供已驗證介面的服務商而言，都是一級的安全控制措施，而不僅是網頁效能的常規檢查項目。</p>
+<h4>盡職審查的提示</h4>
+<p>對香港的機構而言，今次事件是個有用的提醒，說明在香港《個人資料（私隱）條例》下供應商監督如何運作：即使處理工序外判，個人資料的問責（accountability）通常仍由收集資料的機構承擔，因此雲端供應商自身網頁技術組合的實踐，確實屬於盡職審查（due diligence）的合理範圍。以下是在任何供應商審查中值得加入的實務檢查：</p>
+<ol>
+<li><strong>索取第三方指令碼清單</strong> —— 要求供應商列出其已驗證網頁應用程式連繫的每一個外部域名，以及各自的用途。</li>
+<li><strong>檢視 Content Security Policy</strong> —— 審閱 <code>connect-src</code> 及相關指令，了解哪些分析或廣告端點（endpoint）獲准存取。</li>
+<li><strong>監察即時流量</strong> —— 以載有測試數據的帳戶，在登入及使用控制面板期間觀察瀏覽器網絡面板，查看有無預期之外的對外請求。</li>
+<li><strong>將檔案命名視為對外披露</strong> —— 在假設元數據（而不只是內容）可能外洩的前提下，檢視內部的命名慣例。</li>
+<li><strong>跟進補救措施及會否重演</strong> —— 詢問供應商過往事件的影響範圍、指令碼審核流程有何改動，以及市場推廣工具現時是否需要安全審批。</li>
+</ol>
+<p>Backblaze 已承認錯誤，但未有交代外洩的範圍，也未有說明計劃採取的補救步驟。在承認與披露之間的這個落差——而非像素本身——才是值得持續跟進的懸而未決問題，也是客戶向服務供應商追問的合理理據。</p>
+<p><a href="https://arstechnica.com/information-technology/2026/12/backblaze-customer-found-a-tracking-pixel-that-sent-user-file-names-to-linkedin/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
