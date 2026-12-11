@@ -1,0 +1,44 @@
+Date: 2026-12-11 10:33:00
+Author: HKLUG Team
+Title: Windows Hello Sign-In Failures: A Service-Desk Playbook for the KB5135566 Regression
+Content:
+<p>Microsoft has confirmed that some customers are unable to sign in to their accounts using Windows Hello after installing the December KB5135566 security update, and says it is working to resolve the known issue. As of press time, no official fix or mitigation has been published — short-term response therefore rests on operational measures alone.</p>
+<p>On scope: the source report does not list which Windows versions or release channels KB5135566 affects, and this article does not guess. To judge whether your fleet is in range, check the Microsoft Catalog or Microsoft's Release Health pages. For service desks, this is not a theoretical risk but a familiar source of post-deployment tickets: users turned away at the Windows Hello prompt. Note also that the source states only that "signing in using Windows Hello" fails — it does not identify whether face, fingerprint or PIN is affected. Which verification methods actually break will need to be confirmed per environment.</p>
+<h5>What Kind of Failure Is This</h5>
+<p>Symptoms first: the failure appears at the Windows Hello prompt and tracks clearly against the installation of KB5135566 — the same machine signs in normally before the update and fails afterwards.</p>
+<p>From the published symptom description, the failure appears to fall at sign-in rather than enrolment; Microsoft has not characterized it that way, and this is a reading of the available information rather than an official statement. Regressions of this kind are also generally unrelated to TPM damage or biometric hardware faults.</p>
+<p>This needs to be settled before triage begins, or tickets will be routed in the wrong direction — reinstalling biometric drivers, repeatedly re-registering PINs, or sending hardware off for repair, all of which waste user and engineer time.</p>
+<h5>Triage and Deployment Checklist</h5>
+<ol>
+<li><strong>Backup sign-in paths plus a time-boxed deferral.</strong> Before pushing the deployment further, verify that every batch of devices has a working alternative: password sign-in, a recovery key, or administrator-assisted unlock. For accounts with no backup path, the failure amounts to a full lockout. Where the deployment ring structure allows, KB5135566 can also be deferred with an explicit deadline and a documented reason — avoid suspending patching indefinitely, since that accumulates security risk and becomes hard to justify after the fact.</li>
+<li><strong>Triage by deployment ring.</strong> Let the problem reproduce in the validation ring first, then decide how fast the remaining rings advance. Observe before expanding — far cheaper than a full rollback later.</li>
+<li><strong>Brief the service desk early.</strong> Issue a known-issue notice before the deployment window, stating plainly that this is a patch regression and not a biometric hardware fault, to prevent misdiagnosis and duplicate tickets.</li>
+<li><strong>Track Microsoft's official channels.</strong> Keep monitoring Microsoft's known-issue records and Release Health information, and evaluate any fix or mitigation as soon as it ships; use the Microsoft Catalog to cross-check affected versions and channels, and keep end users informed of progress to manage expectations.</li>
+</ol>
+<h5>Two Reminders</h5>
+<p><strong>Do not disable Windows Hello org-wide over this incident.</strong> That would strip out its phishing-resistant properties as well, and rolling it back later is extremely costly — surrendering a long-term security architecture to solve a temporary regression.</p>
+<p><strong>Treat the coming fix as maintenance, not a reason to stop patching.</strong> The December patch cycle ships security fixes and validation stability together; regressions like this are a recurring failure mode with an established playbook: staged deployment, pre-planned backup sign-in, and observable validation rings.</p>
+<p>It is also worth seizing the moment to examine a longer-standing question: how many accounts rely on Windows Hello as their <strong>only</strong> sign-in method? Those accounts have no second authentication factor, and if Hello fails, the recovery cost is high. Spending an hour now tallying alternate-factor coverage is far cheaper than handling a mass lockout later.</p>
+<p>As of press time, Microsoft has not shipped an official fix, and short-term mitigation depends entirely on operational measures: early detection, alternative sign-in, and controlled rollout speed. For Hong Kong IT teams, this is an opportunity to run the patch–validate–rollback process through a real incident — well before the next patch cycle arrives, the playbook should already be written.</p>
+<p><em>Source: BleepingComputer (Microsoft known-issue confirmation)</em></p>
+<hr>
+<p>微軟已確認，部分用戶在安裝 12 月安全更新 KB5135566 後，無法使用 Windows Hello 登入帳戶，並表示正著手處理這一已知問題。截至本文截稿，官方尚未公布修復方案或緩解措施——短期對策因此仍須完全依靠營運手段。</p>
+<p>關於受影響範圍：來源報導並未列出 KB5135566 涉及的 Windows 版本與發行通道，本文不作推測。要判斷自己的設備是否受影響，請查閱 Microsoft Catalog 或微軟的 Release Health 頁面。對服務台團隊而言，這不是理論風險，而是修補部署後常見的一類工單源頭：用戶在 Windows Hello 提示畫面前被拒之門外。同時要留意，來源只寫明「使用 Windows Hello 登入」失敗，並未指明是人臉、指紋或 PIN 中的哪一種；實際受影響的驗證方式，需在各地環境逐一確認。</p>
+<h5>這是哪一種故障</h5>
+<p>先看症狀：失敗發生在 Windows Hello 提示畫面，且與安裝 KB5135566 有明確的時間關聯——同一台機器更新前可正常登入，更新後才出現問題。</p>
+<p>從已公布的症狀描述看，故障似乎落在登入階段而非註冊（enrolment）階段；需要說明的是，微軟並未正式對故障階段作此分類，此處僅為根據公開資料作出的判斷，並非官方聲明。這類修補回歸一般也與 TPM 損壞或生物辨識硬件故障無關。</p>
+<p>這一點必須在分診開始前向服務台講清楚，否則大量工單會被導向錯誤方向——重新安裝生物辨識驅動、重複嘗試重新註冊 PIN、甚至誤判硬件需要送修，白白浪費用戶與工程師的時間。</p>
+<h5>分診與部署檢查清單</h5>
+<ol>
+<li><strong>備用登入途徑 + 有期限的暫緩。</strong> 在推進部署前，驗證每批設備都有可用的替代方案：密碼登入、復原金鑰，或管理員協助解鎖。沒有備用途徑的帳戶，故障即等於完全鎖定。若部署環結構允許，可同時對 KB5135566 作出有明確截止日的暫緩決定，並記錄理由——避免無限期暫停套用補丁，那會令安全風險累積，事後難以解釋。</li>
+<li><strong>按部署環分級 triage。</strong> 讓問題先在驗證環（validation ring）重現，再決定後續環的推進速度。先觀察、後擴大，比事後全面回退成本低得多。</li>
+<li><strong>提早通知服務台。</strong> 在部署窗口前發出已知問題通告，明確寫明這是修補回歸、而非生物辨識硬件故障，避免誤診與重複工單。</li>
+<li><strong>追蹤微軟官方管道。</strong> 持續監控微軟的 known-issue 紀錄與 Release Health 資訊，修復或緩解措施一經發布立即評估；同時以 Microsoft Catalog 核對受影響的版本與通道範圍，並向終端用戶說明進展，管理預期。</li>
+</ol>
+<h5>兩點提醒</h5>
+<p><strong>不要因這次事件全域停用 Windows Hello。</strong> 這會一併移除其抗釣魚（phishing-resistant）特性，且事後回滾代價極高——等於為解決一個暫時性回歸而放棄長期的安全架構。</p>
+<p><strong>把即將到來的修復視為維護更新，而非停止修補的理由。</strong> 12 月修補週期本來就是安全修復與驗證穩定性同時出貨，這類回歸屬於反覆出現的失效模式，已有既定劇本：分階段部署、預設備用登入途徑、可觀測的驗證環。</p>
+<p>同時值得趁此機會審視一個長期問題：有多少帳戶把 Windows Hello 當作<strong>唯一</strong>登入方式？這些帳戶沒有第二驗證因子，一旦失效，復原成本極高。現在花一小時統計替代因子覆蓋率，比日後處理批量鎖定便宜得多。</p>
+<p>截至本文截稿，微軟尚未交付官方修復，短期緩解仍完全依賴營運手段：儘早偵測、提供替代登入途徑、控制推進速度。對香港的 IT 團隊來說，這正是把「修補—驗證—回退」流程在真實事件中跑一遍的機會——下一次修補週期到來前，劇本應當已經寫好。</p>
+<p><em>來源：BleepingComputer（微軟已知問題確認）</em></p>
+<p><a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-confirms-windows-hello-issues-after-december-updates/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
