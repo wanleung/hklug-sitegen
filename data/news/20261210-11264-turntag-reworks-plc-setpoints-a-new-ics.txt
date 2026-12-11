@@ -1,0 +1,48 @@
+Date: 2026-12-10 23:23:00
+Author: HKLUG Team
+Title: TurnTag Reworks PLC Setpoints: A New ICS Implant Puts Programmable Controllers in the Crosshairs
+Content:
+<h3>TurnTag Reworks PLC Setpoints: A New ICS Implant Puts Programmable Controllers in the Crosshairs</h3>
+<p>A newly identified industrial control systems (ICS) malware strain is rewriting setpoints inside Rockwell Automation programmable logic controllers — an attack pattern that shifts the focus from disruptive wipers to subtle, process-nudging manipulation that can evade conventional operational technology (OT) monitoring.</p>
+<p>According to BleepingComputer, the malware, dubbed TurnTag, has been deployed in intrusions against U.S. water utilities, where it alters configured values in Rockwell CompactLogix and ControlLogix controllers.</p>
+<p>The technique matters because of how industrial processes are supervised. Plant alarms are typically tuned to catch binary failures — a pump tripping offline, a tank overflowing, a valve stuck open. Adjusting a setpoint gradually, by contrast, nudges a process off its intended operating point without necessarily triggering those thresholds. The result is drift that may be invisible to an operator scanning a dashboard until physical consequences become apparent.</p>
+<h4>Why controller-level persistence changes the incident-response calculus</h4>
+<p>Reporting confirms only that TurnTag alters values inside the controllers themselves; the persistence that follows is inferred from how PLCs hold configuration — but it is the reason the technique outlasts conventional response.</p>
+<p>A setpoint written into a PLC lives in controller memory, not on the Windows host used to write it. The change survives host reimaging and typically persists across controller restarts. Standard incident response — wipe the domain controller, rebuild the file server, rotate credentials — leaves the manipulated configuration untouched.</p>
+<p>That gap leaves a blind spot in much of the existing OT tooling landscape. Network monitoring and protocol-aware sensors watch what controllers <em>send</em> across the wire; they do not typically compare live configuration against a known-good baseline. An attacker who has already achieved code execution on the network can change what the controller <em>does</em> rather than what it <em>sends</em>.</p>
+<p>TurnTag's tradecraft also points at the usual IT/OT weak spot: engineering workstations and programming paths that bridge corporate networks to the shop floor are the plausible route to a controller, though the initial access vector itself remains unconfirmed. Broader prevalence and any linkage to an established threat group are likewise unconfirmed in available reporting, and this article makes no claim on those points.</p>
+<h4>Defender lessons for Rockwell PLC operators</h4>
+<p>For defenders running CompactLogix or ControlLogix fleets, several actions follow directly from this tradecraft:</p>
+<ul>
+<li><strong>Baseline your configurations.</strong> Keep known-good PLC and HMI project files offline and version-controlled; diff live controller state against them on a schedule and after every incident.</li>
+<li><strong>Guard the programming path.</strong> Engineering workstations, Studio 5000 installs, and project-upload accounts warrant domain-admin-grade monitoring and privilege controls.</li>
+<li><strong>Reconcile state post-incident.</strong> Recovery checklists that stop at host reimaging are incomplete — verify what is actually configured in the field.</li>
+<li><strong>Staff for project-file literacy.</strong> Rockwell .ACD and .L5X files are opaque to generalist SOC analysts; make sure an investigator on your team can parse them.</li>
+</ul>
+<h4>The wider picture</h4>
+<p>The story is best read as an ICS tradecraft development rather than a sector-specific event: the same controller-manipulation technique transfers to any environment where programmable controllers sit behind IP-connected engineering hosts.</p>
+<p>For IT professionals in Hong Kong and the Greater Bay Area, the general lesson extends further: any environment where facility OT is administered from networks that also carry corporate traffic — a common configuration in dense urban infrastructure — faces the same exposure.</p>
+<p>The full report was published by BleepingComputer; details on attribution and scope should be treated as provisional pending further disclosure.</p>
+<hr>
+<h3>TurnTag 重寫 PLC 設定值：新型 ICS 植入程式令可程式控制器成攻擊目標</h3>
+<p>新近識別的一種工業控制系統（ICS）惡意軟件正在改寫 Rockwell Automation 可程式邏輯控制器（PLC）內的設定值（setpoint）——這種攻擊模式將焦點由造成破壞的 wipe 型惡意軟件，轉移到難以察覺、微調製程的操作手法，足以避開傳統的營運技術（OT）監控。</p>
+<p>據 BleepingComputer 報導，該惡意軟件名為 TurnTag，已被部署於針對美國供水設施的入侵行動中，會改變 Rockwell CompactLogix 及 ControlLogix 控制器內已設定的數值。</p>
+<p>此手法之所以重要，在於工業製程的監察方式。工廠警報通常針對二元式故障而調校——泵浦跳停離線、水箱溢滿、閥門卡在開啟狀態。相較之下，逐步調整設定值會令製程偏離其預設運作點，卻未必觸發這些閾值。結果是出現漂移，操作員在儀表板上瀏覽時可能毫無察覺，直至實質後果浮現才知。</p>
+<h4>控制器層面的持久性如何改變事件應對考量</h4>
+<p>報道只確認 TurnTag 會改變控制器內的數值；隨後的持久性則是根據 PLC 儲存配置的方式推斷得出——但這正是該手法能超越傳統應對措施的原因。</p>
+<p>寫入 PLC 的設定值存放在控制器記憶體，而非用來寫入的 Windows 主機上。該更改在主機重新映像（reimage）後依然存活，通常亦可跨越控制器重啟而持續。標準事件應對——清除 domain controller、重建 file server、更換憑證——對被竄改的配置毫無影響。</p>
+<p>這個缺口令現有 OT 工具版圖存在大片盲點。網絡監控及協議感知傳感器監察控制器在線路上<em>發送</em>甚麼；它們一般不會將即時配置與已知良好的基線作比對。攻擊者一旦已在網絡上取得 code execution，便可改變控制器的<em>行為</em>，而非其<em>發送內容</em>。</p>
+<p>TurnTag 的手法亦指向常見的 IT/OT 弱點：連接企業網絡與車間的工程工作站及程式編寫路徑，是通往控制器的合理途徑，儘管初始入侵向量本身仍未獲確認。更廣泛的感染程度，以及是否與已知威脅組織有關，在現有報道中同樣未獲證實，本文對這些問題不作任何聲稱。</p>
+<h4>給 Rockwell PLC 營運者的防禦建議</h4>
+<p>對於管理 CompactLogix 或 ControlLogix 機隊的防禦者，以下行動直接源於此種手法：</p>
+<ul>
+<li><strong>為配置建立基線。</strong> 將已知良好的 PLC 及 HMI 項目文件離線保存並進行版本控制；定期以及每次事件後，將控制器即時狀態與之比對（diff）。</li>
+<li><strong>守住程式編寫路徑。</strong> 工程工作站、Studio 5000 安裝及項目上載帳戶，需要 domain admin 級別的監控及權限管理。</li>
+<li><strong>事件後核對狀態。</strong> 只止於主機重新映像的復原清單並不完整——必須核實現場實際配置了甚麼。</li>
+<li><strong>配備具項目文件解讀能力的人手。</strong> Rockwell 的 .ACD 及 .L5X 文件對一般 SOC 分析員而言難以理解；確保團隊中有調查員能夠解析這些文件。</li>
+</ul>
+<h4>更宏觀的圖景</h4>
+<p>這宗事件最好理解為 ICS 手法的演進，而非某個行業的特定事件：同樣的控制器操縱技術，可轉移到任何將可程式控制器置於 IP 連接工程主機背後的環境。</p>
+<p>對香港及大灣區的 IT 專業人士而言，一般性教訓更為廣泛：凡是由同時承載企業流量的網絡管理設施 OT 的環境——在密集城市基礎設施中這是常見配置——都面臨相同的風險。</p>
+<p>完整報告由 BleepingComputer 刊出；關於歸因及影響範圍的細節，在進一步披露前應視為暫定。</p>
+<p><a href="https://www.bleepingcomputer.com/news/security/new-turntag-ics-malware-changed-settings-in-attacks-on-water-utilities/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
