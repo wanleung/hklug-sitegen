@@ -1,0 +1,54 @@
+Date: 2026-12-11 14:28:00
+Author: HKLUG Team
+Title: Systemd's Next Release Stops Local Servers From Shadowing Global DNS Names
+Content:
+<h4>Systemd's Next Release Stops Local Servers From Shadowing Global DNS Names</h4>
+<p>The third release candidate of systemd 263 arrived with a late behavioral change that tightens the project's rules against local machines hijacking or shadowing names that belong in the global DNS namespace, Phoronix reported in its coverage of the release. Alongside the usual last-minute bug fixes, the namespace hardening stands out as the change most likely to alter how resolved name lookups behave on servers — and the one worth understanding before rc3 graduates to a final release.</p>
+<h5>Why name shadowing matters</h5>
+<p>The underlying risk is well established in networking, and it is why the change deserves operator attention regardless of systemd's specific implementation.</p>
+<p>When a local resolver can answer for a name that legitimately belongs to the public DNS — a lookup for <code>example.com</code> silently answered by a machine on the LAN instead of the authoritative public answer — several failure modes follow:</p>
+<ul>
+<li><strong>TLS certificate mismatches.</strong> Clients connect to the wrong endpoint, or a legitimate endpoint presents a certificate that no longer matches the name the client believes it resolved.</li>
+<li><strong>Wrong-host traffic.</strong> Requests intended for a public service land on an internal machine, or vice versa, often without any visible error.</li>
+<li><strong>Name-collision attacks.</strong> Unresolvable or conflicting names create an opening for a local or on-path responder to influence where traffic is sent.</li>
+</ul>
+<p>For anyone running multi-tenant servers, container platforms, or environments where untrusted local peers share a network segment, the ability of one machine to influence name resolution for another is a persistent concern. A resolver that refuses to let local answers shadow global names closes a class of that problem at the resolution layer rather than leaving it to each application.</p>
+<h5>What operators should check before upgrading</h5>
+<p>Systemd's release candidates are exactly the window where breaking behavioral changes surface, and a namespace rule change is the kind of shift that can pass unnoticed until an application fails to connect. Before moving a production host from systemd 262 to 263, an operator's audit should answer four questions:</p>
+<ol>
+<li><strong>Is the new rule default-on?</strong> Confirm from the upstream 263-rc3 changelog or NEWS entry whether the tightened namespace behaviour applies automatically or requires explicit configuration.</li>
+<li><strong>Does it affect split-horizon or split-DNS setups?</strong> Environments where internal and public zones are served separately — common in corporate and VPN-connected networks — are the most likely to see a legitimate internal answer rejected as a shadow of a global name.</li>
+<li><strong>Are there local zones or search domains that overlap with public names?</strong> Any resolver configuration that intentionally answers for a name that also exists publicly needs review.</li>
+<li><strong>Is there a documented escape hatch?</strong> Note any configuration directive the project provides to opt out or scope the new rules, and record it before the upgrade rather than during an incident.</li>
+</ol>
+<p>That last point is the one the Phoronix headline and summary alone do not settle: the definitive answers on defaults and configuration options sit in the systemd project's own release notes and commit history, not in secondary coverage. Operators treating this as an upgrade blocker should treat the upstream changelog as the source of record.</p>
+<h5>A release-candidate caveat</h5>
+<p>Because 263-rc3 is still a release candidate, some details of the change may shift before the final release. That cuts both ways: the namespace rule could be softened, extended, or accompanied by additional configuration controls. The practical advice is the same either way — treat this as a signal to review resolver configuration now, while the change is still in candidate status, rather than discovering it in a production postmortem.</p>
+<p>For Hong Kong IT teams running systemd-based infrastructure, the audit checklist above is a general operational starting point rather than a reaction to any local directive; the specifics depend entirely on each deployment's resolver configuration and on what the upstream changelog ultimately states.</p>
+<p><em>Based on Phoronix's report on the systemd 263-rc3 release.</em></p>
+<hr>
+<h4>Systemd 下個版本禁止本機伺服器遮蔽全域 DNS 名稱</h4>
+<p>Phoronix 在報道 systemd 263 的發佈時指出，第三個 release candidate 到來時附帶了一項遲來的行為變更，收緊了該專案禁止本機機器劫持或遮蔽應屬全域 DNS 命名空間名稱的規則。除了慣常的最後一刻錯誤修正之外，這項命名空間強化措施是最可能改變伺服器上 resolved 名稱查詢行為的變更——也是在 rc3 轉為正式版本前值得了解的一項。</p>
+<h5>為何域名遮蔽問題重要</h5>
+<p>這項潛在風險在 networking 領域早已確立，亦是此變更值得系統管理員關注的原因，與 systemd 的具體實作方式無關。</p>
+<p>當本機 resolver 可以替一個合法屬於公共 DNS 的名稱作答——例如在 LAN 上的機器靜默回應了對 <code>example.com</code> 的查詢，而非權威的公共答案——便會引發以下幾種故障模式：</p>
+<ul>
+<li><strong>TLS 憑證不匹配。</strong>用戶端連線到錯誤的端點，或合法端點呈現的憑證不再符合用戶端認為自己已解析的名稱。</li>
+<li><strong>錯誤主機流量。</strong>原本發往公共服務的請求落到內部機器上，或反過來，而且往往沒有任何可見錯誤。</li>
+<li><strong>名稱碰撞攻擊。</strong>無法解析或互相衝突的名稱，為本機或中途（on-path）回應者影響流量走向打開缺口。</li>
+</ul>
+<p>對於任何營運多租戶伺服器、container 平台，或不受信任的本機 peer 共享網絡區段的環境而言，一台機器影響另一台機器名稱解析的能力始終令人困擾。一個拒絕讓本機答案遮蔽全域名稱的 resolver，可以在解析層面解決這一類問題，而不是把它留給各個應用程式自行處理。</p>
+<h5>管理員升級前應檢查的事項</h5>
+<p>Systemd 的 release candidate 正是破壞性行為變更浮現的時機，而命名空間規則的變更，正是一種可能在應用程式連線失敗前一直無人察覺的轉變。在將生產主機從 systemd 262 升級到 263 之前，管理員的審計應回答四個問題：</p>
+<ol>
+<li><strong>新規則是否預設啟用？</strong>從上游 263-rc3 的 changelog 或 NEWS 條目確認，收緊後的命名空間行為是自動生效，還是需要明確設定。</li>
+<li><strong>是否影響 split-horizon 或 split-DNS 設定？</strong>內部與公共 zone 分開提供服務的環境——在企業網絡和 VPN 連接網絡中十分常見——最容易見到合法的內部答案被當作全域名稱的遮蔽而遭拒。</li>
+<li><strong>是否有本機 zone 或 search domain 與公共名稱重疊？</strong>任何刻意替一個同時存在於公共域名系統的名稱作答的 resolver 設定，均需檢視。</li>
+<li><strong>是否有已記錄的退出機制？</strong>留意專案為退出新規則或限制其適用範圍而提供的任何設定指令，並在升級前——而非事故期間——記錄下來。</li>
+</ol>
+<p>最後一點正是 Phoronix 的標題和摘要本身未能交代清楚的：關於預設值和設定選項的權威答案，存在於 systemd 專案自身的 release notes 和 commit history 中，而非二手報道。將此視為升級阻斷因素的管理員，應以上游 changelog 作為事實依據。</p>
+<h5>Release candidate 的注意事項</h5>
+<p>由於 263-rc3 仍是 release candidate，部分變更細節在正式版本前仍可能調整。這有兩方面影響：命名空間規則可能被放寬、擴展，或附加額外的設定控制。無論如何，實際建議都是一樣的——趁變更仍處於 candidate 狀態時，現在就審視 resolver 設定，而不是留待生產事故的事後檢討中才發現。</p>
+<p>對於營運 systemd 基礎設施的香港 IT 團隊而言，上述審計清單只是一般的維護工作起點，並非針對任何本地指示的反應；具體情況完全取決於各部署的 resolver 設定，以及上游 changelog 最終的表述。</p>
+<p><em>根據 Phoronix 對 systemd 263-rc3 發佈的報道。</em></p>
+<p><a href="https://www.phoronix.com/news/systemd-263-rc3" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
