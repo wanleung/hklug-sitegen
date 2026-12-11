@@ -1,0 +1,102 @@
+Date: 2026-12-11 16:23:00
+Author: HKLUG Team
+Title: Home Assistant ships emergency 2026.12.2 release to close critical orjson authentication bypass
+Content:
+<h3>Home Assistant ships emergency 2026.12.2 release to close critical orjson authentication bypass</h3>
+<p><strong>Upgrade now — do not wait for a maintenance window.</strong> Home Assistant 2026.12.2 has been released with a fix for a critical bug in the orjson module that could allow a remote attacker to bypass authentication and access a system. Until you install it, remote access through Nabu Casa has been disabled for all unpatched systems — though it can be re-enabled temporarily if needed.</p>
+<p>The flaw is not in Home Assistant's own code. It sits in <strong>orjson</strong>, a fast JSON serialisation library for Python that the project depends on, which is why the fix had to arrive as a point release from Home Assistant rather than from the library itself.</p>
+<h4>What happened</h4>
+<p>LWN.net reported on 11 December 2026 that Home Assistant 2026.12.2 was posted with a fix for the orjson bug.</p>
+<p>Containment went further than a normal patch cycle. Nabu Casa, the project's hosted remote-access service, has been switched off for all systems still running affected versions. Users can temporarily re-enable it if they must, but doing so re-exposes a known authentication hole to the public internet — a stopgap, not a remedy.</p>
+<h4>Plain language: what is orjson, and why does it matter here?</h4>
+<p>orjson is a small, widely used Python library whose only job is to convert data to and from JSON quickly. It is not an application; most operators never think about it. But authentication checks and API responses flow through serialisation layers like this one, so a flaw at that depth can let an attacker craft input that is accepted as authenticated when it should not be.</p>
+<p>That is the supply-chain lesson for every Python deployment, not just smart-home users: the vulnerability lived one layer below the application everyone actually watches. Dependency updates are a security task, not housekeeping.</p>
+<h4>Affected versions and availability</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Affected</td>
+<td>Home Assistant releases prior to 2026.12.2</td>
+</tr>
+<tr>
+<td>Fixed in</td>
+<td>2026.12.2</td>
+</tr>
+<tr>
+<td>Released</td>
+<td>11 December 2026</td>
+</tr>
+<tr>
+<td>Containment</td>
+<td>Nabu Casa remote access disabled on unpatched systems</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Availability caveat:</strong> the update does not appear to be available for sites installed with the deprecated "core" or "supervised" methods. If you installed Home Assistant that way, check the official release notes for migration guidance before assuming a direct upgrade path.</p>
+<h4>Why it matters</h4>
+<p>This is not a theoretical bug. A self-hosted hub sits between the network and the physical world: door locks, alarms, cameras, and sensors all hang off it. A remote authentication bypass on that device routes a network intrusion straight into physical premises. For anyone running Home Assistant on internet-facing hardware, severity compounds with deployment context.</p>
+<h4>Action checklist</h4>
+<ol>
+<li><strong>Patch to 2026.12.2 immediately</strong> — treat this as an active threat, not a routine update.</li>
+<li><strong>Leave Nabu Casa disabled</strong> until the patch is applied. Temporary re-enable only if operationally unavoidable.</li>
+<li><strong>Audit remote-access configuration</strong> after upgrading — check tokens, exposed ports, and who has access.</li>
+<li><strong>Confirm your installation method first.</strong> If you installed via the deprecated "core" or "supervised" methods, verify the upgrade path before proceeding; the fix may not be delivered to those installs directly.</li>
+<li><strong>Review your other Python projects.</strong> Small utility libraries like orjson sit deep in dependency trees everywhere; a critical flaw in one of them is everyone's patch cycle.</li>
+</ol>
+<p>Source: <a href="https://lwn.net/Articles/1113166/">LWN.net</a>.</p>
+<hr>
+<h3>Home Assistant 緊急推出 2026.12.2 版本，修補 orjson 身份驗證繞過重大漏洞</h3>
+<p><strong>立即升級——不要等待維護窗口。</strong> Home Assistant 2026.12.2 已發布，修補 orjson 模組中的一個重大漏洞；該漏洞可能讓遠端攻擊者繞過身份驗證並存取系統。在安裝修補之前，項目已為所有未修補的系統關閉 Nabu Casa 遠端存取——必要時仍可暫時重新啟用。</p>
+<p>漏洞並不在 Home Assistant 自身的程式碼中，而是位於 <strong>orjson</strong>——項目所依賴的 Python 快速 JSON 序列化函式庫。這也是修補必須以 Home Assistant 點版本形式發布的原因。</p>
+<h4>事情經過</h4>
+<p>LWN.net 於 2026 年 12 月 11 日報道，Home Assistant 2026.12.2 已發布，內含針對 orjson 漏洞的修復。</p>
+<p>緩解措施超出了一般的修補流程。Nabu Casa 是項目提供的託管遠端存取服務，目前已在所有仍運行受影響版本的系統上關閉。用戶如有需要可暫時重新啟用，但這樣做會把已知的身份驗證漏洞再次暴露於公共網絡——只是權宜之計，並非解決方案。</p>
+<h4>白話說明：orjson 是什麼，為什麼此事重要？</h4>
+<p>orjson 是一個體積小巧、應用廣泛的 Python 函式庫，唯一的用途就是快速地把資料轉換成 JSON 或反向轉換。它不是應用程式；大多數系統維護人員從未留意過它。但身份驗證檢查與 API 回應都要經過這類序列化層，因此深處的漏洞可能讓攻擊者精心構造的輸入被誤判為已通過身份驗證。</p>
+<p>這對所有 Python 部署都是供應鏈層面的教訓，而不只關乎智能家居用戶：漏洞藏在人人監控的應用程式之下一層。依賴套件更新是一項資訊安全工作，而非例行雜務。</p>
+<h4>受影響版本與可用性</h4>
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>詳情</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>受影響</td>
+<td>2026.12.2 之前的 Home Assistant 版本</td>
+</tr>
+<tr>
+<td>已修復於</td>
+<td>2026.12.2</td>
+</tr>
+<tr>
+<td>發布日期</td>
+<td>2026 年 12 月 11 日</td>
+</tr>
+<tr>
+<td>緩解措施</td>
+<td>已為未修補系統關閉 Nabu Casa 遠端存取</td>
+</tr>
+</tbody>
+</table>
+<p><strong>可用性注意事項：</strong>以已棄用的「core」或「supervised」方式安裝的站點，似乎無法取得此次更新。若你以這些方式安裝 Home Assistant，請先查閱官方發布說明中的遷移指引，再假設可以直接升級。</p>
+<h4>為什麼重要</h4>
+<p>這並非理論上的漏洞。自架設的智能家居樞紐介乎網絡與物理世界之間：門鎖、警報、攝影機和感應器全都掛在它上面。該裝置上的遠端身份驗證繞過，會把網絡入侵直接導向實體場所。對任何把 Home Assistant 接上公共網絡的人來說，嚴重性會隨部署環境而疊加。</p>
+<h4>行動清單</h4>
+<ol>
+<li><strong>立即升級至 2026.12.2</strong>——視之為正在發生的威脅，而非例行更新。</li>
+<li><strong>在套用修補前保持 Nabu Casa 關閉</strong>。只有在操作上無法避免時才暫時重新啟用。</li>
+<li><strong>升級後檢查遠端存取設定</strong>——核對權杖（token）、對外開放的端口，以及誰有存取權限。</li>
+<li><strong>先確認安裝方式。</strong>若你是以已棄用的「core」或「supervised」方式安裝，請先確認升級路徑，因為這些安裝未必會直接收到修補。</li>
+<li><strong>檢查你其他的 Python 項目。</strong>orjson 這類小型函式庫遍佈各處的依賴樹深處；其中任何一個出現重大漏洞，都會成為所有人的修補週期。</li>
+</ol>
+<p>資料來源：<a href="https://lwn.net/Articles/1113166/">LWN.net</a>。</p>
+<p><a href="https://lwn.net/Articles/1113166/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
