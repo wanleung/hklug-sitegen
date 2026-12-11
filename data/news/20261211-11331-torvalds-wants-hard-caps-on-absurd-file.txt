@@ -1,0 +1,32 @@
+Date: 2026-12-11 19:03:00
+Author: HKLUG Team
+Title: Torvalds Wants Hard Caps on Absurd File Names After FUSE Listing Fixes Land for Linux 7.4
+Content:
+<p>A batch of FUSE fixes merged for the upcoming Linux 7.4 cycle has pushed Linus Torvalds to call for what the kernel has so far lacked: a defined upper bound on how long a file or directory name is allowed to be.</p>
+<p>The patches addressed directory-listing code that struggled when confronted with pathologically long file names — the kind of entries that "likely aren't to be seen in practice," according to Phoronix, which reported the discussion on 11 December. Rather than leave each subsystem defending itself against such inputs, Torvalds argued the community should settle on reasonable limits for name lengths, describing the current free-for-all of extremes as "insane," "silly," and "garbage."</p>
+<p>No specific numeric cap has been proposed yet. The call is, for now, a principle rather than a patch — but it lands squarely in territory where enterprise automation already feels pain.</p>
+<p><strong>Why the problem surfaces through FUSE</strong></p>
+<p>Most local Linux filesystems quietly enforce their own ceilings: ext4, XFS, and Btrfs cap individual name components at 255 bytes, and the <code>PATH_MAX</code> constant bounds full path construction in user space. Those limits hold until a filesystem that doesn't follow local conventions enters the picture. FUSE-backed mounts and network filesystems can surface names minted on a remote system the local kernel never inspected — names that bypass the expectations every other layer quietly relies on.</p>
+<p>That gap is exactly where scripted workflows break. CI pipelines that enumerate build artifacts, backup jobs walking directory trees, log shippers, rsync and tar transfers — all assume a name will fit comfortably in a buffer, a glob, or a shell command line. When it doesn't, failures tend to be opaque: silent truncation, <code>ENAMETOOLONG</code> errors deep inside a job, or a crawler that simply stops descending into a directory without explaining why.</p>
+<p>The Linux 7.4 fixes handle the <em>listing</em> side of the problem. Creation-side handling is a separate question, and whether it also falls within the scope of this push remains to be seen as patches develop.</p>
+<p><strong>Compatibility is the trade-off</strong></p>
+<p>Any hard cap immediately runs into Torvalds's own standing priority: not breaking existing workloads. A limit set too low could reject improbable-but-real names — particularly those arriving via FUSE or NFS from heterogeneous fleets. The tension is familiar to anyone running mixed-storage environments where a Linux server, a NAS appliance, and a handful of desktops all touch the same tree.</p>
+<p>Cross-platform awareness matters here. macOS limits path components to 255 UTF-16 characters on HFS+ and 255 UTF-8 bytes on APFS; Windows, meanwhile, caps paths at 260 characters under the classic <code>MAX_PATH</code> rule unless long-path support is explicitly enabled, with NTFS allowing 255 UTF-16 units per component. Teams already encode these constraints into their tooling — a Linux-wide cap would simply add another entry to that list.</p>
+<p><strong>What to watch</strong></p>
+<p>The open question is whether Torvalds's call turns into concrete guidance: patches, a documented guideline in the kernel, or simply maintainer opinion that filesystem implementers take seriously. Version details for the FUSE fixes are drawn from Phoronix's coverage of the cycle and should be confirmed against the actual merge window.</p>
+<p>For now, the practical advice for anyone running automated pipelines over shared storage is unchanged but newly vindicated: treat extreme name lengths as an input-validation problem, not a theoretical one. The kernel may be about to make that assumption official.</p>
+<hr>
+<p>一批為即將到來的 Linux 7.4 開發週期而合併的 FUSE 修正，促使 Linus Torvalds 呼籲設立核心至今仍欠奉的機制：為檔案或目錄名稱的可接受長度訂立明確上限。</p>
+<p>相關 patch 針對的是目錄列出（directory listing）代碼，這段代碼在面對病態般超長的檔案名稱時會出現問題——Phoronix 於 12 月 11 日報道該次討論時指出，這類條目「實際上不太可能出現」。Torvalds 認為，與其讓每個 subsystem 各自抵禦此類輸入，社區應就名稱長度的合理限制達成共識，形容目前各行其極的混亂情況為「瘋狂」、「荒唐」及「垃圾」。</p>
+<p>目前尚未提出具體的數值上限。這項呼籲現階段只是一項原則，而非 patch——但其觸及的範疇，正是企業自動化早已感受到痛處的領域。</p>
+<p><strong>問題為何從 FUSE 浮現</strong></p>
+<p>大部份本地 Linux 檔案系統都默默執行各自的上限：ext4、XFS 及 Btrfs 將每個名稱元件限制為 255 個 bytes，而 <code>PATH_MAX</code> 常數則限制用戶空間中完整路徑的組裝。這些限制一直有效，直到一個不遵循本地慣例的檔案系統出現。透過 FUSE 掛載的系統及網絡檔案系統，可能顯示出在遠端系統上產生、本地核心從未檢視過的名稱——這些名稱繞過了其他每一層默默依賴的預期。</p>
+<p>這道缺口正是腳本化工作流程出錯的地方。枚舉建置產物的 CI pipeline、遍歷目錄樹的備份任務、日誌轉發器（log shippers）、rsync 及 tar 傳輸——全都假設名稱能輕鬆放入 buffer、glob 或 shell 命令行之內。一旦不符合，故障往往難以察覺：無聲截斷、作業深處出現 <code>ENAMETOOLONG</code> 錯誤，或爬蟲（crawler）毫無解釋地停止深入某個目錄。</p>
+<p>Linux 7.4 的修正處理的是問題中「列出」的一面。建立（creation）方面的處理則是另一回事，它是否也屬於本輪推動的範圍，仍有待 patch 發展後觀察。</p>
+<p><strong>兼容性是代價所在</strong></p>
+<p>任何硬性上限都會即時觸及 Torvalds 一貫的優先原則：不破壞現有工作負載。設得過低的限制可能拒收一些不大可能但確實存在的名稱——尤其是那些透過 FUSE 或 NFS、來自異構機羣的名稱。對於任何運行混合存儲環境的人來說，這種張力並不陌生：一台 Linux 伺服器、一台 NAS 設備及若干桌面電腦，全都接觸同一棵目錄樹。</p>
+<p>跨平台考量在此至關重要。macOS 在 HFS+ 上限制路徑元件為 255 個 UTF-16 字符，在 APFS 上限制為 255 個 UTF-8 bytes；Windows 則在傳統 <code>MAX_PATH</code> 規則下將路徑上限設為 260 個字符，除非明確啟用長路徑支持，而 NTFS 每個元件允許 255 個 UTF-16 單位。各團隊早已將這些限制編碼至其工具之中——一項 Linux 範圍的上限，只會在該清單上再多加一條。</p>
+<p><strong>值得留意之處</strong></p>
+<p>懸而未決的問題是，Torvalds 的呼籲會否轉化為具體指引：patch、核心內一份有文件記錄的準則，還是僅僅是檔案系統實作者會認真對待的 maintainer 意見。FUSE 修正的版本詳情取自 Phoronix 對該週期的報道，應與實際 merge window 核實。</p>
+<p>暫時而言，對於在共享存儲上運行自動化 pipeline 的人來說，實務建議沒有改變，但如今獲得了新的印證：極端名稱長度應視為輸入驗證（input validation）問題，而非理論問題。核心可能即將把這項假設正式化。</p>
+<p><a href="https://www.phoronix.com/news/Torvalds-File-Length-Limit" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
