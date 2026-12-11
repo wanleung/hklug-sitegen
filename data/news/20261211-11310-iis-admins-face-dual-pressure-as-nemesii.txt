@@ -1,0 +1,34 @@
+Date: 2026-12-11 14:24:00
+Author: HKLUG Team
+Title: IIS Admins Face Dual Pressure as NemesIIS Tops 3,200 Servers and HTTP.sys Probes Begin
+Content:
+<p>Threat actors have begun probing for a recently patched flaw in Microsoft's HTTP.sys driver even as a separate campaign, NemesIIS, is reported to have compromised more than 3,200 servers — placing two concurrent incidents on the desks of the same administration teams.</p>
+<p>According to The Hacker News, which reported on findings from threat intelligence firm Previdian, activity targeting CVE-2026-145705 (CVSS 7.5) has been detected against the firm's decoy honeypots. The vulnerability is a high-severity out-of-bounds read in the Windows HTTP.sys driver, the kernel-mode component that handles HTTP requests for IIS and other Windows services.</p>
+<p>An out-of-bounds read of this kind can expose memory that should not be reachable from a normal request — potentially including session material or tokens resident in the kernel pool. The 7.5 score reflects the low attack complexity and the absence of required privileges, not a ceiling on damage: an information leak in kernel-mode networking code is more plausibly a stepping stone toward deeper compromise than an end state in itself.</p>
+<p>For administrators, the practical question is sequencing. A reasonable patch and detection order looks like this:</p>
+<ol>
+<li><strong>Patch first, tune later.</strong> Prioritise internet-facing and TLS-terminating hosts, since they are the ones reachable by the scanning activity Previdian observed. HTTP.sys is enabled by default on Windows Server installations, so the exposed surface is wider than hosts explicitly configured as web servers.</li>
+<li><strong>Audit HTTP.sys bindings and request queues</strong> on any host that should not be answering external traffic at all. Silent listeners are the cheapest exposure to remove.</li>
+<li><strong>Triage NemesIIS victims separately.</strong> Servers already hit by the 3,200-plus-server campaign are compromise candidates requiring forensic response, not merely patch candidates. Patching an already-compromised host closes the door without addressing what walked through it.</li>
+<li><strong>Correlate repeated probes against HTTP.sys endpoints with your own logs.</strong> Scanners rarely stop at a single CVE, and the probes described by Previdian are an early-warning signal that wider exploitation attempts may follow.</li>
+<li><strong>Rotate sensitive material resident in memory</strong> on affected hosts where patching is delayed — session keys, tokens and cached credentials are exactly what an out-of-bounds read of this class is positioned to expose.</li>
+</ol>
+<p>The timing overlap is the uncomfortable part. The team busy ejecting NemesIIS from compromised servers is structurally the least likely to notice a quiet memory-disclosure probe in its logs. Both tasks now sit inside a patch window measured in days, not planning cycles.</p>
+<p>For Hong Kong enterprises and public-sector bodies, where internet-facing Windows infrastructure runs widely across estates of varying age, the checklist above is a reasonable order of operations regardless of whether either campaign has been observed locally. The probing activity described here is attributed to Previdian's honeypots, and the 3,200-server figure is reported by The Hacker News; neither should be read as a claim about any specific organisation's exposure.</p>
+<p><em>Source: The Hacker News, reporting on findings by Previdian.</em></p>
+<hr>
+<p>威脅行為者已開始探測微軟 HTTP.sys 驅動程式一項最近修補的漏洞；與此同時，另一場名為 NemesIIS 的攻擊據報已入侵超過 3,200 部伺服器——兩宗同時發生的事故，就這樣落在同一批管理團隊的桌面上。</p>
+<p>據 The Hacker News 報導，威脅情報公司 Previdian 的研究發現顯示，其誘餌蜜罐已偵測到針對 CVE-2026-145705（CVSS 7.5）的活動。該漏洞屬高危級別的越界讀取（out-of-bounds read），存在於 Windows HTTP.sys 驅動程式之中——也就是為 IIS 及其他 Windows 服務處理 HTTP 請求的核心模式（kernel-mode）元件。</p>
+<p>這類越界讀取可能暴露本不應由一般請求觸及的記憶體，當中可能包括駐留在核心記憶體池的 session 資料或 token。7.5 分反映的是低攻擊複雜度與毋需特定權限，而非傷害的上限：核心模式網絡程式的資訊洩漏，更可能是通往更深層入侵的踏腳石，而不是入侵本身的終點。</p>
+<p>對管理員而言，實際問題在於處理先後次序。合理的修補與偵測次序如下：</p>
+<ol>
+<li><strong>先修補，後調校。</strong> 優先處理面向互聯網及終結 TLS 的主機，因為它們正是 Previdian 所觀察到的掃描活動可觸及的對象。HTTP.sys 在 Windows Server 安裝中預設啟用，因此曝險面比明確設定為網絡伺服器的主機更廣。</li>
+<li><strong>審核任何根本不應回應外部流量主機的 HTTP.sys 綁定與請求佇列。</strong> 靜默的監聽者是成本最低、最容易消除的曝險面。</li>
+<li><strong>NemesIIS 受害者須另立一條處理線。</strong> 已遭這場涉及 3,200 多部伺服器的攻擊入侵的伺服器，屬於需要數碼取證應對的潛在受入侵對象，而不僅僅是修補對象。為一部已經受入侵的主機進行修補，只是關上了門，卻沒有處理早已走進門內的東西。</li>
+<li><strong>把反覆出現的 HTTP.sys 端點探測與自身日誌關聯比對。</strong> 掃描器很少只停留在單一 CVE，Previdian 所描述的探測是早期預警信號，顯示更大規模的利用嘗試可能隨之而來。</li>
+<li><strong>輪換駐留於記憶體的敏感資料</strong>——在修補延遲的受影響主機上，session key、token 與已快取的憑證，正是這類越界讀取最有機會暴露的內容。</li>
+</ol>
+<p>時間上的重疊才是最令人不安的部分。忙於把 NemesIIS 從受入侵伺服器中清除的團隊，從結構上說最不可能在自己的日誌裡察覺一次安靜的記憶體洩露探測。兩項工作現時都處於以「天」而非以「星期」計算的修補窗口之內。</p>
+<p>對香港企業及公共機構而言，面向互聯網的 Windows 基礎設施廣泛分佈於新舊不一的系統環境；無論上述任何一場攻擊是否已在本地出現，上述清單都是合理的處理次序。本文所述的探測活動歸因於 Previdian 的蜜罐，3,200 部伺服器的數字則由 The Hacker News 報導；兩者都不應被解讀為對任何特定機構曝險情況的指稱。</p>
+<p><em>來源：The Hacker News，報導 Previdian 的研究發現。</em></p>
+<p><a href="https://thehackernews.com/2026/12/hackers-begin-probing-microsoft.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
