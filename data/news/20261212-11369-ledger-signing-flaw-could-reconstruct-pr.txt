@@ -1,0 +1,44 @@
+Date: 2026-12-12 18:35:00
+Author: HKLUG Team
+Title: Ledger Signing Flaw Could Reconstruct Private Keys Across Eight Apps
+Content:
+<p>Ledger is urging users of its hardware wallets to apply updates and then move their funds after disclosing a signing flaw that could let an attacker reconstruct a private key once that key has produced a sufficient number of signatures. The hardware wallet maker says no exploitation of the issue has been observed.</p>
+<p>The flaw reaches Taproot bitcoin accounts that sent transactions while running a Ledger Bitcoin app older than version 2.6.0, along with seven other applications running on Ledger devices — eight in all. Fixed versions are distributed through Ledger Live.</p>
+<p><strong>Who is exposed</strong></p>
+<p>Exposure is usage-dependent: risk grows with the number of signatures a long-lived key has produced, so heavily used accounts warrant attention first. Users should open Ledger Live and check each installed app against the versions flagged there rather than relying on second-hand lists.</p>
+<p>Only download firmware and app updates through Ledger Live or Ledger's official site. Lookalike download pages tend to appear in the wake of hardware-wallet advisories, and a fake "patch" is a direct path to losing the remaining balance.</p>
+<p><strong>The two-step fix — do not stop at step one</strong></p>
+<p>Ledger's guidance has an ordering that matters:</p>
+<ol>
+<li><strong>Update first.</strong> Install the fixed Bitcoin app (2.6.0 or later) and the updated versions of the other affected apps, plus any firmware update Ledger Live prompts for.</li>
+<li><strong>Then move the funds.</strong> Transfer assets to a freshly generated account or a new recovery phrase.</li>
+</ol>
+<p>Updating alone is not sufficient. A key that has produced enough signatures under the vulnerable configuration should be treated as burned — the patch stops the leak going forward but does not un-sign the past. Skipping the second step leaves already-exposed keys in place.</p>
+<p><strong>Why repeated signing leaks key material</strong></p>
+<p>Taproot relies on Schnorr signatures, whose security depends on each signature using fresh, unpredictable secret values. If an implementation mishandles that signing material, the error compounds across signatures: enough outputs from the same key can give an observer the mathematical relationships needed to solve for the private key. Nothing is wrong with Schnorr or Taproot themselves — the failure lies in how certain Ledger apps process signatures.</p>
+<p><strong>Practical guidance (analysis)</strong></p>
+<p>Ledger's disclosure is a global advisory and makes no city-specific claims. As general advice, holders of long-lived Taproot accounts — the profile this flaw targets — should treat the advisory as a maintenance item: connect devices to Ledger Live, apply pending updates, and rotate funds from any account with sustained on-chain activity. Teams running shared hardware-wallet infrastructure should audit app versions across every device they control.</p>
+<p><strong>Takeaway for security teams</strong></p>
+<p>The durable lesson is architectural: a signing key's safety is a function of its whole signing history, not just its storage. Keys that have signed repeatedly under a flawed implementation must be considered compromised and rotated, and any system that reuses long-lived keys across many transactions should be assumed to be accumulating risk with every signature.</p>
+<p>Users can verify their exposure by checking installed app versions in Ledger Live and reviewing which accounts have sent Taproot transactions.</p>
+<hr>
+<p>Ledger 已公布一項簽名漏洞，並呼籲其硬件錢包用戶立即套用更新，其後轉移資金。該漏洞可令攻擊者在某私鑰產生足夠數量的簽名後，還原出該私鑰。這家硬件錢包製造商表示，目前未有觀察到該漏洞被實際利用。</p>
+<p>受影響的範圍包括：在運行版本早於 2.6.0 的 Ledger Bitcoin 應用程式期間發送過交易的 Taproot bitcoin 帳戶，另有七個在 Ledger 裝置上運行的應用程式，合共八個。修正版本已透過 Ledger Live 分發。</p>
+<p><strong>受影響的對象</strong></p>
+<p>風險取決於使用程度：一把長期使用的私鑰所產生的簽名越多，風險就越高，因此使用頻繁的帳戶應優先處理。用戶應開啟 Ledger Live，逐一核對已安裝應用程式的版本與系統標示的版本，而非依賴二手清單。</p>
+<p>只應透過 Ledger Live 或 Ledger 官方網站下載韌體及應用程式更新。硬件錢包安全通告發出後，往往會出現仿冒的下載頁面，而假的「補丁」正是餘額盡失的直接途徑。</p>
+<p><strong>兩步修正方法——切勿止步於第一步</strong></p>
+<p>Ledger 的指引有一個重要的先後次序：</p>
+<ol>
+<li><strong>先更新。</strong>安裝已修正的 Bitcoin 應用程式（2.6.0 或更新版本）、其他受影響應用程式的更新版本，以及 Ledger Live 提示的任何韌體更新。</li>
+<li><strong>其後轉移資金。</strong>將資產轉移至新產生的帳戶或新的 recovery phrase。</li>
+</ol>
+<p>僅更新並不足夠。在有漏洞的設定下已產生足夠簽名的私鑰，應視為已被洩露——補丁只會阻止漏洞日後繼續外洩，卻無法撤銷過往的簽名。省略第二步，會令已受影響的私鑰繼續留在原處。</p>
+<p><strong>為何反覆簽名會洩露密鑰材料</strong></p>
+<p>Taproot 依賴 Schnorr 簽名，其安全性取決於每次簽名均採用全新且不可預測的祕密數值。如果某個實作錯誤處理該簽名材料，錯誤會在多個簽名之間累積：同一把私鑰產生足夠多的輸出，便足以令觀察者獲得數學關係，從而解算出私鑰。Schnorr 及 Taproot 本身並無問題——故障出在部分 Ledger 應用程式處理簽名的方式。</p>
+<p><strong>實用指引（分析）</strong></p>
+<p>Ledger 的披露屬全球性通告，並未提出任何針對特定城市的說法。一般而言，長期持有 Taproot 帳戶者——正是此漏洞針對的類型——應將該通告列為維護事項：將裝置連接 Ledger Live、套用待處理的更新，並輪換任何有持續鏈上活動的帳戶中的資金。使用共用硬件錢包基礎設施的團隊，則應審核其控制的每部裝置上的應用程式版本。</p>
+<p><strong>給安全團隊的啟示</strong></p>
+<p>長遠的教訓屬架構層面：一把簽名私鑰的安全性，取決於其完整的簽名歷史，而不僅是儲存方式。凡在有缺陷的實作下反覆簽名的私鑰，必須視為已被入侵並予以輪換；任何在大量交易中重用長期私鑰的系統，都應假定其風險正隨每次簽名不斷累積。</p>
+<p>用戶可透過 Ledger Live 查看已安裝應用程式的版本，並檢視哪些帳戶曾發送 Taproot 交易，以評估自身受影響的程度。</p>
+<p><a href="https://thehackernews.com/2026/12/ledger-urges-affected-users-to-move.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
