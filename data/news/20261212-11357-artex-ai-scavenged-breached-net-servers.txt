@@ -1,0 +1,50 @@
+Date: 2026-12-12 11:40:00
+Author: HKLUG Team
+Title: ARTEX AI Scavenged Breached .NET Servers for Machine Keys, Microsoft Warns
+Content:
+<p>Microsoft has disclosed that intruders exploiting the NemesIIS flaw in classic ASP.NET deployed an AI framework called ARTEX to systematically hunt through compromised servers for machine keys, database credentials, and other secrets — data that could let them regain entry even after the underlying vulnerability is patched.</p>
+<p>According to Microsoft's advisory, reported by The Hacker News on 12 December, the attackers' objective was not merely to exploit NemesIIS once, but to collect durable authentication material. ASP.NET machine keys sign and encrypt session state, forms-authentication tickets, and view state. Anyone holding a stolen key can mint valid session tokens for users on the affected application, effectively forging authenticated sessions without ever touching the original flaw again.</p>
+<p><strong>AI in the attack loop</strong></p>
+<p>What distinguishes this campaign is how quickly the automation took over. On at least one server, Microsoft observed the first attacker command executing roughly one second after the server compiled the attackers' planted code. Automated reconnaissance then ran continuously for the next 21 minutes, combing the host for keys, credentials, and other reusable secrets.</p>
+<p>That timeline matters for defenders. Incident-response playbooks calibrated for human-speed intruders — where analysts expect hours or days of enumeration — will systematically underestimate how quickly an AI-driven operator can map a host and identify high-value artifacts. The window for detecting and containing a compromise may be measured in seconds, not shifts.</p>
+<p>Microsoft did not disclose whether the searches yielded usable secrets, leaving open a critical question: whether any stolen machine keys are already in circulation. Until that is clarified, defenders must assume the worst-case outcome.</p>
+<p><strong>Why patching alone isn't remediation</strong></p>
+<p>This is the story's most consequential lesson. A stolen machine key survives patching. If an attacker captured keys before a server was updated and rotated, closing the NemesIIS vulnerability does not revoke the credential they already hold. Patching closes the entry point; rotation closes the door behind it.</p>
+<p>For .NET and IIS operators, that reframes key rotation from routine hygiene into mandatory incident remediation. Several operational details complicate the work:</p>
+<ul>
+<li><strong>Web-farm propagation.</strong> Machine keys are often shared across multiple nodes behind a load balancer. Rotating on one host while others retain the old key breaks session continuity — or worse, leaves a compromised node on the stale credential. Rotation must be coordinated and consistent across the entire farm.</li>
+<li><strong>Treat a compromised host as a full credential burn.</strong> Any secrets present on an attacker-accessible system — machine keys, connection strings, service-account passwords, API tokens — should be assumed leaked and rotated, not merely the keys with evidence of direct access.</li>
+<li><strong>Monitor for anomalous token usage.</strong> Forged sessions built from stolen keys are difficult to distinguish from legitimate traffic, because they are cryptographically valid. Defenders should watch for session tokens originating from unexpected geography, impossible travel patterns, or reuse across unrelated accounts.</li>
+</ul>
+<p><strong>A practical checklist for .NET/IIS shops</strong></p>
+<ol>
+<li><strong>Patch</strong> for the NemesIIS flaw across all classic ASP.NET deployments, including staging and development hosts that are often overlooked.</li>
+<li><strong>Rotate</strong> machine keys and any credentials resident on potentially affected systems, coordinating rotation across every node in a web farm.</li>
+<li><strong>Monitor</strong> authentication logs for forged-session indicators and anomalous token issuance, and tune alerting for the sub-minute attack timelines AI tooling now makes routine.</li>
+</ol>
+<p>The broader signal for the security community is that AI frameworks like ARTEX are compressing the dwell-time-to-exfiltration pipeline. Defenders designing detection and response around human-paced intrusions will find their assumptions obsolete. The question is no longer just whether a host was breached, but what the automated intruder had time to take while defenders were still reading the first alert.</p>
+<p>Microsoft, via The Hacker News.</p>
+<hr>
+<p>微軟披露，入侵者利用傳統 ASP.NET 中的 NemesIIS 漏洞，部署了一個名為 ARTEX 的 AI 框架，系統性地搜刮已被入侵伺服器上的 machine key、數據庫憑證及其他機密資料——即使底層漏洞已獲修補，這些資料仍可讓他們重新取得入侵途徑。</p>
+<p>根據微軟的安全公告（由 The Hacker News 於 12 月 12 日報道），攻擊者的目標不單是利用 NemesIIS 一次，而是收集長期有效的認證材料。ASP.NET 的 machine key 用於簽署及加密 session state、forms authentication 票據及 view state。任何持有被竊 key 的人，均可為受影響應用程式的用戶鑄造有效的 session token，實際上在完全無需再次觸碰原始漏洞的情況下偽造已認證的 session。</p>
+<p><strong>AI 介入攻擊流程</strong></p>
+<p>此次行動與別不同之處，在於自動化接管之迅速。在至少一部伺服器上，微軟觀察到首個攻擊者指令在伺服器編譯攻擊者植入的程式碼後約一秒鐘便開始執行。其後自動化偵察持續運行了 21 分鐘，逐一搜尋主機上的 key、憑證及其他可重用的機密資料。</p>
+<p>這個時間表對防禦者至關重要。為「人手速度」入侵者而設的事件應對手冊——分析員預期枚舉過程需時數小時甚至數日——將會系統性地低估 AI 驅動的操作者繪製主機圖譜及識別高價值目標的速度。偵測及遏制入侵的窗口可能以秒計算，而非以輪班計算。</p>
+<p>微軟未有披露搜刮是否取得可用的機密資料，留下一個關鍵問題：被竊的 machine key 是否已流入市場。在澄清之前，防禦者必須假設最壞的情況。</p>
+<p><strong>為何單靠修補並非補救措施</strong></p>
+<p>這是本報道最重要的教訓。被竊的 machine key 不會因修補而失效。如果攻擊者在伺服器更新及輪換 key 之前已取得密鑰，關閉 NemesIIS 漏洞並不會撤銷他們已持有的憑證。修補關閉的是入口；輪換才是關上其後的大門。</p>
+<p>對 .NET 及 IIS 管理員而言，這意味著 key 輪換已從例行保安保養升格為必須執行的事件補救措施。若干操作細節令工作更為複雜：</p>
+<ul>
+<li><strong>Web farm 同步擴散。</strong> Machine key 通常在負載平衡器後方的多個節點之間共享。若只在一台主機上輪換而其他節點仍保留舊 key，將會中斷 session 的連續性——更糟的是，令一個已被入侵的節點繼續使用過期憑證。輪換必須在整個 farm 內協調一致地進行。</li>
+<li><strong>將被入侵主機視為全面憑證作廢。</strong> 任何存在於攻擊者可存取系統上的機密資料——machine key、連接字串、服務帳戶密碼、API token——均應假設已外洩並予以輪換，而不僅限於有證據顯示曾被直接存取的 key。</li>
+<li><strong>監察異常 token 使用。</strong> 以被竊 key 建立的偽造 session 難以與合法流量區分，因為其加密驗證有效。防禦者應留意來自異常地理位置的 session token、不可能的行程模式，或在互不相關帳戶之間重用的情況。</li>
+</ul>
+<p><strong>.NET/IIS 團隊的實務 checklist</strong></p>
+<ol>
+<li><strong>修補</strong> NemesIIS 漏洞，涵蓋所有傳統 ASP.NET 部署，包括經常被忽略的 staging 及開發主機。</li>
+<li><strong>輪換</strong> machine key 及所有可能存在於受影響系統上的憑證，並在 web farm 的每個節點之間協調輪換。</li>
+<li><strong>監察</strong>認證日誌中的偽造 session 跡象及異常 token 簽發，並針對 AI 工具現已令其成為常態的一分鐘以內攻擊時間線調整警報。</li>
+</ol>
+<p>對安全社群而言，更廣泛的訊號是，ARTEX 一類的 AI 框架正在壓縮「潛伏至資料外洩」的流程。以人手節奏入侵為前提設計偵測及應對方案的防禦者，將會發現其假設已過時。問題已不再只是主機是否被入侵，而是自動化入侵者在防禦者仍在閱讀首個警報時，有時間帶走了什麼。</p>
+<p>資料來源：微軟，經 The Hacker News 轉述。</p>
+<p><a href="https://thehackernews.com/2026/12/nemesiis-hackers-use-artex-ai-to-hunt.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
