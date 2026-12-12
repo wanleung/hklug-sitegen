@@ -1,0 +1,36 @@
+Date: 2026-12-12 11:26:00
+Author: HKLUG Team
+Title: WSL 3.1 Arrives as a Fixes-First Release for Networking, Docker and Filesystem Performance
+Content:
+<p>A container that dies when the laptop sleeps. A dev server that becomes unreachable the moment a corporate VPN connects. A <code>/mnt/c</code> mount that turns a build into a coffee break. Those are the failure modes Microsoft is targeting with WSL 3.1, released on Friday as the newest feature update to Windows Subsystem for Linux, according to Phoronix.</p>
+<p>The release is notable less for what it adds than for what it patches. WSL 3.1 is a hardening release: the changelog clusters around stability and correctness rather than headline capabilities, which is exactly what most teams running WSL2 in anger want from a point release.</p>
+<p><strong>Networking and Docker/WSL2</strong></p>
+<p>Among the more consequential fixes are the ones touching Docker/WSL2 workflows and enterprise VPN networking — the two areas where WSL users have historically lost the most time. Microsoft's release notes address stability problems in the virtualised networking layer that could leave containers or the WSL VM without connectivity after suspend/resume cycles, or after a VPN connection altered the host's routing table. For developers whose containerised Postgres, Redis or local registry runs inside WSL2, these are the fixes that keep a working afternoon from turning into a network troubleshooting session.</p>
+<p><strong>Filesystem performance on <code>/mnt/c</code></strong></p>
+<p>Cross-filesystem performance also gets attention, with fixes aimed at <code>/mnt/c</code> — the default bridge to the Windows filesystem. I/O across that boundary has long been WSL's most-cited pain point, particularly for toolchains that read and write project files on the Windows side. Improvements here translate directly into faster builds, quicker <code>node_modules</code> operations and less friction for repositories checked out on the Windows drive.</p>
+<p><strong>GUI, interop and systemd</strong></p>
+<p>The changelog also covers GUI applications and Windows interop — the layer that lets Linux processes call into Windows binaries and display graphical windows — plus systemd, which has been the default init system in WSL for some time. Fixes in that area target service lifecycle handling, reducing the hangs and stalled service starts that surface when systemd-managed workloads such as Docker Engine or SSH daemons run inside the distribution.</p>
+<p>The <code>wsl</code> command-line tool itself is not left out, with corrections to listing and state-reporting behaviour that automation scripts depend on.</p>
+<p><strong>How 3.1 compares with 3.0</strong></p>
+<p>WSL 3.0 established the current architecture — including systemd-by-default and the newer packaging and update mechanism — as a feature-forward release. WSL 3.1 does not rework that foundation; it stabilises it. In practice: no new workflow to learn, no migration step, but meaningful reductions in the failure modes that made earlier versions awkward in daily use.</p>
+<p><strong>What it means for teams</strong></p>
+<p>For IT and development teams, the takeaway is straightforward. WSL point releases are low-cost maintenance: they should fold into the normal Windows patch cycle rather than be treated as an event. Organisations that pin WSL versions fleet-wide should still run the update through a test ring first — networking and filesystem fixes are exactly the kind of change that behaves differently across proxy, VPN and split-tunnel configurations.</p>
+<p>The broader signal is one of maturity. A subsystem whose release notes are dominated by bug fixes has moved past the phase where staying on the latest version is optional. For developers running Linux tooling on Windows — an increasingly common setup — 3.1 is the version worth moving to.</p>
+<p><em>Source: Phoronix, "Microsoft Releases WSL 3.1 With Many Bug Fixes, Improvements." Fix details are drawn from Microsoft's WSL release notes as summarised by the source.</em></p>
+<hr>
+<p>筆電一睡眠，容器就失效；公司 VPN 一接上，開發伺服器便失去連線；<code>/mnt/c</code> 掛載點則讓一次構建（build）淪為一次咖啡時間。這些正是 WSL 3.1 針對的故障情境——微軟於週五發布新版 Windows Subsystem for Linux，據 Phoronix 報導，3.1 是該子系統最新的功能更新。</p>
+<p>這份發布的重點不在於新增了什麼，而在於補上了什麼。WSL 3.1 是一次加固版本：更新內容集中於穩定性與正確性，而非標誌性功能——這正是大多數在實戰環境中使用 WSL2 的團隊所期望的點版本更新。</p>
+<p><strong>Networking 與 Docker/WSL2</strong></p>
+<p>較為關鍵的修復涉及 Docker/WSL2 工作流程與企業 VPN 網絡——這兩個領域歷來最消耗用戶時間。微軟的發行說明針對虛擬化網絡層的穩定性問題：在暫停／恢復（suspend/resume）循環之後，或在 VPN 連線改變主機路由表之後，容器或 WSL 虛擬機可能失去連線。對於在 WSL2 內執行容器化 Postgres、Redis 或本地 registry 的開發者而言，這些修復恰好能避免一個本來順暢的下午淪為網絡除錯時段。</p>
+<p><strong><code>/mnt/c</code> 的檔案系統效能</strong></p>
+<p>跨檔案系統效能同樣獲得處理，修復指向 <code>/mnt/c</code>——通往 Windows 檔案系統的預設橋樑。跨越這道邊界的 I/O 長期是 WSL 最常被詬病的痛點，尤其是需要在 Windows 側讀寫專案檔案的工具鏈。此處的改進直接轉化為更快的構建、更快的 <code>node_modules</code> 操作，以及存放於 Windows 磁碟的儲存庫更少的摩擦。</p>
+<p><strong>GUI、interop 與 systemd</strong></p>
+<p>更新亦涵蓋 GUI 應用程式與 Windows interop——即讓 Linux 程序呼叫 Windows 二進位檔、顯示圖形視窗的層級——以及 systemd，它作為 WSL 的預設初始化系統已有相當時日。相關修復針對服務生命週期處理，減少執行於發行版內的 systemd 管理工作負載（例如 Docker Engine 或 SSH daemon）所出現的服務啟動卡死與延遲。</p>
+<p><code>wsl</code> 命令列工具本身亦未被遺漏，修正了自動化腳本所依賴的清單列出與狀態回報行為。</p>
+<p><strong>3.1 與 3.0 的比較</strong></p>
+<p>WSL 3.0 建立了現行架構——包括預設啟用 systemd、較新的打包與更新機制——屬於功能先行的版本。WSL 3.1 並未重做這套基礎，而是使其穩定下來。實際上：沒有新工作流程要學習，沒有遷移步驟，但顯著減少了令舊版本在日常使用中顯得笨拙的故障情境。</p>
+<p><strong>對團隊的意義</strong></p>
+<p>對 IT 與開發團隊而言，結論很直接。WSL 點版本屬於低成本維護：應併入正常的 Windows 修補週期，而非當作一件大事處理。在全機構裝機範圍固定 WSL 版本的組織，仍應先透過測試環（test ring）部署——網絡與檔案系統修復，正是那類在代理、VPN 與分流（split-tunnel）配置之間表現各異的變更。</p>
+<p>更廣泛的訊號是成熟度。當一個子系統的發行說明以缺陷修復為主導，就已過了「留在最新版本只是可選項」的階段。對於在 Windows 上執行 Linux 工具鏈的開發者——一種日益常見的設定——3.1 是值得升級的版本。</p>
+<p><em>來源：Phoronix，〈Microsoft Releases WSL 3.1 With Many Bug Fixes, Improvements〉。修復細節取自微軟 WSL 發行說明，由來源摘要。</em></p>
+<p><a href="https://www.phoronix.com/news/Windows-WSL-3.1-Released" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
