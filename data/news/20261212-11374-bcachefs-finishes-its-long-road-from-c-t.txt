@@ -1,0 +1,26 @@
+Date: 2026-12-12 18:24:00
+Author: HKLUG Team
+Title: Bcachefs Finishes Its Long Road From C to Rust
+Content:
+<p>Bcachefs is now, in the words of its maintainer Kent Overstreet, "100% Rust" — the last of its C source has been converted away, completing a lengthy migration that makes the project the largest real-world example of a fully Rust filesystem running against the Linux kernel.</p>
+<p>According to Phoronix, which reported the completion, the conversion means Bcachefs is now maintained as a single coherent codebase rather than a hybrid of two languages. There is no longer a split between a C toolchain and a Rust toolchain in the build path: one language, one set of tooling, one source tree.</p>
+<p>For the Rust-in-kernel audience, that matters more than the headline count suggests. Bcachefs is not a toy subsystem — it carries checksumming, compression, erasure coding and a replication model, all features that touch allocation, locking and journal replay in ways that tend to stress any language abstraction. Porting a filesystem of that complexity end-to-end is concrete evidence that the in-kernel Rust APIs have matured enough to carry production-grade work, rather than just demonstrating compiler plumbing on simple examples.</p>
+<p><strong>A milestone, not a guarantee</strong></p>
+<p>It is worth being precise about what has and has not been achieved. A completed rewrite describes the source tree. It does not describe stability, performance parity with the C original, or durability under failure. No benchmarks comparing the Rust implementation against the pre-conversion code are cited in Phoronix's report, so performance claims are unsubstantiated based on the available reporting.</p>
+<p>Nor does a language change eliminate bugs. Rust's ownership model removes whole classes of defects — use-after-free bugs, buffer overflows and data races can all be caught at compile time — but it does not stop a developer from writing an incorrect locking order, an allocation mistake, or a flawed journal-replay path. For an administrator, what matters is on-disk format stability and crash consistency, neither of which is settled by a "100% Rust" badge.</p>
+<p>The outcome is therefore a two-sided test case. Success strengthens the argument for migrating other kernel subsystems away from C; failure hands critics evidence that a language switch alone does not solve the underlying problems of kernel development.</p>
+<p><strong>Contested mainline history</strong></p>
+<p>As contextual background beyond this report, Bcachefs has had a rocky upstream path — merged into mainline Linux in 2024, later marked deprecated, and developed largely out of tree since. That history is useful for interpreting the conversion: the project is not simply riding a stable upstream process, and its future kernel integration remains a separate question from how well its code is written.</p>
+<p>For Hong Kong IT professionals running Linux infrastructure, the practical point is to treat this as a signal worth watching rather than a cue to act — let the Rust rewrite soak through benchmarking and real-world failure testing before considering it for anything beyond a lab, and in the meantime treat mature options like Btrfs and ZFS as the sensible defaults for production storage.</p>
+<hr>
+<p>Bcachefs 現在用其維護者 Kent Overstreet 的話來說，已達「100% Rust」——最後一批 C 原始碼亦已轉換完成，標誌著一項漫長遷移的結束，使該項目成為在 Linux 內核上運行的全 Rust 檔案系統中規模最大的實例。</p>
+<p>據率先報道此事的 Phoronix 指出，此次轉換意味著 Bcachefs 現以單一連貫的程式碼庫方式維護，而不再混合兩種語言。建置流程中不再存在 C 工具鏈與 Rust 工具鏈的分野：一種語言、一套工具、一棵原始碼樹。</p>
+<p>對於關注 Rust 進內核的讀者而言，其意義遠比標題中的數字更大。Bcachefs 並非玩具子系統——它包含校驗和、壓縮、糾刪碼及複製模型，這些功能涉及記憶體分配、鎖機制及 journal replay（日誌重放），往往會對任何語言抽象構成壓力。將如此複雜的檔案系統由頭到尾移植，是內核 Rust API 已成熟到足以承擔生產級工作的具體證據，而非僅僅在簡單範例中展示編譯器管線的運作。</p>
+<p><strong>一個里程碑，而非保證</strong></p>
+<p>有必要準確說明哪些已達成、哪些尚未達成。完成重寫描述的是原始碼樹，而非穩定性、與 C 原始版本相當的效能，或故障下的持久性。Phoronix 的報道並未引用 Rust 實作與轉換前程式碼的基準測試比較，因此就現有報道而言，效能方面的說法尚缺乏佐證。</p>
+<p>語言的轉變同樣不能消除缺陷。Rust 的所有權模型能消除整類問題——use-after-free（釋放後使用）、buffer overflow（緩衝區溢出）及 data race（資料競爭）皆可在編譯時攔截——但無法阻止開發者寫出錯誤的鎖順序、分配失誤，或有缺陷的 journal replay 路徑。對系統管理員而言，重要的是磁碟格式穩定性及崩潰一致性，這兩者都不是一枚「100% Rust」徽章所能解決的。</p>
+<p>因此，這一結果是一個正反兩面的測試案例。成功會強化將其他內核子系統從 C 遷移的論據；失敗則會向批評者提供證據，表明單純更換語言並不能解決內核開發的根本問題。</p>
+<p><strong>備受爭議的 mainline 歷史</strong></p>
+<p>作為本報以外的背景資料，Bcachefs 的上游之路一直崎嶇——於 2024 年併入 mainline Linux，其後被標記為 deprecated（已棄用），自此主要在 tree 外（out of tree）開發。這段歷史有助於理解此次轉換：該項目並非單純依賴穩定的上游流程，其未來如何整合回內核，與其程式碼寫得好壞仍是兩個獨立問題。</p>
+<p>對於在 HK 負責 Linux 基礎設施的 IT 專業人士而言，實際要點是應將此事視為值得觀察的信號，而非行動的觸發點——讓 Rust 重寫先經過基準測試及實地故障測試的洗禮，再考慮將其用於實驗室以外的環境；與此同時，生產儲存仍應以 Btrfs、ZFS 等成熟選項作為合理預設。</p>
+<p><a href="https://www.phoronix.com/news/Bcachefs-100p-Rust" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
