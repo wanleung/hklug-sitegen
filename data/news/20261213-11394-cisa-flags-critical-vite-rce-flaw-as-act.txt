@@ -1,0 +1,40 @@
+Date: 2026-12-13 19:36:00
+Author: HKLUG Team
+Title: CISA Flags Critical Vite RCE Flaw as Actively Exploited
+Content:
+<p>```</p>
+<p>The U.S. Cybersecurity and Infrastructure Security Agency (CISA) has added a critical remote code execution vulnerability in the Vite build tool to its Known Exploited Vulnerabilities (KEV) catalog — a designation that reflects credible evidence of active exploitation in the wild, not theoretical risk alone.</p>
+<p>The flaw is tracked as CVE-2026-140097 and carries a CVSS score of 9.1. It affects Vite, the open-source build tool that underpins a large share of modern JavaScript projects.</p>
+<h4>Why a build-tool flaw matters</h4>
+<p>The KEV listing, not the severity score, is the signal that should drive response. Inclusion in the catalog means CISA has seen evidence that attackers are already pursuing this flaw, and federal civilian agencies are directed to remediate against a deadline published alongside the catalog entry.</p>
+<p>The blast radius is unusually wide for a development tool. Vite runs with the privileges of the developer or CI machine executing the build. A successful exploit can harvest credentials stored on those machines, manipulate the build process itself, and poison the artifacts that eventually ship to end users — so compromise of a single developer workstation can propagate downstream to production systems and customers. The attack surface is also easy to underestimate: many projects inherit Vite transitively through a framework rather than declaring it directly, meaning teams may not realise the tool is in their dependency tree at all.</p>
+<h4>Check your project in two minutes</h4>
+<ul>
+<li><strong>List direct and transitive installs:</strong> run <code>npm ls vite</code> in each repository to see whether Vite is present and at what version.</li>
+<li><strong>Grep your lockfile:</strong> search <code>package-lock.json</code>, <code>yarn.lock</code>, or <code>pnpm-lock.yaml</code> for <code>vite</code> to catch indirect dependencies.</li>
+<li><strong>Run <code>npm audit</code></strong> in the project root to surface any advisories already published against your dependency set. Note that it can under-report when a framework pins Vite behind its own lockfile — which is exactly why the lockfile-grep step matters.</li>
+<li><strong>Check CI caches:</strong> stale dependency caches can keep a vulnerable package alive even after a fix lands — clear and rebuild them.</li>
+</ul>
+<p>Developers who suspect prior exposure should rotate credentials available on affected machines and review build and authentication logs for anomalous activity.</p>
+<h4>Where to verify the details</h4>
+<p>This article deliberately does not state affected or fixed version ranges, and does not quote a CISA remediation deadline. Those figures should be taken only from the Vite project's official advisory, the primary CVE record, and the CISA KEV catalog entry itself — not from secondary reporting or memory. Teams should confirm them at source before scoping their patch work.</p>
+<p>For Hong Kong and regional teams running JavaScript build chains, the broader lesson is procedural: treat the KEV catalog as a standing internal triage input. When a tool in your development pipeline appears there, it is a prompt to check exposure quickly rather than wait for the next scheduled patch cycle.</p>
+<hr>
+<p>```</p>
+<p>美國網絡安全及基礎設施安全局（CISA）已將 Vite 建置工具中的一項嚴重遠端代碼執行漏洞，列入其「已知被利用漏洞」（KEV）目錄 —— 該標記反映的是有可信證據顯示漏洞已在野外遭活躍利用，而非僅屬理論上風險。</p>
+<p>該漏洞編號為 CVE-2026-140097，CVSS 評分為 9.1。受影響的是 Vite，這款開源建置工具支撐着相當大比例的現代 JavaScript 項目。</p>
+<h4>為何建置工具漏洞值得重視</h4>
+<p>驅動應對行動的訊號，應是 KEV 目錄的列入，而非嚴重性評分。被列入目錄，意味著 CISA 已掌握攻擊者正追蹤利用此漏洞的證據，聯邦民用機構亦被要求在目錄條目所附的期限前完成修補。</p>
+<p>作為一款開發工具，其影響範圍異常廣泛。Vite 以執行建置的開發者或 CI 機器的身份運行，權限與之相同。成功利用可竊取儲存在這些機器上的憑證、操控建置流程本身，並污染最終交付予最終用戶的產出物 —— 也就是說，單一開發工作站被入侵，即可沿著下游傳播至生產系統及客戶。其攻擊面亦容易被低估：許多項目並非直接聲明使用 Vite，而是透過框架間接引入，意味著團隊可能根本沒有察覺這款工具存在於其 dependency tree 之中。</p>
+<h4>兩分鐘檢查你的項目</h4>
+<ul>
+<li><strong>列出直接及間接安裝：</strong> 在每個 repository 執行 <code>npm ls vite</code>，查看 Vite 是否存在及其版本。</li>
+<li><strong>搜尋 lockfile：</strong> 在 <code>package-lock.json</code>、<code>yarn.lock</code> 或 <code>pnpm-lock.yaml</code> 中搜尋 <code>vite</code>，以找出間接依賴。</li>
+<li><strong>在項目根目錄執行 <code>npm audit</code></strong>，查看是否已有針對你依賴組合發布的 advisories。注意，當框架將 Vite 鎖定在其自身 lockfile 之後時，它可能少報 —— 這正是 lockfile 搜尋步驟如此重要的原因。</li>
+<li><strong>檢查 CI cache：</strong> 過期的依賴 cache 即使在修復推出後，仍可能令 vulnerable package 繼續存在 —— 請清除此並重新建立。</li>
+</ul>
+<p>懷疑曾受影響的開發者，應輪換受影響機器上可用的憑證，並檢查建置及認證日誌有無異常活動。</p>
+<h4>在哪裏核實詳情</h4>
+<p>本文刻意不列出具體受影響或已修復的版本範圍，亦不引用 CISA 的修補期限。這些數字只應取自 Vite 項目的官方 advisory、主要 CVE 記錄，以及 CISA KEV 目錄條目本身 —— 而非二手報道或記憶。團隊應在源頭核實後，才劃定修補工作範圍。</p>
+<p>對於香港及區內運行 JavaScript build chain 的團隊而言，更廣泛的教訓屬程序性質：應將 KEV 目錄視為常設的內部 triage 輸入。當開發 pipeline 中的工具出現在該目錄時，這是迅速檢查暴露情況的提示，而非等待下一個既定 patch 週期。</p>
+<p><a href="https://securityaffairs.com/205403/security/u-s-cisa-adds-vite-flaw-to-its-known-exploited-vulnerabilities-catalog.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
