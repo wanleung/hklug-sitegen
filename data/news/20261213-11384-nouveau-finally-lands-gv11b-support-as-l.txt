@@ -1,0 +1,32 @@
+Date: 2026-12-13 03:24:00
+Author: HKLUG Team
+Title: Nouveau Finally Lands GV11B Support as Linux 7.5 Graphics Window Shuts
+Content:
+<p>The final batch of feature updates targeting the Linux 7.5 merge window has been sent out, and its headline item is Nouveau picking up support for NVIDIA's GV11B graphics — a Volta-based integrated GPU that has until now lacked a mainline path. According to Phoronix, the pull into <code>drm-misc-next</code> is the last staging round before the window opens, which makes the timing as significant as the feature itself.</p>
+<p>GV11B is the integrated graphics block in Volta-era Tegra parts and related embedded/edge-AI SoCs. Boards built around those parts have historically leaned on NVIDIA's downstream L4T kernel for display output, leaving system integrators to carry out-of-tree patches if they want to run a distribution's stock kernel. With this pull, that gap closes at the mode-setting and display level: affected boards gain mainline kernel mode-setting and display support, removing the practical need for downstream kernel forks just to get a console or desktop on screen.</p>
+<h4>Why the timing matters</h4>
+<p>The <code>drm-misc-next</code> pull reviewed here is the last one before the 7.5 merge window. Anything that did not make it into this round would have waited for the following release cycle — on the usual roughly six-month kernel cadence — for a platform that has been waiting years already. The pull also effectively freezes what 7.5's DRM subsystem will ship, making this the point where the release's graphics feature set is settled.</p>
+<p>That makes the GV11B merge a scheduling win as much as a technical one. It landed in the narrow window where inclusion was still possible.</p>
+<h4>Two tracks, not one</h4>
+<p>GV11B support arrives in the pre-Nova Nouveau codebase — the long-standing open-source driver for NVIDIA hardware — rather than in Nova, the newer driver being developed for current and future NVIDIA GPUs. The distinction matters for anyone following the graphics stack's evolution: Nova is where modern discrete-GPU work is heading, while Nouveau remains the maintained home for legacy and embedded NVIDIA silicon.</p>
+<p>GV11B falls squarely in the latter category. This is legacy-track maintenance moving forward, not a platform shift, and it is not a discrete-GPU story.</p>
+<h4>Expectations: display, not acceleration</h4>
+<p>It is worth being precise about what this delivers. GV11B enablement in this context is kernel mode-setting and display output on mainline — the basics needed to light up a screen without downstream patches. It is not a claim of acceleration or performance parity with NVIDIA's proprietary stack, and the reclocking limitations that have long constrained Nouveau on NVIDIA hardware are not addressed by this merge.</p>
+<p>For homelab and edge-AI builders running Jetson-class Tegra boards, the practical upshot is simpler: a mainline kernel can now drive the display hardware directly, which simplifies long-lived deployments that want distribution security updates without rebasing downstream kernels. That is a meaningful quality-of-life improvement for embedded systems that stay in service for years — even if it says nothing about GPU compute.</p>
+<p>The change is expected to land with Linux 7.5 when the merge window opens.</p>
+<p><em>Source: <a href="https://www.phoronix.com/news/Nouveau-Linux-7.5-GV11B">Phoronix</a></em></p>
+<hr>
+<p>針對 Linux 7.5 合併視窗的最後一批功能更新已經發出，其重點項目是 Nouveau 加入對 NVIDIA GV11B 圖形核心的支援——這款基於 Volta 架構的整合式 GPU 直至目前仍未有主線（mainline）路徑。根據 Phoronix 報導，這次合入 <code>drm-misc-next</code> 的 pull 是視窗開啟前的最後一輪暫存（staging），因此其時機與該功能本身同樣重要。</p>
+<p>GV11B 是 Volta 時代 Tegra 部件及相關嵌入式／邊緣 AI SoC 中的整合圖形模組。圍繞這些部件製造的板卡歷來依賴 NVIDIA 下游的 L4T kernel 作顯示輸出，系統整合商若要採用發行版的原裝 kernel，便須自行維護 tree 外（out-of-tree）修補程式。隨著這次 pull 合入，該鴻溝在 mode-setting 及顯示層面得以填補：受影響的板卡將獲得主線 kernel 的 mode-setting 及顯示支援，毋須再為了在螢幕上顯示 console 或桌面而依賴下游 kernel 分支。</p>
+<h4>為何時機如此重要</h4>
+<p>這次檢視的 <code>drm-misc-next</code> pull 是 7.5 合併視窗前的最後一次。任何未能趕及這一輪的功能，都要等待下一個發佈週期——按慣常約六個月的 kernel 節奏——而這個平台已經等候多年。這次 pull 亦實質上凍結了 7.5 DRM 子系統的發佈內容，可謂是該版本圖形功能集的定案時刻。</p>
+<p>這意味著 GV11B 的合併既是技術上的成就，亦是排程上的勝利。它趕在仍有可能納入的最後窄窗內落實。</p>
+<h4>兩條路線，而非一條</h4>
+<p>GV11B 支援加入的是 pre-Nova 的 Nouveau 代碼庫——即 NVIDIA 硬件長期以來的開源驅動——而非為現有及未來 NVIDIA GPU 開發的新驅動 Nova。這區別對關注圖形堆疊（graphics stack）演進的人士相當重要：Nova 是現代獨立 GPU 工作的方向，而 Nouveau 仍是傳統及嵌入式 NVIDIA 晶片的維護歸宿。</p>
+<p>GV11B 毫無疑問屬於後者。這是傳統路線的維護工作向前推進，而非平台轉移，亦不是獨立 GPU 的故事。</p>
+<h4>預期範圍：顯示，而非加速</h4>
+<p>有必要準確說明這次改動帶來什麼。此處的 GV11B 啟用，是指主線上的 kernel mode-setting 及顯示輸出——即毋須下游修補程式便能點亮螢幕的基本能力。這並非宣稱具備硬件加速，或與 NVIDIA 專有（proprietary）堆疊效能相當；長期限制 Nouveau 在 NVIDIA 硬件上表現的 reclocking 限制，亦未獲這次合併處理。</p>
+<p>對於運行 Jetson 級 Tegra 板卡的 homelab 及邊緣 AI 構建者而言，實際好處更為簡單：主線 kernel 現可直接驅動顯示硬件，令希望在不 rebase 下游 kernel 的情況下取得發行版安全更新的長期部署更為簡單。對於服役多年的嵌入式系統而言，這是實質的生活質素改善——即使它對 GPU 計算毫無著墨。</p>
+<p>預期該改動會隨 Linux 7.5 在合併視窗開啟時合入。</p>
+<p><em>資料來源：<a href="https://www.phoronix.com/news/Nouveau-Linux-7.5-GV11B">Phoronix</a></em></p>
+<p><a href="https://www.phoronix.com/news/Nouveau-Linux-7.5-GV11B" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
