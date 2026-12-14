@@ -1,0 +1,36 @@
+Date: 2026-12-14 10:39:00
+Author: HKLUG Team
+Title: Patch Tuesday Is Not Enough: NemesIIS Attackers Stay Put on 96 Compromised IIS Servers
+Content:
+<h3>Patch Tuesday Is Not Enough: NemesIIS Attackers Stay Put on 96 Compromised IIS Servers</h3>
+<p>A wave of attacks tracked as NemesIIS has compromised 96 organisations, including United States government bodies, according to Security Affairs. At the centre of the campaign, the report says, is a single unauthenticated remote code execution flaw in classic ASP.NET on Internet Information Services (IIS) — catalogued as CVE-2026-142748, rated 9.8 on the CVSS scale, and fixed by Microsoft on 8 December. Still, the incident is shaping up as a case study in why closing a vulnerability does not end an intrusion.</p>
+<p>The flaw allows an attacker to execute code on a target server without providing any credentials. Compounding the risk, Security Affairs reports that a public proof of concept has already appeared, widening the pool of potentially capable attackers beyond whoever developed the original exploit chain. Servers running unpatched IIS installations with classic ASP.NET applications are in the blast radius — and the classic recipe for opportunistic scanning once disclosure lands is the combination of a critical score, no authentication requirement, and a circulating PoC.</p>
+<h4>The persistence problem</h4>
+<p>The more consequential detail for defenders is what happens after the patch lands. According to Security Affairs, attackers in the NemesIIS campaign have stolen MachineKeys from compromised servers and planted webshells — both of which survive the security update. On that basis, Microsoft's December fix closes the initial entry point; it does not evict an intruder who already holds cryptographic material and persistent access.</p>
+<p>MachineKeys in the .NET Framework are used to sign and validate view state and forms authentication cookies. An attacker holding a stolen key can forge valid signatures offline, effectively maintaining authenticated access to an ASP.NET application even after the underlying flaw is remediated. Webshells planted in web-accessible directories serve a similar role, providing a standing foothold independent of the original bug. Together, they mean a server can be "patched" in the vendor's sense while remaining firmly in adversary hands.</p>
+<h4>What defenders should do now</h4>
+<p>For operators running legacy IIS estates — a profile common in organisations that have kept .NET Framework applications alive for years — the practical checklist runs in three directions:</p>
+<ol>
+<li><strong>Patch, then verify.</strong> Deploy the 8 December fix, but treat the CVE as closed only after confirming the update actually applied to every affected server.</li>
+<li><strong>Rotate MachineKeys.</strong> Regenerate MachineKeys across affected applications and audit for unexpected key material. Any application whose key was exposed should assume session and cookie forgery is possible until the key is replaced.</li>
+<li><strong>Hunt for webshells and review pre-patch logs.</strong> Search web roots for unexpected scripts, monitor for outbound connections from IIS worker processes, and review logs predating the patch window for signs of initial compromise — the intrusion timeline rarely starts on patch day.</li>
+</ol>
+<p>The story is a reminder that Patch Tuesday addresses software defects, not attacker residency: remediation without credential rotation and filesystem forensics leaves the door open behind a closed one.</p>
+<p>The incident carries broad relevance for IT teams anywhere still operating IIS with classic ASP.NET workloads, particularly those where patch cycles lag behind disclosure. In those environments, the window between Microsoft's advisory and a completed, verified remediation — followed by a genuine hunt for leftover access — is the difference between fixing a CVE and ending an intrusion.</p>
+<hr>
+<h3>修補星期二並不足夠：NemesIIS 攻擊者仍盤踞 96 台受入侵的 IIS 伺服器</h3>
+<p>一場代號 NemesIIS 的攻擊浪潮已入侵 96 個組織，其中包括美國政府機構，據 Security Affairs 報導。該報告指出，此次攻擊行動的核心是一條存在於 Internet Information Services（IIS）上經典 ASP.NET 的未經驗證遠端代碼執行漏洞 —— 編號 CVE-2026-142748，CVSS 評分 9.8，微軟已於 12 月 8 日修復。不過，這宗事件正成為一個案例，說明關上漏洞並不等於終結入侵。</p>
+<p>該漏洞讓攻擊者毋須提供任何憑證，即可在目標伺服器上執行代碼。風險再添一層：Security Affairs 指出，公開的概念驗證（proof of concept，PoC）已經出現，讓潛在攻擊者不再限於最初開發 exploit chain 的人馬。執行未修補 IIS、並運行經典 ASP.NET 應用程式的伺服器都在波及範圍之內 —— 而關鍵評分、毋須驗證、加上流通中的 PoC，正是漏洞披露之後 opportunistic scanning 的典型配方。</p>
+<h4>持久化問題</h4>
+<p>對防禦者而言更關鍵的細節，是修補到位之後究竟發生了甚麼事。據 Security Affairs 報導，NemesIIS 攻擊者已從受入侵的伺服器竊取 MachineKeys，並植入 webshells —— 兩者都能在安全更新之後繼續留存。據此，微軟 12 月的修補封住了最初的入口，卻不會趕走早已握有加密材料與持久存取的入侵者。</p>
+<p>.NET Framework 中的 MachineKeys 用於簽署及驗證 view state 與 forms authentication cookies。持有被竊金鑰的攻擊者可以離線偽造有效簽章，即使底層漏洞已獲修補，仍能維持對 ASP.NET 應用程式的驗證存取。植入 web 可存取目錄的 webshells 角色相若，提供一個獨立於原漏洞的長期立足點。兩者合起來，意味著一台伺服器可以在供應商的意義上「已修補」，卻仍牢牢落在對手手中。</p>
+<h4>防禦者現在應做的事</h4>
+<p>對營運 legacy IIS 部署的機構 —— 這種情況常見於多年來一直維持 .NET Framework 應用程式運作的組織 —— 實務清單有三個方向：</p>
+<ol>
+<li><strong>先修補，再核實。</strong> 部署 12 月 8 日的修補，但在確認更新確實套用至每一台受影響伺服器之前，不應將該 CVE 視為已結案。</li>
+<li><strong>輪換 MachineKeys。</strong> 在受影響的應用程式中重新產生 MachineKeys，並稽核有無預期之外的金鑰材料。任何金鑰曾外洩的應用程式，在金鑰更換之前，都應假定 session 與 cookie 偽造是可能發生的。</li>
+<li><strong>搜尋 webshells，檢視修補前的日誌。</strong> 在 web 根目錄搜尋非預期腳本，監察 IIS worker processes 的對外連線，並檢視修補時間窗之前的日誌有無初期入侵的跡象 —— 入侵的時間線很少從修補當日才開始。</li>
+</ol>
+<p>這宗事件提醒我們：Patch Tuesday 處理的是軟件缺陷，而不是攻擊者的駐留；欠缺憑證輪換與檔案系統取證的修補，等於在一扇關上的門後面，仍然留著另一道敞開的門。</p>
+<p>此事件對所有仍在運行 IIS 與經典 ASP.NET 工作負載的 IT 團隊均有廣泛參考意義，尤其是修補週期落後於漏洞披露的環境。在那些環境中，從微軟 advisory 發出、到完成並經核實的修補，再加上一次真正搜尋殘留存取的行動 —— 這段窗口的長短，就是「修好一個 CVE」與「終結一次入侵」之間的分別。</p>
+<p><a href="https://securityaffairs.com/205454/hacking/nemesiis-exploitation-hits-96-organizations-including-us-government.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
