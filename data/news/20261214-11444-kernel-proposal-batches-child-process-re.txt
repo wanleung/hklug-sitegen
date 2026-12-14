@@ -1,0 +1,32 @@
+Date: 2026-12-14 15:26:00
+Author: HKLUG Team
+Title: Kernel Proposal Batches Child-Process Reaping Into a Single System Call
+Content:
+<p>A new patch series posted to the Linux kernel mailing list proposes a batched replacement for one of the oldest calls in the Unix toolkit — <code>waitid()</code> — claiming it could reduce the number of system calls needed to reap child processes by a factor of up to 128 in workloads with heavy process churn.</p>
+<p>The proposal, described by Phoronix as the "Notification Aggregator for Nested Activity" (NANA), introduces a new <code>waitid_batch()</code> system call designed to let a parent process collect results from many terminated children in a single trip into the kernel, rather than one call per child.</p>
+<h5>Why <code>waitid()</code> has become a bottleneck</h5>
+<p>To understand the pitch, it helps to know what <code>waitid()</code> actually does. When a program spawns a subprocess — a shell running a pipeline, a web server forking workers, a container runtime launching a sandbox — that child eventually exits. The parent must be told, and it does so by calling <code>waitid()</code> (or its relatives <code>wait()</code> and <code>waitpid()</code>) to collect the child's exit status.</p>
+<p>For decades that model worked fine, because programs typically spawned a handful of children at a time. Modern workloads are different. Build systems, CI runners, and orchestration layers can start and stop thousands of short-lived processes in seconds. Each one requires at least one <code>waitid()</code> call, and each system call carries overhead: the process has to switch from user mode into the kernel, run the syscall path, and switch back. When the reaping loop becomes the hot path, that per-child cost adds up.</p>
+<h5>Batching, in plain terms</h5>
+<p><code>waitid_batch()</code> would let a caller pass in a collection of children to wait on and receive their results in one syscall, instead of looping through individual calls. The idea is straightforward: amortise the fixed cost of entering the kernel across many children at once, much as batching APIs elsewhere in the kernel and in interfaces like <code>io_uring</code> aim to do for I/O.</p>
+<p>According to Phoronix, the patch set has been floated as a way to achieve up to a 128-fold reduction in system calls in scenarios with heavy process churn. That figure should be treated as an upper-bound claim attached to an early-stage proposal, not a settled benchmark — it reflects a best-case scenario rather than a general-purpose speedup users can expect across all workloads.</p>
+<h5>Still firmly at proposal stage</h5>
+<p>The proposal is unmerged and sitting on the Linux kernel mailing list, where it remains subject to the usual round of scrutiny: whether the interface is stable enough to commit to permanently, how it handles edge cases such as partially reaped process groups, and whether the underlying notification framework is the right design.</p>
+<p>Kernel ABI changes are famously difficult to undo — once a system call ships, it has to keep working indefinitely — so reviewers are likely to press hard on those questions before anything lands in the tree.</p>
+<p>For IT professionals tracking kernel performance work, the story matters less as an imminent feature than as a signal. Process management has long been one of the few remaining hot paths in Unix programming that still assumes one syscall per event, and this is an early attempt to rethink that assumption for high-churn environments.</p>
+<p>The full discussion and patch series can be found on the Linux kernel mailing list, with additional coverage via Phoronix.</p>
+<hr>
+<p>一組新 patch series 已提交至 Linux 核心郵件列表，提出以批次方式取代 Unix 工具集中最古老的 call 之一——<code>waitid()</code>——宣稱在行程頻繁建立及終止的工作負載下，最多可將收割子行程所需的 system call 次數減少達 128 倍。</p>
+<p>這項提案被 Phoronix 稱為「嵌套活動通知彙總器」（Notification Aggregator for Nested Activity，簡稱 NANA），引入了新的 <code>waitid_batch()</code> system call，旨在讓父行程單次進入核心即可收集多個已終止子行程的結果，而非每名子行程呼叫一次。</p>
+<h5>為何 <code>waitid()</code> 已成為瓶頸</h5>
+<p>要理解這項提案，先要明白 <code>waitid()</code> 的實際作用。當程序產生子行程——例如 shell 執行 pipeline、web server fork worker、容器運行環境啟動沙箱——該子行程最終會退出。父行程必須獲知此事，其做法是呼叫 <code>waitid()</code>（或其同類 <code>wait()</code> 及 <code>waitpid()</code>）來收集子行程的退出狀態。</p>
+<p>數十年來，這個模式運作良好，因為程序通常一次只產生少量子行程。現代工作負載則截然不同：build system、CI runner 及 orchestration 層可以在數秒內啟動及停止數千個短暫行程。每一個都至少需要一次 <code>waitid()</code> 呼叫，而每次 system call 都有開銷：行程必須由 user mode 切換至核心、執行 syscall 路徑，再切換回來。當收割循環成為 hot path，每名子行程的成本便會累積起來。</p>
+<h5>以平實語言說明批次處理</h5>
+<p><code>waitid_batch()</code> 將允許呼叫者傳入一批待等待的子行程，並在一次 syscall 中收取其結果，而非逐個循環呼叫。概念很直接：將進入核心的固定成本攤分至大量子行程之上，正如核心其他地方及 <code>io_uring</code> 等界面的批次化 API 為 I/O 所作的嘗試。</p>
+<p>據 Phoronix 報導，patch series 被提出以期在行程頻繁建立及終止的場景下，將 system call 次數最多減少 128 倍。該數字應視為附於早期階段提案的上限宣稱，而非已確定的基準測試——它反映的是最佳情況，並非用戶在所有工作負載中可預期的普遍效能提升。</p>
+<h5>仍穩處提案階段</h5>
+<p>該提案尚未合併，仍擱置於 Linux 核心郵件列表，有待慣常的審視：界面是否足夠穩定以長久承諾、如何處理部分收割的行程群組等 edge case，以及底層通知框架是否為恰當設計。</p>
+<p>核心 ABI 變更以難以撤銷聞名——system call 一旦推出，便必須長期持續運作——因此審閱者很可能會在任何內容進入 tree 之前，就這些問題窮追猛打。</p>
+<p>對追蹤核心效能工作的 IT 專業人士而言，此事與其說是一個即將來臨的功能，不如說是一個訊號。行程管理長久以來一直是 Unix 編程中少數仍假設「每事件一次 syscall」的 hot path，而這是首次嘗試為高頻變動環境重新思考這項假設。</p>
+<p>完整的討論及 patch series 可在 Linux 核心郵件列表查閱，另有 Phoronix 的相關報導。</p>
+<p><a href="https://www.phoronix.com/news/Linux-NANA-waitid-batch" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
