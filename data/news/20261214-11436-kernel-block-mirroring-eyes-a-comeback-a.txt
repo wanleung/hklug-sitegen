@@ -1,0 +1,26 @@
+Date: 2026-12-14 13:25:00
+Author: HKLUG Team
+Title: Kernel Block Mirroring Eyes a Comeback as DRBD Code Revived for Linux 7.5
+Content:
+<p>Distributed Replicated Block Device (DRBD) — the kernel subsystem that mirrors block-level storage between two or more machines — is on track for a major revival in the mainline Linux kernel, according to Phoronix. The outlet reports that a substantial update to the DRBD code is landing with Linux 7.5, bringing the in-tree implementation back in line with more than a decade of development that until now lived only outside the kernel.</p>
+<h4>What DRBD does</h4>
+<p>At its core, DRBD synchronously replicates writes from a primary node's block device to a designated secondary over the network. If the primary fails, the secondary can take over with a copy of the data that is, in theory, already up to date. It is the classic building block of small-scale high-availability clusters: shared-nothing failover for databases, file servers, and virtual machine hosts, without requiring a storage area network or a distributed storage cluster.</p>
+<p>DRBD has been part of the mainline kernel since Linux 2.6.33, released in 2009. But for more than a decade, the version shipped in the kernel drifted away from the code that LINBIT, the commercial steward of DRBD, maintained and developed out of tree. The result was a familiar open-source split: users of mainline DRBD were left with effectively frozen code, while those who wanted current features, bug fixes, and support had to install out-of-tree modules and carry them across kernel upgrades themselves. Distributions, meanwhile, faced a choice between shipping stale in-tree packages or carrying their own patches.</p>
+<h4>Why the revival matters</h4>
+<p>The headline gain for operators is concrete: a modern, actively updated block-replication layer available straight from the kernel source tree, with no DKMS modules or distribution patch queues to babysit across upgrades. That removes the maintenance tax that pushed operators toward out-of-tree modules in the first place, and it lowers the cost of entry for teams that want HA storage but do not need — or cannot justify operating — a full distributed storage stack.</p>
+<p>It also arrives as a useful counterweight in a storage conversation that has largely centred on scale-out systems such as Ceph and Gluster. Where those projects optimise for capacity and horizontal growth across many nodes, DRBD optimises for simplicity and low latency on two (or a few) nodes, with synchronous replication and failover semantics an administrator can hold in their head. For on-premises deployments with modest hardware and a clear primary/secondary topology, that trade-off remains compelling — and it is an under-covered corner of the kernel ecosystem.</p>
+<h4>Migration caution</h4>
+<p>Operators currently running LINBIT's out-of-tree DRBD modules should treat the transition as a real upgrade rather than a drop-in swap. Even without a published list of behavioural changes in the Phoronix coverage, a decade of divergence is unlikely to be perfectly transparent. Configuration semantics, split-brain handling, and replication timeout behaviour are the obvious areas to validate in staging before touching production. Phoronix frames the work as a revival in progress rather than a finished release, so the final shape of the code may still shift before 7.5 ships — the 7.5 merge-window commits remain the authoritative reference for what actually changed.</p>
+<p><em>Source: Phoronix, "Distributed Replicated Block Device DRBD Being Revived In Linux 7.5."</em></p>
+<hr>
+<p>Distributed Replicated Block Device（DRBD）——這個在兩台或多台機器之間鏡像 block 層級儲存的 kernel subsystem——據 Phoronix 報導，正準備在主線 Linux kernel 中迎來重大復興。該媒體報導，DRBD 代碼的一次大規模更新將隨 Linux 7.5 推出，使 in-tree 的實作重新接軌過去十餘年一直只存在於 kernel 之外的開發成果。</p>
+<h4>DRBD 的運作原理</h4>
+<p>DRBD 的核心功能，是透過網絡將 primary node 的 block device 寫入操作同步複製到指定的 secondary。如果 primary 失效，secondary 可以接管，其手上已有一份理論上已及時更新的資料副本。它是小規模高可用性集群的經典基本組件：為資料庫、檔案伺服器及虛擬機主機提供 shared-nothing 的故障轉移機制，無需儲存區域網絡（storage area network）或分散式儲存集群。</p>
+<p>自 2009 年推出的 Linux 2.6.33 起，DRBD 一直是主線 kernel 的一部分。然而十多年來，kernel 內附的版本與 LINBIT——DRBD 的商業維護方——在 kernel 之外維護及開發的代碼逐漸脫節。結果是開放原始碼界一個熟悉的分裂：主線 DRBD 用戶實際上只能使用早已凍結的代碼，而希望取得最新功能、錯誤修正及支援的用戶，則必須自行安裝 out-of-tree 模塊，並在每次 kernel 升級時自行維護。與此同時，各發行版本也面臨兩難：要麼提供陳舊的 in-tree 套件，要麼自行承擔補丁。</p>
+<h4>復活的意義</h4>
+<p>對維運人員而言，最實際的收益十分具體：一個現代化、持續更新的 block 複製層可直接從 kernel 原始碼樹取得，無需在每次升級時管理 DKMS 模塊或發行版本補丁隊列。這消除了最初促使維運人員轉向 out-of-tree 模塊的維護成本，也降低了那些需要 HA 儲存、卻不需要（或無法證明合理運行）完整分散式儲存方案的團隊的入門門檻。</p>
+<p>同時，在一場主要圍繞 Ceph、Gluster 等 scale-out 系統展開的儲存討論中，DRBD 也提供了一個有用的平衡點。當這些項目針對多個節點的容量與橫向擴展進行優化時，DRBD 則針對兩台（或少量）節點的簡潔性與低延遲進行優化，其同步複製及故障轉移語義是管理人員可以一目了然的。對於硬件規模適中、primary/secondary 拓撲清晰的本地部署（on-premises deployment）而言，這一取捨依然具吸引力——而且這是 kernel 生態系統中較少被報導的一個角落。</p>
+<h4>遷移注意事項</h4>
+<p>目前正運行 LINBIT out-of-tree DRBD 模塊的維運人員，應將此次過渡視為一次真正的升級，而非即插即用的替換。即使 Phoronix 的報導未公布行為變化的清單，十多年的分歧也難以做到完全透明。配置語義、split-brain 處理及複製超時行為，是部署到生產環境前最明顯需要在 staging 環境驗證的範圍。Phoronix 將該工作定性為仍在進行中的復活，而非已完成的發布，因此最終代碼形態在 7.5 正式推出前仍可能調整——7.5 merge window 的提交記錄才是了解實際變化的權威參考。</p>
+<p><em>來源：Phoronix，《Distributed Replicated Block Device DRBD Being Revived In Linux 7.5》</em></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-DRBD" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
