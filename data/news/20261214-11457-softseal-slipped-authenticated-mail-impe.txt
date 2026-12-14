@@ -1,0 +1,46 @@
+Date: 2026-12-14 18:28:00
+Author: HKLUG Team
+Title: SoftSeal Slipped Authenticated Mail Impersonating 100+ Brands Past Microsoft 365 Defences
+Content:
+<p>An active campaign tracked by security firm Guardio has used Microsoft 365 infrastructure to impersonate more than 100 trusted brands — including GitHub, Cisco, Accenture, Hilton, American Airlines and UBS — while clearing the standard email authentication checks that would normally stop such mail, according to Guardio research reported by The Hacker News.</p>
+<p>The operation, which Guardio has named SoftSeal, began in October 2026 and is estimated to have delivered tens of millions of messages directly to recipients' inboxes. No data on recipient interaction or engagement was disclosed alongside that figure, so it should be read as volume of mail sent rather than evidence of successful clicks.</p>
+<p><strong>How the bypass works</strong></p>
+<p>SPF, DKIM and DMARC form the authentication chain enterprises use to verify that mail genuinely originates from the domain it claims. Guardio's findings indicate the SoftSeal messages cleared all three — landing fully authenticated in inboxes rather than being quarantined or rejected.</p>
+<p>The precise exploitation path that allowed a third party to originate seemingly legitimate Microsoft 365 mail has not been spelled out in the published summary, and the source reporting identifies no specific CVE and no confirmed Microsoft fix. As of filing, there is no verified evidence that Microsoft has issued a patch or dedicated guidance on the underlying issue; administrators should monitor the Microsoft 365 Message Center and the Microsoft Security Response Center for updates rather than assume a fix exists.</p>
+<p>Because the impersonated brands are household names, the campaign does not need to target a specific organisation to be effective — any user receiving a "GitHub" or "Cisco" notification from an authenticated-looking sender is a plausible victim.</p>
+<p><strong>Why it matters for enterprise Microsoft 365 deployments</strong></p>
+<p>SoftSeal undermines the exact controls organisations rely on to keep brand impersonation out of employee inboxes. When authentication passes, users lose the visual cues — spam banners, warnings — that normally prompt caution. For enterprises that treat "DMARC enforced" as a completed checklist item, the campaign is a reminder that passing authentication is not the same as trustworthy content.</p>
+<p>Hong Kong organisations running Microsoft 365 have no special exposure identified in this research, but any company whose staff routinely act on notifications from global brands should treat the campaign as a prompt to re-examine its own enforcement posture.</p>
+<p><strong>Practical audit checklist</strong></p>
+<ul>
+<li>Confirm the published DMARC policy for every domain and subdomain (<code>p=none</code> is monitoring only, not enforcement).</li>
+<li>Verify SPF records are current, include only genuinely used senders, and stay within the 10-DNS-lookup limit.</li>
+<li>Check that DKIM is enabled for all sending services and that the selector keys are rotated and valid.</li>
+<li>Review DMARC aggregate reports for third-party senders you do not recognise.</li>
+<li>Test your own lookalike-domain exposure: register typosquat variants before an attacker does.</li>
+<li>Brief staff that authentication-passing mail can still be malicious.</li>
+</ul>
+<p><strong>Indicators of compromise</strong></p>
+<p>No technical indicators of compromise — sender domains, IP ranges, or file hashes — were published in the source reporting. Organisations hunting for SoftSeal traffic should therefore rely on DMARC failure and alignment reports plus brand-keyword monitoring until Guardio or Microsoft releases concrete artefacts.</p>
+<hr>
+<p>據 The Hacker News 報道的 Guardio 研究顯示，保安公司 Guardio 追蹤到一項正在進行的攻擊行動，利用 Microsoft 365 基礎設施冒充超過 100 個可信品牌——包括 GitHub、Cisco、Accenture、Hilton、American Airlines 及 UBS——同時通過了通常足以攔截此類電郵的標準電郵認證檢查。</p>
+<p>Guardio 將此行動命名為 SoftSeal，於 2026 年 10 月開始，估計已直接向收件人信箱投遞數千萬封郵件。該數字並未伴隨任何收件人互動或參與度數據，因此應理解為已發送的郵件數量，而非成功點擊的證據。</p>
+<p><strong>繞過機制如何運作</strong></p>
+<p>SPF、DKIM 及 DMARC 構成企業用以驗證電郵確實源自其聲稱域名的認證鏈。Guardio 的研究結果顯示，SoftSeal 訊息全部通過三重檢查——以完全認證狀態進入收件箱，而非被隔離或拒收。</p>
+<p>容許第三方看似合法地發出 Microsoft 365 電郵的具體利用路徑，並未在已發布的摘要中詳述，而來源報道亦未指明特定 CVE，亦沒有已確認的 Microsoft 修復方案。截至截稿，並無經核實的證據顯示 Microsoft 已就相關問題發布修補程式或專門指引；管理員應監察 Microsoft 365 Message Center 及 Microsoft Security Response Center 的更新，而非假設修復方案已存在。</p>
+<p>由於被冒充的品牌均為知名企業，該行動毋須針對特定組織即可奏效——任何用戶收到看似來自認證發件人的「GitHub」或「Cisco」通知，均有可能成為受害者。</p>
+<p><strong>為何對企業 Microsoft 365 部署具重要性</strong></p>
+<p>SoftSeal 削弱的正是企業用以防止品牌冒充進入員工信箱的關鍵管控措施。當認證通過時，用戶便失去平日引發警覺的視覺提示——垃圾郵件橫幅、警告等。對於將「DMARC 已執行」視為清單上已完成項目而言，此行動提醒我們：通過認證並不等同內容可信。</p>
+<p>本研究並未指出香港使用 Microsoft 365 的機構有特別風險，但凡員工經常根據全球品牌的電郵通知行事的公司，均應將此行動視為重新檢視自身執行機制的契機。</p>
+<p><strong>實務審計清單</strong></p>
+<ul>
+<li>確認每個域名及子域名已發布的 DMARC 政策（<code>p=none</code> 僅屬監察，並非執行）。</li>
+<li>核實 SPF 記錄為最新狀態，只包含真正使用的發件人，並維持在 10 次 DNS 查詢限制之內。</li>
+<li>檢查所有發送服務已啟用 DKIM，且 selector 金鑰已定期輪換及仍然有效。</li>
+<li>檢視 DMARC 綜合報告，留意你不認識的第三方發件人。</li>
+<li>測試自身模仿域名的風險：在攻擊者之前搶先註冊仿冒拼寫變體。</li>
+<li>向員工簡報：通過認證的電郵仍可能具惡意。</li>
+</ul>
+<p><strong>入侵指標</strong></p>
+<p>來源報道並未發布任何技術性入侵指標——包括發件人域名、IP 範圍或檔案雜湊值。因此，追蹤 SoftSeal 流量的機構應依賴 DMARC 失敗及對齊報告，配合品牌關鍵字監察，直至 Guardio 或 Microsoft 發布具體的入侵指標。</p>
+<p><a href="https://thehackernews.com/2026/12/microsoft-365-flaw-let-attackers-spoof.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
