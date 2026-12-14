@@ -1,0 +1,46 @@
+Date: 2026-12-14 11:33:00
+Author: HKLUG Team
+Title: Etherscan Server Breach Traced to Two Flaws in Microsoft's Web Stack
+Content:
+<p>```</p>
+<p>Ethereum's most widely used block explorer, Etherscan, disclosed on Monday that attackers compromised some of its servers by exploiting two recently disclosed Microsoft web-stack vulnerabilities — flaws that sit below application code, in the very infrastructure that serves requests to the internet.</p>
+<p>According to The Hacker News, which reported the disclosure on 14 December, the company pointed to a pair of vulnerabilities in Microsoft ASP.NET and Internet Information Services (IIS): NemesIIS (CVE-2026-142748) and IIS2Bleed (CVE-2026-145705), respectively. Etherscan's statement acknowledged the two flaws by name and identifier, though the company has not yet released full technical detail on the attack chain, the number of servers affected, or how long the attackers remained inside its environment.</p>
+<p>The identifiers and nicknames are as reported by The Hacker News and should be cross-checked against Microsoft's own advisory for authoritative confirmation.</p>
+<h4>A race against the patch cycle</h4>
+<p>The most important takeaway from this incident is not blockchain-specific. It is that the window between a Microsoft advisory and active exploitation of IIS and ASP.NET flaws is now measured in days, or sometimes hours. Etherscan appears to have been hit in precisely that gap — after disclosure, before remediation was complete.</p>
+<p>That pattern generalises to any organisation running internet-facing IIS. The attack surface here sits beneath the application layer: a compromise at the IIS/ASP.NET level can enable interception of inbound requests, tampering with served content, and lateral movement inside the host. For a block explorer, altered display of addresses or transaction data would itself constitute a user-facing risk, even with no funds moved.</p>
+<p>Etherscan is also a high-trust piece of infrastructure — its embeds and API results are consumed by wallets, exchanges and DeFi protocols, so a compromise of its servers carries downstream exposure beyond its own visitors. No theft of funds or on-chain impact has been reported.</p>
+<h4>What administrators should do now</h4>
+<p>For teams responsible for IIS-facing servers, the incident is a prompt to act rather than to wait for the next maintenance window:</p>
+<ol>
+<li><strong>Patch immediately.</strong> Apply fixes for both CVEs, prioritising servers reachable from the internet. Where patching cannot be completed quickly, restrict management interfaces and application endpoints to trusted networks as a compensating control.</li>
+<li><strong>Audit exposure.</strong> Inventory every IIS and ASP.NET host, confirm which are publicly reachable, and disable unused bindings, handlers and modules that widen the attack surface unnecessarily.</li>
+<li><strong>Review logs retrospectively.</strong> Examine web server and application logs back to the dates the advisories were published, and treat anomalies as grounds for a deeper investigation rather than dismissing them as noise.</li>
+<li><strong>Verify integrity after patching.</strong> Check files, configuration changes and scheduled tasks for persistence mechanisms, then rotate credentials and keys that could have been observed or exfiltrated.</li>
+</ol>
+<h4>What remains unknown</h4>
+<p>Etherscan has not disclosed how many servers were affected, what data, if any, was accessed, or the dwell time of the attackers. Neither has Microsoft published the full technical detail of the attack chain. Both disclosures are worth monitoring; if either vendor releases further information, it should refine the remediation picture considerably.</p>
+<p>In the meantime, the lesson travels well beyond the blockchain world: Etherscan runs the same Microsoft web stack as a great many enterprises. The proper reading of this story is a general one — verify your IIS patch state today, not at your next scheduled cycle.</p>
+<p><em>Source: The Hacker News, 14 December 2026. Readers should treat Etherscan's full statement and Microsoft's patch guidance as authoritative.</em></p>
+<hr>
+<p>```</p>
+<p>以太坊使用最廣泛的區塊鏈瀏覽器 Etherscan 於週一披露，攻擊者利用兩個近期公布的 Microsoft 網絡堆疊漏洞入侵了其部分伺服器 —— 這些漏洞位於應用程式代碼之下，正正處於向互聯網提供服務的基礎設施層面。</p>
+<p>據率先報道該披露的 The Hacker News（12月14日）指，Etherscan 指出入侵涉及 Microsoft ASP.NET 及 Internet Information Services (IIS) 的兩個漏洞：NemesIIS (CVE-2026-142748) 及 IIS2Bleed (CVE-2026-145705)。Etherscan 的聲明確認了這兩個漏洞的名稱及識別碼，惟該公司尚未公布攻擊鏈的完整技術細節、受影響伺服器的數目，以及攻擊者在其環境內停留的時間。</p>
+<p>上述識別碼及漏洞代號均按 The Hacker News 所報道，讀者應與 Microsoft 官方公告交叉核實，以作權威確認。</p>
+<h4>與修補週期爭分奪秒</h4>
+<p>是次事件最重要的啟示並非區塊鏈專屬，而是 Microsoft 公告與 IIS 及 ASP.NET 漏洞被實際利用之間的窗口期，如今以天計，有時甚至以小時計。Etherscan 似乎正是在這個空隙中遭入侵 —— 漏洞披露之後、修復完成之前。</p>
+<p>此模式可推廣至任何運行面向互聯網的 IIS 的機構。這裡的攻擊面位於應用層之下：在 IIS/ASP.NET 層面被入侵，可令攻擊者攔截入站請求、竄改已提供的內容，以及在主機內部橫向移動。對區塊鏈瀏覽器而言，地址或交易資料的顯示被竄改，即使沒有任何資金被轉移，本身已構成面向用戶的風險。</p>
+<p>Etherscan 同樣是一套高度受信任的基礎設施 —— 其嵌入程式碼及 API 結果被錢包、交易所及 DeFi 協議廣泛取用，因此其伺服器一旦被入侵，所造成的下游暴露範圍遠超其自身訪客。目前未有資金被竊或鏈上影響的報告。</p>
+<h4>系統管理員現階段應採取的措施</h4>
+<p>對於負責面向互聯網 IIS 伺服器的團隊而言，是次事件的啟示是立即行動，而非等待下一個維護窗口：</p>
+<ol>
+<li><strong>立即修補。</strong> 為兩個 CVE 套用修復程式，優先處理可從互聯網到達的伺服器。若無法迅速完成修補，應將管理介面及應用程式端點限制於受信任網絡之內，作為補償性控制措施。</li>
+<li><strong>審計暴露面。</strong> 盤點每一個 IIS 及 ASP.NET 主機，確認哪些可公開到達，並停用未使用、徒然擴大攻擊面的 bindings、handlers 及 modules。</li>
+<li><strong>回顧審視日誌。</strong> 檢查自公告發布日期以來的網頁伺服器及應用程式日誌，將異常視為深入調查的依據，而非當作雜訊置之不理。</li>
+<li><strong>修補後驗證完整性。</strong> 檢查檔案、配置變更及排程任務是否存在持久化機制，然後輪換可能已被觀察或外洩的憑證及金鑰。</li>
+</ol>
+<h4>仍未明朗的部分</h4>
+<p>Etherscan 未有披露受影響伺服器的數目、是否有資料被存取，以及攻擊者的停留時間。Microsoft 亦未公布攻擊鏈的完整技術細節。兩方面披露均值得持續監察；任一廠商若公布更多資料，應能大幅釐清修復狀況。</p>
+<p>與此同時，是次事件的教訓遠超區塊鏈界：Etherscan 所運行的 Microsoft 網絡堆疊，與為數眾多的企業完全相同。這則新聞的正確讀法是普遍性的 —— 今天就核查你的 IIS 修補狀態，而非等到下一個既定的修補週期。</p>
+<p><em>資料來源：The Hacker News，2026年12月14日。讀者應以 Etherscan 的完整聲明及 Microsoft 的修補指引為權威依據。</em></p>
+<p><a href="https://thehackernews.com/2026/12/etherscan-says-attackers-exploited.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
