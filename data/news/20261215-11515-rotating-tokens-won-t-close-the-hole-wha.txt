@@ -1,0 +1,36 @@
+Date: 2026-12-15 17:37:00
+Author: HKLUG Team
+Title: Rotating tokens won't close the hole: What the HCP Terraform incident reveals about federated trust
+Content:
+<p>The security incident affecting HCP Terraform — HashiCorp's hosted Terraform service — has turned into a live lesson in how cloud credential models fail. As BleepingComputer reported, the incident exposed a pattern that security teams keep rediscovering the hard way: environments configured to trust external CI/CD platforms to mint credentials on demand can leave behind exposure that token rotation alone never touches. Analysis from Token Security, relayed by BleepingComputer, argues that the fix is not a fresh batch of secrets but an audit of the federated trust relationships that issue them.</p>
+<h4>The problem with treating rotation as remediation</h4>
+<p>Rotation is the reflexive response to any credential incident, and in conventional setups it works: the secret leaks, you invalidate it, the attacker loses access. But rotation presumes the credential itself was the compromised asset.</p>
+<p>In OpenID Connect (OIDC) and federated identity setups, that presumption is wrong. The asset is the <em>permission to request credentials</em> — the trust policy that says "this repository, this pipeline, this external platform may assume this role." Deleting or regenerating tokens leaves that arrangement fully intact. An attacker who can reach the trusted issuer's workflow can simply request a new credential, because the standing authorization that made the original request possible was never withdrawn.</p>
+<p>This is the central inversion Token Security highlights: federated trust relocates risk rather than eliminating it. Secrets become short-lived — a genuine improvement — but the trust relationships behind them become persistent. When trust policies are written broadly, a breach at a third party quietly converts into a first-party breach at yours.</p>
+<h4>Mapping the trust you already granted</h4>
+<p>Token Security's recommended response is a three-step sequence, not a checklist of hygiene tips.</p>
+<p><strong>Investigate.</strong> Enumerate every federated trust relationship in the environment — every external CI/CD platform, every workload identity, every cross-account role assumption. Most organisations cannot produce this list on demand, which is itself the finding.</p>
+<p><strong>Restrict.</strong> Narrow each relationship to the smallest workable scope: specific repositories, specific branches, specific environments, specific claims in the issued token. Independent documentation from the OpenID Foundation and major CI/CD vendors confirms that OIDC tokens carry exactly these claims — repository, reference, environment — precisely so relying parties can enforce them. Broadly scoped policies are a choice, not a technical necessity.</p>
+<p><strong>Revoke.</strong> Sever trust that is no longer needed. Relationships created for a retired pipeline or a past migration are operationally indistinguishable from live ones; dormant trust is still trust. Leaving it standing is an open invitation.</p>
+<h4>Why this matters for infrastructure-as-code teams</h4>
+<p>The broader lesson for IaC teams is a change in what gets reviewed and when. Identity configuration — trust policies, role bindings, OIDC provider definitions — deserves the same review cadence as deployed infrastructure, because it outlives the pipelines it was originally written for. A workflow YAML can be deleted in minutes; the trust policy it depended on often survives indefinitely.</p>
+<p>That gap is where incidents like the HCP Terraform one take root. Code changes are diffed, approved and rolled back. Identity changes frequently are not.</p>
+<p>Rotation belongs in the incident-response checklist. It does not belong on the list of fixes.</p>
+<p><em>Source: BleepingComputer, "Cloud security: Credentials can be rotated, but trust can't," with analysis attributed to Token Security.</em></p>
+<hr>
+<p>涉及 HCP Terraform——HashiCorp 的託管 Terraform 服務——的安全事故，已成為一堂活生生的課程，揭示雲端憑證模型如何失效。據 BleepingComputer 報道，是次事故暴露了一種安全團隊屢次慘痛重溫的模式：環境若配置為信任外部 CI/CD 平台按需發放憑證，便會遺留單靠輪換權杖永遠無法觸及的暴露面。Token Security 的分析（由 BleepingComputer 轉述）指出，正確的修復方法不是再來一批新密鑰，而是審計發放這些憑證的聯合信任關係。</p>
+<h4>把輪換當作補救措施的問題所在</h4>
+<p>輪換是任何憑證事故的本能反應，在傳統架構中確實有效：密鑰洩露，你將其作廢，攻擊者便失去存取權。然而，輪換的前提是被洩露的資產就是憑證本身。</p>
+<p>在 OpenID Connect（OIDC）及聯合身份的架構中，這個前提是錯的。真正的資產是<em>請求憑證的權限</em>——即那份聲明「這個 repository、這個 pipeline、這個外部平台可以扮演這個 role」的信任政策。刪除或重新產生權杖，絲毫不會動搖這套安排。攻擊者若能接觸到受信任簽發方（trusted issuer）的工作流程，只需再次請求新憑證便可，因為令原本請求得以成立的長期授權從未被撤回。</p>
+<p>這正是 Token Security 強調的核心倒置：聯合信任轉移風險，而非消除風險。密鑰變短命了——這確實是真正的改善——但其背後的信任關係卻變得持久。當信任政策寫得過於寬泛，第三方的入侵便會悄然轉化為你這一方的內部入侵。</p>
+<h4>盤點你已授予的信任</h4>
+<p>Token Security 建議的應對是一個三步流程，而非一份衛生習慣清單。</p>
+<p><strong>調查（Investigate）。</strong>逐一列舉環境中每一項聯合信任關係——每個外部 CI/CD 平台、每個 workload identity、每個跨帳戶的 role assumption。大多數機構無法即時提供這份清單，而這本身就是關鍵發現。</p>
+<p><strong>收緊（Restrict）。</strong>將每項關係縮減至最小可行範圍：特定 repository、特定 branch、特定 environment、已發出權杖中的特定 claim。OpenID Foundation 及各大 CI/CD 供應商的獨立文件證實，OIDC 權杖確實攜帶這些 claim——repository、reference、environment——正是為了讓依賴方（relying party）能據此執行限制。範圍寬泛的政策是人為選擇，而非技術上的必然。</p>
+<p><strong>撤銷（Revoke）。</strong>終止不再需要的信任。為已退役 pipeline 或過去一次遷移而建立的關係，在運作層面與現役關係無異；休眠的信任依然是信任。任其留存，等同公開邀請。</p>
+<h4>為何這對基礎設施即代碼團隊至關重要</h4>
+<p>對 IaC 團隊而言，更廣泛的啟示在於：需要審查的內容及時機應當改變。身份配置——信任政策、role binding、OIDC provider 定義——理應與已部署的基礎設施享有同樣的審查節奏，因為它們的壽命遠超最初為之編寫的 pipeline。一份 workflow YAML 幾分鐘內便可刪除；但它所依賴的信任政策往往長期存在。</p>
+<p>事故正是從這道缺口扎根。代碼變更會經過 diff、審批及回滾；身份變更卻往往不會。</p>
+<p>輪換應列入事故應對清單，但不應列入修復措施清單。</p>
+<p><em>資料來源：BleepingComputer，〈Cloud security: Credentials can be rotated, but trust can't〉，分析內容歸於 Token Security。</em></p>
+<p><a href="https://www.bleepingcomputer.com/news/security/cloud-security-credentials-can-be-rotated-but-trust-cant/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
