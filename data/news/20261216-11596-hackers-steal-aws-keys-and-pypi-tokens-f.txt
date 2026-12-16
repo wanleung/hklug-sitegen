@@ -1,0 +1,42 @@
+Date: 2026-12-16 20:49:00
+Author: HKLUG Team
+Title: Hackers Steal AWS Keys and PyPI Tokens From Julia's CI Build Systems
+Content:
+<p>Attackers who breached the continuous integration systems that build and ship the Julia programming language made off with live credentials — including four AWS access keys and two PyPI publishing tokens — maintainers disclosed this week, according to The Hacker News.</p>
+<p>The exposure is a textbook example of why CI pipelines have become one of the most attractive targets in the software supply chain. Build systems routinely hold more sensitive material than the source code they compile: cloud credentials, package registry tokens, and signing keys all sit a workflow file away from anyone who can push to a repository.</p>
+<p>The most sensitive items in this case are the two PyPI tokens. A stolen publishing credential lets an attacker release packages under a trusted project's identity — the exact mechanism behind a long line of supply-chain compromises. Anyone installing a package from a trusted publisher has, in effect, no way to distinguish a legitimate release from a malicious one. That risk exists even though Julia's maintainers say their own verification checks have so far turned up no tampered artifacts.</p>
+<p>The maintainers say the access issue has been mitigated and that they do not believe end users need to take any action. That assurance is provisional, however: it rests on the project's own checks, and it could change if tampering is discovered later. Neither the root cause of the intrusion nor how long the credentials were exposed has been disclosed — a common gap in these disclosures, and one that leaves downstream users guessing at their own exposure window.</p>
+<p><strong>Mitigated, with no evidence of tampering so far</strong></p>
+<p>For now, the practical risk to Julia users appears low. The project has rotated or revoked the affected credentials, and its artifact-integrity checks have not flagged anything suspicious. But "no evidence of tampering" is not the same as "evidence of no tampering," and the distinction matters for anyone building on top of the language.</p>
+<p><strong>Why CI secrets remain the soft underbelly</strong></p>
+<p>Julia is hardly the first project to land here. Codecov's build step was compromised in 2021, in an incident reported at the time to have exposed credentials for thousands of downstream customers. GitHub Actions workflows and Travis CI configurations have similarly been abused to siphon secrets, because a single over-scoped token can turn a CI job into an exfiltration channel. The pattern is consistent: CI infrastructure inherits trust from the code it builds, and it is audited far less carefully than the code itself.</p>
+<p><strong>What it means for developers</strong></p>
+<p>The actionable takeaways are straightforward, and they apply well beyond the Julia community — including teams in Hong Kong and elsewhere running GitHub Actions or self-hosted runners at scale:</p>
+<ul>
+<li><strong>Audit where your secrets live.</strong> Enumerate every credential referenced in workflow files, environment variables, and runner configurations — including inherited or organization-level secrets that may have been forgotten.</li>
+<li><strong>Rotate on a schedule, not just on incident.</strong> Long-lived AWS keys and registry tokens should be treated as perishable. Short-lived, automatically rotated credentials dramatically shrink the window a stolen key is useful.</li>
+<li><strong>Scope to least privilege.</strong> A PyPI token used only to publish one package should not have account-wide rights. AWS keys should be restricted to the exact IAM actions a workflow needs.</li>
+<li><strong>Treat publishing credentials like code-signing keys.</strong> If a secret can push artifacts to users, it belongs in the same protection category as a signing key: hardware-backed storage where possible, minimal human access, and full audit logging.</li>
+<li><strong>Verify what you ship.</strong> Pin dependencies, check provenance where available, and monitor for unexpected releases from your own accounts.</li>
+</ul>
+<p>CI configuration is production infrastructure. The Julia breach is a reminder that the pipeline deserves the same scrutiny as the application it delivers.</p>
+<hr>
+<p>據 The Hacker News 報導，入侵用於 build 及發佈 Julia 程式語言的持續整合（continuous integration）系統的攻擊者，成功竊取了有效憑證——包括四組 AWS access key 及兩個 PyPI 發佈令牌，專案維護者於本週披露此事。</p>
+<p>此次洩露是教科書式的案例，說明為何 CI pipeline 已成為軟件供應鏈中最受矚目的攻擊目標之一。build 系統所保存的敏感資料，往往比其編譯的源代碼更多：雲端憑證、package registry 令牌及簽署密鑰，距離任何能夠向 repository 推送代碼的人，僅有一個 workflow file 之遙。</p>
+<p>本案中最敏感的項目是兩個 PyPI 令牌。被竊取的發佈憑證可讓攻擊者以可信專案的身份發佈 package——這正是一連串供應鏈入侵事件背後的相同機制。任何從可信發佈者安裝 package 的用戶，實際上無法區分正版發佈與惡意發佈。儘管 Julia 維護者表示，他們自身的驗證檢查至今未發現任何被竄改的 artefact，該風險依然存在。</p>
+<p>維護者表示，存取問題已獲緩解，且他們認為最終用戶無需採取任何行動。不過，這一保證只是暫時性的：它依據專案自身的檢查結果，若日後發現竄改，情況可能改變。此次入侵的根本原因，以及憑證暴露的時間長度，均未對外披露——這是此類安全披露中常見的缺口，令下游用戶無法確定自身受影響的時間範圍。</p>
+<p><strong>已緩解，目前無竄改證據</strong></p>
+<p>就目前而言，Julia 用戶面對的實際風險看似低。專案已輪換或撤銷受影響的憑證，其 artefact 完整性檢查亦未標記任何可疑之處。然而，「沒有竄改證據」並不等同於「有證據顯示沒有竄改」，這一點對任何基於該語言進行開發的人而言都很重要。</p>
+<p><strong>為何 CI secrets 始終是最薄弱環節</strong></p>
+<p>Julia 並非第一個陷入此境地的專案。Codecov 的 build step 於 2021 年遭入侵，當時的事故據報洩露了數千名下游客戶的憑證。GitHub Actions workflows 及 Travis CI 設定同樣曾被濫用以竊取 secrets，因為單一權限過大的 token，便可將 CI job 變成資料外洩通道。這一模式一貫如此：CI 基礎設施繼承了其所建置的代碼的信任，而其受到的審計遠不如代碼本身嚴謹。</p>
+<p><strong>對開發者意味著什麼</strong></p>
+<p>可行的建議相當直接，而且適用範圍遠超 Julia 社群——包括香港及其他地區大規模執行 GitHub Actions 或 self-hosted runner 的團隊：</p>
+<ul>
+<li><strong>審計你的 secrets 存放位置。</strong> 列舉 workflow files、環境變數及 runner 設定中引用的每一項憑證——包括可能已被遺忘的繼承憑證或組織層級 secrets。</li>
+<li><strong>定期輪換，而非只在事故後才輪換。</strong> 生命週期長的 AWS keys 及 registry tokens 應視為易過期物品。生命週期短、自動輪換的憑證，可大幅縮短被竊密鑰的可用時間範圍。</li>
+<li><strong>按最小權限設定範圍。</strong> 僅用於發佈單一 package 的 PyPI token，不應擁有整個帳號的權限。AWS keys 應限制為 workflow 所需的確切 IAM actions。</li>
+<li><strong>將發佈憑證視為 code-signing keys。</strong> 若某個 secret 能夠向用戶推送 artefacts，它便應歸入與簽署密鑰相同的保護類別：盡可能使用硬件支援的儲存、限制人為存取，並啟用完整的 audit logging。</li>
+<li><strong>驗證你發佈的內容。</strong> 固定（pin）依賴項，在可行處檢查 provenance，並監控自身帳號是否出現預期之外的發佈。</li>
+</ul>
+<p>CI 設定就是 production 基礎設施。Julia 遭入侵一事提醒我們，pipeline 值得與它所交付的應用程式同等程度的審視。</p>
+<p><a href="https://thehackernews.com/2026/12/hackers-breach-julia-programming.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
