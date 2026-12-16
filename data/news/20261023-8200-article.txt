@@ -1,0 +1,54 @@
+Date: 2026-10-23 12:12:00
+Author: HKLUG Team
+Title: Pillow Passes Filenames to Ghostscript Unchecked, Enabling Command Execution
+Content:
+<p>```</p>
+<h3>Pillow Passes Filenames to Ghostscript Unchecked, Enabling Command Execution</h3>
+<p>A critical flaw in Pillow, Python's most widely used image library, allows an attacker to run operating system commands on a host simply by controlling the name of a file the library is asked to open, according to The Hacker News, which disclosed the issue on 19 October. Tracked as CVE-2026-112900, the bug sits in Pillow's handling of Encapsulated PostScript (EPS) images: rather than decoding them itself, the library hands the file's name to Ghostscript without validating it first.</p>
+<p><strong>What to do first:</strong> track down every place your stack pulls in Pillow, confirm the affected version range against the official CVE record for CVE-2026-112900, and upgrade to the patched release. Where an immediate upgrade is not possible, disable EPS handling or isolate the processes that decode images. Until then, treat any attacker-influenced filename as potentially hostile.</p>
+<h4>How it works</h4>
+<p>Pillow does not decode EPS images itself. It delegates the job to Ghostscript, an external program it invokes to rasterise the file into pixels, and passes the file's name through to that program without checking it first. A crafted filename can smuggle shell syntax into the invocation, turning a routine image-open call into arbitrary command execution.</p>
+<p>The vulnerability reduces to one missing check — an unvalidated string reaching a shell. That is what makes it easy to reason about and, correspondingly, easy to exploit at scale.</p>
+<h4>Why the blast radius is wide</h4>
+<p>Pillow typically arrives as a transitive dependency of higher-level packages rather than as a direct import, so plenty of teams will not realise they carry it at all. The library sits deep in ordinary Python deployments: thumbnail generators, document-processing services, machine-learning pipelines that featurise images, and web backends that accept user uploads. Any service that decodes EPS input — or accepts filenames from users, queues, or object storage keys — is potentially in scope.</p>
+<p>Shelling out to an external binary is a well-understood hazard, and this case reinforces a requirement that wrapper libraries validate every string crossing that boundary — or avoid shell invocation entirely.</p>
+<h4>What to do now</h4>
+<ol>
+<li><strong>Inventory.</strong> Enumerate direct and transitive dependencies on Pillow, including packages that pull it in indirectly.</li>
+<li><strong>Upgrade.</strong> Move to the patched release and pin it. Verify the concrete fixed version against the official CVE record for CVE-2026-112900 rather than relying on memory.</li>
+<li><strong>Contain in the interim.</strong> If you cannot patch immediately, disable EPS decoding or sandbox the worker processes that handle untrusted images.</li>
+<li><strong>Check Ghostscript.</strong> Confirm your Ghostscript installation is current; Pillow's exposure is only as bad as the program it delegates to.</li>
+</ol>
+<p>Where code changes are possible, prefer argument arrays over concatenated command strings when invoking external programs — a structural fix that keeps shell parsing out of the picture entirely.</p>
+<h4>Why it matters here</h4>
+<p>Any deployment that decodes untrusted images — including document-processing and ML pipelines common in regulated industries — should treat this as in scope.</p>
+<p>There is also a maintenance gap worth naming. Fixes only propagate where dependencies are actively refreshed. Environments that vendor dependencies, or that rebuild images infrequently, must verify they are actually running the patched version instead of assuming the fix has arrived.</p>
+<h4>The bigger picture</h4>
+<p>CVE-2026-112900 is a reminder that critical risk often hides in the most mundane plumbing — a filename passed unexamined to another program. It is also an argument for continued investment in fuzzing and maintenance funding for the unglamorous open-source libraries entire ecosystems quietly depend on.</p>
+<p><em>Source: The Hacker News, 19 October.</em></p>
+<hr>
+<p>```</p>
+<h3>Pillow 未經檢查便將檔案名稱傳予 Ghostscript，導致指令執行</h3>
+<p>據 The Hacker News 於 10 月 19 日報道，Python 最廣泛使用的圖片函式庫 Pillow 存在嚴重漏洞，攻擊者只需控制函式庫被要求開啟的檔案名稱，即可在主機上執行作業系統指令。該漏洞編號為 CVE-2026-112900，位於 Pillow 處理 Encapsulated PostScript（EPS）圖片的程式碼中：函式庫並非自行解碼，而是將檔案名稱直接交予 Ghostscript，事前並無進行任何驗證。</p>
+<p><strong>首要步驟：</strong>找出技術堆疊中所有引入 Pillow 的位置，對照 CVE-2026-112900 的官方 CVE 紀錄確認受影響的版本範圍，並升級至已修補的版本。若無法即時升級，應停用 EPS 處理功能，或將解碼圖片的程序加以隔離。在此之前，應視一切受攻擊者影響的檔案名稱為潛在惡意。</p>
+<h4>運作原理</h4>
+<p>Pillow 本身不解碼 EPS 圖片。它將此工作委託予外部程式 Ghostscript，由後者把檔案光柵化為像素，而 Pillow 會在未經檢查的情況下，將檔案名稱直接傳遞予該程式。經過精心構造的檔案名稱可將 shell 語法夾帶進指令呼叫之中，令一次例行的圖片開啟呼叫演變為任意指令執行。</p>
+<p>該漏洞的根源只有一項缺失的檢查——一個未經驗證的字串流入 shell。正因如此，漏洞容易理解，同時也極易被大規模利用。</p>
+<h4>影響範圍為何如此廣泛</h4>
+<p>Pillow 通常作為較高層級套件的傳遞依賴（transitive dependency）出現，而非直接 import，因此不少團隊根本不知道自己正在使用它。此函式庫深藏於一般 Python 部署之中：縮圖生成器、文件處理服務、將圖片轉化為特徵的機器學習 pipeline，以及接受用戶上載的網頁後端，無一不涉及。任何解碼 EPS 輸入的服務——或任何接受來自用戶、佇列或物件儲存鍵值的檔案名稱的服務——都在潛在影響範圍之內。</p>
+<p>以外部二進制程式執行 shell 指令（shelling out）已是公認的風險，是次事件進一步強化了一項要求：wrapper 函式庫必須驗證每一個跨越該邊界的字串——或者索性完全避免呼叫 shell。</p>
+<h4>現在應採取的措施</h4>
+<ol>
+<li><strong>盤點。</strong>列舉所有直接及傳遞依賴 Pillow 的套件，包括間接引入它的套件。</li>
+<li><strong>升級。</strong>升級至已修補的版本並鎖定（pin）該版本。應對照 CVE-2026-112900 的官方 CVE 紀錄核實確實的修訂版本，而非依賴記憶。</li>
+<li><strong>過渡期內先作控制。</strong>如無法即時修補，應停用 EPS 解碼，或將處理不可信圖片的 worker 程序置於 sandbox 之中。</li>
+<li><strong>檢查 Ghostscript。</strong>確認所安裝的 Ghostscript 為最新版本；Pillow 的暴露程度不會超過其所委託程式的漏洞狀況。</li>
+</ol>
+<p>如可修改程式碼，呼叫外部程式時應優先採用參數陣列（argument array）而非串接的指令字串——這是一項結構性修訂，可令 shell 解析完全不參與其中。</p>
+<h4>為何此事值得關注</h4>
+<p>任何解碼不可信圖片的部署——包括在受規管行業中常見的文件處理及 ML pipeline——都應視此漏洞為在影響範圍之內。</p>
+<p>另有一項值得點明的維護缺口。只有依賴項得到持續主動更新，修補才會傳遞至下游。自行儲存依賴項、或較少重新構建映像的環境，必須核實自己實際運行的確是已修補的版本，而非想當然認為修補已經到位。</p>
+<h4>更宏觀的圖景</h4>
+<p>CVE-2026-112900 提醒我們，嚴重風險往往藏匿於最不起眼的 plumbing 之中——例如一個未經審視便傳遞予另一程式的檔案名稱。這亦是持續投入 fuzzing 研究、以及為整個生態系統默默依賴卻毫不光鮮的 open source 函式庫提供維護經費的有力理據。</p>
+<p><em>資料來源：The Hacker News，10 月 19 日。</em></p>
+<p><a href="https://thehackernews.com/2026/10/critical-flaw-in-pythons-popular-pillow.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
