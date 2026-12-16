@@ -1,0 +1,38 @@
+Date: 2026-12-16 14:05:00
+Author: HKLUG Team
+Title: Attackers Are Chasing Privileged Accounts Through a CVSS 10.0 SAP NetWeaver Auth Bypass
+Content:
+<p>Security researchers at Onapsis say threat actors are actively exploiting a maximum-severity authentication bypass in SAP NetWeaver AS ABAP and ABAP Platform, using the flaw to reach privileged accounts on enterprise systems — a targeting pattern that makes the bug more than a routine patch-cycle footnote.</p>
+<p>The vulnerability, tracked as CVE-2026-120017 and scored at the maximum 10.0 under CVSS, is a missing-authentication flaw: unauthenticated requests can reach functionality that should demand credentials, collapsing the boundary between anonymous network access and privileged application access on affected NetWeaver stacks. SAP shipped a fix last month, according to Onapsis' findings as reported by The Hacker News.</p>
+<p>A CVSS 10.0 score signals technical severity; the focus on privileged accounts signals intent. Attackers are not simply poking at exposed ERP interfaces for opportunistic gain — the reported targeting of administrative identities suggests a deliberate effort to obtain standing privileges inside SAP environments, where an authenticated foothold typically unlocks configuration changes, data access and further movement across connected systems. The targeting pattern is the more actionable detail.</p>
+<p>Single-source discipline matters here. The exploitation claim traces to Onapsis as reported by The Hacker News; details on how Onapsis observed the activity — direct telemetry versus inference — and whether SAP or CISA have corroborated it were not fully available in the material reviewed for this article. No comment from SAP beyond the patch has been reported. Defenders should treat "actively exploited" as a strong indicator warranting immediate verification on their own estates rather than a closed case.</p>
+<p><strong>Why it matters</strong></p>
+<p>ABAP remains the common substrate for large, long-lived SAP landscapes, and internet-reachable NetWeaver instances — including development and sandbox systems carrying production-like data — are exactly the profile this class of flaw targets. Any organisation running SAP should assume its internet-facing ABAP stacks are in scope until proven otherwise, and check its own exposure rather than relying on sector-level assumptions.</p>
+<p><strong>Checklist for this week</strong></p>
+<ul>
+<li><strong>Confirm patch status.</strong> Identify every SAP NetWeaver AS ABAP and ABAP Platform instance in the estate and verify the fix for CVE-2026-120017 is applied, including staging, development and sandbox systems.</li>
+<li><strong>Inventory exposure.</strong> Check firewalls, reverse proxies and VPN policy for directly reachable NetWeaver services (ICM, HTTP/HTTPS and RFC endpoints), and remove or restrict anything that does not require public access.</li>
+<li><strong>Audit privileged accounts.</strong> Review local and dialog administrator accounts, password changes and role assignments across the period since the flaw's disclosure; look for accounts created or elevated without a matching change ticket.</li>
+<li><strong>Review authentication logs.</strong> Search ICM and application logs for unauthenticated request patterns reaching protected endpoints during the same exposure window.</li>
+<li><strong>Patch application is not incident closure.</strong> If an exposed instance was reachable, treat the exposure window as a potential compromise period and investigate rather than closing the ticket once the fix lands.</li>
+</ul>
+<p>The broader lesson for enterprise defenders is that ERP systems are now standard targets for identity-driven intrusion, not back-office leftovers. A 10.0 authentication bypass in the most widely deployed ABAP platform warrants an auditable response — with privileged-account hygiene, not just the patch, as the measure of whether the risk has actually been retired.</p>
+<p><em>Source: The Hacker News, reporting on findings from Onapsis.</em></p>
+<hr>
+<p>安全研究機構 Onapsis 表示，威脅行為者正積極利用 SAP NetWeaver AS ABAP 及 ABAP Platform 中一個最高危級別的認證繞過漏洞，藉此接觸企業系統上的特權帳戶——這種針對模式令該漏洞不再只是例行補丁週期中的一項註腳。</p>
+<p>該漏洞編號為 CVE-2026-120017，CVSS 評分為滿分 10.0，屬於遺漏認證（missing authentication）缺陷：未經認證的請求可以存取本應要求憑證的功能，令受影響的 NetWeaver 平台上匿名網絡存取與特權應用程式存取之間的界線形同虛設。根據 The Hacker News 報導的 Onapsis 研究結果，SAP 已於上月發布修補程式。</p>
+<p>CVSS 10.0 的評分反映技術上的嚴重程度；而對特權帳戶的針對則反映出攻擊者的意圖。攻擊者並非只是隨意探測已暴露的 ERP 介面以謀取偶然利益——報導中針對管理員身份的行為，顯示其蓄意在 SAP 環境內獲取長期存在的特權，因為一個已認證的立足點通常可解鎖配置修改、數據存取，以及在互聯系統之間的進一步橫向移動。這種針對模式才是更具行動參考價值的細節。</p>
+<p>在此，單一消息來源的審慎處理十分重要。有關被積極利用的說法源自 Onapsis，經 The Hacker News 報導；至於 Onapsis 如何觀察到相關活動——是直接遙測數據還是推論——以及 SAP 或 CISA 是否已予以證實，在本文所審閱的材料中並未完全披露。目前未有報道指 SAP 對補丁以外的事宜作出回應。防禦者應將「已被積極利用」視為一個強烈指標，需在自身環境中即時核實，而非視之為已成定論的案件。</p>
+<p><strong>為何重要</strong></p>
+<p>ABAP 仍是大型、長期運作的 SAP 環境的共同基礎，而可從互聯網訪問的 NetWeaver 實例——包括存有類生產數據的開發及沙盒系統——正是此類漏洞所針對的目標類型。任何營運 SAP 的機構，在未經證實之前，都應假設其面向互聯網的 ABAP 平台在攻擊範圍之內，並自行檢查實際暴露情況，而非依賴行業層面的假設。</p>
+<p><strong>本週檢查清單</strong></p>
+<ul>
+<li><strong>確認補丁狀態。</strong> 盤點環境中每一個 SAP NetWeaver AS ABAP 及 ABAP Platform 實例，核實 CVE-2026-120017 的修補程式已套用，包括預備環境、開發系統及沙盒系統。</li>
+<li><strong>盤點暴露範圍。</strong> 檢查防火牆、反向代理及 VPN 政策中可直接連線的 NetWeaver 服務（ICM、HTTP/HTTPS 及 RFC 端點），移除或限制任何不需要公開存取的項目。</li>
+<li><strong>審計特權帳戶。</strong> 檢視自漏洞披露以來期間的本機及對話式管理員帳戶、密碼更改及角色分配；留意沒有相應變更單據的建立或提權帳戶。</li>
+<li><strong>覆核認證日誌。</strong> 在同一暴露期間內，搜尋 ICM 及應用程式日誌中有關未經認證請求到達受保護端點的模式。</li>
+<li><strong>套用補丁不等於事件結案。</strong> 若某個已暴露的實例確實可被連線，應將暴露期間視為可能已被入侵的時期並展開調查，而非在補丁落實後便關閉工單。</li>
+</ul>
+<p>對企業防禦者而言，更廣泛的教訓是：ERP 系統如今已是身份驅動入侵的標準目標，而非後台部門的遺留系統。在部署最廣泛的 ABAP 平台上出現 10.0 分的認證繞過漏洞，值得作出可審計的應對——衡量風險是否真正消除的標準，是特權帳戶的管理水平，而不只是補丁本身。</p>
+<p><em>來源：The Hacker News，報導自 Onapsis 的研究結果。</em></p>
+<p><a href="https://thehackernews.com/2026/12/hackers-exploit-cvss-100-sap-netweaver.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
