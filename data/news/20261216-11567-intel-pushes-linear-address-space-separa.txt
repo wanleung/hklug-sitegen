@@ -1,0 +1,28 @@
+Date: 2026-12-16 13:33:00
+Author: HKLUG Team
+Title: Intel Pushes Linear Address Space Separation Into KVM, But Operators Face A Long Wait On LTS Kernels
+Content:
+<p>Intel's Linear Address Space Separation (LASS) security feature is rolling out to KVM in two stages, Phoronix reports: the isolation mechanism has already reached the mainline kernel, and a follow-up contribution extends its coverage to the KVM virtualization subsystem. The report presents the mainline landing and the KVM extension as successive steps on the same roadmap.</p>
+<p><strong>What LASS Actually Does</strong></p>
+<p>LASS is an address-space isolation mechanism designed to constrain how the kernel references user-mode memory. By enforcing stricter boundaries between linear address ranges, it raises the cost of techniques that rely on the kernel reaching across privilege boundaries to read or write memory it should not touch. Intel has been developing the kernel support for LASS over several years, and the feature's arrival in mainline marks the point where it becomes something distributions and downstream integrators can actually build against.</p>
+<p>The headline caveat is that LASS is opt-in and hardware-gated. It only takes effect on processors that expose the relevant capability to the kernel. Notably, the Phoronix report does not state whether any shipping Intel CPUs currently enable LASS, so operators evaluating the feature will need to confirm processor support directly rather than assume a firmware or kernel upgrade alone is sufficient.</p>
+<p><strong>What Shipped Now Versus What Is Roadmap</strong></p>
+<p>The two stages are worth separating. What has landed is LASS as a mainline kernel mechanism — the point at which downstream projects can start carrying it. What follows is the extension of that enforcement into KVM itself, where host and guest memory boundaries meet and the kernel's exposure to cross-boundary references is most consequential. Until that second stage arrives, the KVM-side protection remains roadmap rather than something operators can deploy today.</p>
+<p>Equally important is what LASS does not do. It constrains kernel-to-user memory references, but it does not address vulnerabilities in hypervisor device emulation, interrupt handling, or the configuration surface of the virtualization stack. It is one layer in a mitigation stack, not a replacement for existing isolation boundaries, and reporting that presents it as a general-purpose hypervisor hardening fix would oversell it.</p>
+<p><strong>The Adoption Gap That Matters Most</strong></p>
+<p>The practical decision point for most operators is distribution timing rather than kernel upstream status. Enterprises running long-term-support kernels may need to wait several release cycles before LASS-KVM arrives without a custom kernel build. For teams that cannot carry out-of-tree patches, that lag — not the technical design — will determine when the feature becomes a live option.</p>
+<p><strong>What Operators Should Watch</strong></p>
+<p>For teams running KVM-based private cloud and hosted-infrastructure stacks, hardware-backed isolation is worth tracking alongside upstream KVM security work: the feature's value depends entirely on the hardware and distribution channels that actually deliver it. The near-term action items are practical rather than technical — confirm whether target processors expose the LASS capability, follow the KVM extension through its remaining roadmap stages, and check when each team's distribution vendor plans to carry the feature in a supported kernel.</p>
+<hr>
+<p>據 Phoronix 報道，Intel 的線性地址空間隔離（Linear Address Space Separation，LASS）安全功能正分兩個階段推出至 KVM：該隔離機制已進入主線核心，後續的貢獻則將其覆蓋範圍擴展至 KVM 虛擬化子系統。報道將主線合入及 KVM 擴展呈現為同一路線圖上的連續步驟。</p>
+<p><strong>LASS 究竟有何作用</strong></p>
+<p>LASS 是一種地址空間隔離機制，旨在限制核心引用用戶模式記憶體的方式。透過在線性地址範圍之間實施更嚴格的邊界，它提高了依賴核心跨越權限邊界去讀取或寫入不應觸及的記憶體的技術成本。Intel 多年來一直開發 LASS 的核心支援，該功能進入主線標誌著發行版及下游整合方可據此進行實際構建的階段已經到來。</p>
+<p>最主要的注意事項是，LASS 屬於選擇性啟用功能，並受硬件限制。它僅在向核心公開相關能力的處理器上生效。值得留意的是，Phoronix 的報導並未說明目前有否任何市售 Intel 處理器啟用 LASS，因此評估該功能的 IT 管理人員需直接確認處理器支援情況，而不能假設單靠韌體或核心升級便已足夠。</p>
+<p><strong>現已推出的部分與路線圖上的部分</strong></p>
+<p>兩個階段值得加以區分。已經落地的是作為主線核心機制的 LASS——即下游項目開始承載該功能的起點。接下來是將該強制機制延伸至 KVM 本身，那裡正是主機與 guest 記憶體邊界交匯之處，核心面對跨邊界引用的風險也最為關鍵。在第二階段到來之前，KVM 側的防護仍屬路線圖項目，而非 IT 管理人員今日便可部署的能力。</p>
+<p>同樣重要的是 LASS 並不會做什麼。它限制的是核心至用戶的記憶體引用，但並未處理 hypervisor 設備模擬、中斷處理或虛擬化配置層面的漏洞。它是緩解體系中的一層，而非現有隔離邊界的替代品；若報道將其描述為通用的 hypervisor 強化修復，便是過度渲染。</p>
+<p><strong>最關鍵的採用落差</strong></p>
+<p>對多數 IT 管理人員而言，實際的決策節點是發行版的推出時間，而非核心上游狀態。運行長期支援（LTS）核心的企業，可能需要等待多個發行週期，才能在無需自行編譯核心的情況下獲得 LASS-KVM。對於無法維護樹外（out-of-tree）補丁的團隊來說，決定該功能何時成為可行選項的，將是這段時間落差，而非技術設計。</p>
+<p><strong>IT 管理人員應關注的事項</strong></p>
+<p>對於運行基於 KVM 的私有雲及託管基礎設施架構的團隊，硬件支援的隔離值得與上游 KVM 安全工作一併跟進：該功能的價值完全取決於真正能提供它的硬件及發行渠道。短期而言，應處理的事項屬實務性質而非技術性質——確認目標處理器是否公開 LASS 能力、跟進 KVM 擴展餘下的路線圖階段，以及查明各團隊的發行版供應商計劃在何時於受支援的核心中納入該功能。</p>
+<p><a href="https://www.phoronix.com/news/Intel-LASS-KVM-Virtualization" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
