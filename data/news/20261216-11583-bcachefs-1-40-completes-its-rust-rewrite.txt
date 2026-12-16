@@ -1,0 +1,26 @@
+Date: 2026-12-16 15:24:00
+Author: HKLUG Team
+Title: Bcachefs 1.40 Completes Its Rust Rewrite — But the Numbers Are Mixed
+Content:
+<p>Bcachefs 1.40, released this week, closes a long-running chapter for the Linux file-system project: the codebase is now fully written in Rust, with no C left anywhere in the tree, according to a benchmark review published by Phoronix. The milestone lands alongside a more complicated story, though — in head-to-head testing against the preceding 1.39 series, the new release posted faster random reads while turning in slower results across several sequential and mixed workloads.</p>
+<h4>A migration completed</h4>
+<p>For a file system that has spent years incrementally rewriting its core, "100% Rust" is more than a line in a changelog. It means the entire on-disk implementation, kernel-facing code, and tooling now sit under a single memory-safe language, eliminating the class of buffer overflows, use-after-free bugs, and undefined-behaviour hazards that C-based kernel code has historically attracted. For developers, it also means a more uniform contribution experience: one compiler, one borrow-checker, one set of idioms across the whole tree.</p>
+<p>Bcachefs remains an out-of-tree file system — it is not part of the mainline Linux kernel and must be built and shipped separately from a distribution's standard kernel packages. In plain terms, that means users do not get it through a normal distro update, and upstream kernel changes can break it without warning. That independence is exactly why independent benchmarking matters: there is no distro QA gate catching regressions before users do, so reviewers like Phoronix serve as the community's de facto early-warning system for regressions.</p>
+<h4>What the benchmarks show</h4>
+<p>Phoronix compared the new 1.40 series against 1.39 to gauge the practical impact of the release. Random read throughput improved — a welcome result for the latency-sensitive, small-I/O patterns common in database and virtualisation deployments. Elsewhere, though, the results went the other way: several sequential and mixed-workload tests showed 1.40 trailing its predecessor.</p>
+<p>The split outcome is not necessarily cause for alarm. A release that touches this much of a file system's internals can easily disturb tuning assumptions that were calibrated against the old code, and performance work often lands one or two cycles after a large structural change. Developers and DevOps engineers tracking the project will want to watch whether a follow-up 1.41 addresses the slower workloads, and whether the random-read gains hold up across different hardware configurations — both questions the source review leaves open and this article defers to future coverage.</p>
+<h4>Why it matters</h4>
+<p>For the broader open-source community, Bcachefs 1.40 is a concrete, measured data point in the ongoing Rust-in-the-kernel debate: a major file system has now completed a full language conversion in production code, and the trade-off is being quantified in throughput terms as well as safety terms — measurements over opinion, one benchmark at a time.</p>
+<p>For production users, the practical takeaway is more modest: the safety story has genuinely improved, but the performance picture has not settled. Pinning deployments to a specific release and re-benchmarking against your own workload before upgrading remains the prudent path.</p>
+<hr>
+<p>Bcachefs 1.40 於本週發布，為這個 Linux 檔案系統項目的一段長途劃上句號：根據 Phoronix 發布的基準測試評論，整個程式碼庫現已完全以 Rust 編寫，原始碼樹中再無任何 C 程式碼。然而，這一座標的背後伴隨著更複雜的故事——在與前一版本 1.39 系列的直接對比測試中，新版本的隨機讀取速度更快，但在多項順序及混合工作負載測試中則表現較慢。</p>
+<h4>遷移已完成</h4>
+<p>對於一個多年來逐步重寫其核心的檔案系統而言，「100% Rust」絕非 changelog 中的一行字而已。這意味著整個磁碟格式實現、核心介面程式碼及工具鏈現已統一採用單一具記憶體安全的語言，從而消除 C 核心程式碼歷來常見的緩衝區溢出、釋放後使用（use-after-free）缺陷及未定義行為（undefined behaviour）等問題。對開發者而言，這亦代表更一致的貢獻體驗：整個原始碼樹採用同一編譯器、同一 borrow checker、同一套程式編寫慣用法。</p>
+<p>Bcachefs 仍屬 out-of-tree 檔案系統——它並非 Linux 主線核心（mainline kernel）的一部分，必須與發行版的標準核心套件分開編譯及發布。換言之，用戶無法透過一般的 distro 更新取得它，而上游核心的改動亦可能隨時令其無法運作。正是這種獨立性，令獨立基準測試變得重要：並無發行版的 QA 關卡能在用戶之前捕捉效能回歸（regression），因此 Phoronix 這類評測媒體便充當社群事實上的回歸預警系統。</p>
+<h4>基準測試結果</h4>
+<p>Phoronix 將新的 1.40 系列與 1.39 作對比，以衡量此次發布的實際影響。隨機讀取吞吐量有所提升——對資料庫及虛擬化部署中常見的延遲敏感、小 I/O 模式而言，這是理想結果。但其他方面結果卻相反：多項順序及混合工作負載測試顯示 1.40 落後於前一版本。</p>
+<p>這種兩極的結果未必值得憂慮。一次觸及檔案系統大量內部件的發布，很容易擾動基於舊程式碼調校的效能假設，而效能調優工作往往在大型結構性改動之後一至兩個版本才會跟進。追蹤此項目的開發者及 DevOps 工程師，將關注後續的 1.41 是否會解決較慢的工作負載，以及隨機讀取的增幅能否在不同硬件配置下維持——這兩個問題原文評測均未有定論，本文亦留待日後報道再作探討。</p>
+<h4>重要性何在</h4>
+<p>對更廣泛的 open source 社群而言，Bcachefs 1.40 是 Rust in the kernel 爭論中一個具體而量化的資料點：一個主要檔案系統已在生產程式碼中完成全面語言轉換，其取捨正在吞吐量及安全性兩個層面同時被量化衡量——以實測取代意見，一次基準測試積累一點。</p>
+<p>對生產環境用戶而言，實際啟示則較為保守：安全性方面確已真正改善，但效能格局尚未塵埃落定。將部署版本鎖定於特定 release，並在升級前以自身工作負載重新進行基準測試，仍然是穩妥的做法。</p>
+<p><a href="https://www.phoronix.com/review/bcachefs-140" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
