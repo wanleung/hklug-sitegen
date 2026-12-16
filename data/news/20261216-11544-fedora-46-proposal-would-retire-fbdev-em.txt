@@ -1,0 +1,56 @@
+Date: 2026-12-16 07:24:00
+Author: HKLUG Team
+Title: Fedora 46 Proposal Would Retire FBDEV Emulation, Completing the Framebuffer Console's Phased Exit
+Content:
+<p>Fedora 46 is proposing to route boot messages through the Direct Rendering Manager (DRM) logging facility, replacing the FBDEV emulation layer that has so far carried framebuffer console output — a move that would complete the phased retirement of the long-standing framebuffer console (FBCON) on Fedora's default desktop and server installs.</p>
+<p>The proposal follows Fedora 45's switch to KMS Console (KMSCON) as the replacement for FBCON when driving the normal virtual terminal (VT). Where Fedora 45 still leaned on FBDEV emulation to render early boot messages, Fedora 46 would instead consume the DRM Log code directly, removing that emulation dependency from the default boot path.</p>
+<p>As a change proposal rather than a shipped feature, the plan can still be revised or deferred before the release freeze — anyone planning an upgrade should check the Fedora change proposal page for its current status before treating it as settled.</p>
+<p><strong>Why it matters beyond Fedora</strong></p>
+<p>Fedora's console stack decisions rarely stay Fedora-only. Red Hat Enterprise Linux (RHEL) inherits much of Fedora's plumbing across major release cycles, and enterprise distributions downstream of the same stack track these transitions closely. For IT teams running RHEL and its derivatives, Fedora's console roadmap is a practical bellwether: what Fedora retires first tends to surface in enterprise kernels a cycle or two later.</p>
+<p>That makes this more than a hobbyist concern. The framebuffer console is one of the last compatibility layers that guaranteed you could see <em>something</em> on screen when the graphical session failed. Its phased disappearance shrinks the early-boot compatibility surface — good for complexity, potentially painful for troubleshooting.</p>
+<p><strong>The acronyms, expanded</strong></p>
+<ul>
+<li><strong>DRM (Direct Rendering Manager):</strong> the kernel subsystem managing GPU access, display buffers, and mode setting.</li>
+<li><strong>FBDEV:</strong> the legacy framebuffer device interface, emulated on top of DRM for older consumers.</li>
+<li><strong>FBCON (Framebuffer Console):</strong> the traditional text console rendered into a framebuffer, long the default Linux console.</li>
+<li><strong>KMSCON:</strong> a userspace console that renders text via the kernel's KMS (kernel mode setting) path, replacing FBCON.</li>
+<li><strong>VT (Virtual Terminal):</strong> the kernel's virtual terminal abstraction behind <code>tty</code> devices and Ctrl+Alt+Fn switching.</li>
+</ul>
+<p><strong>Pre-upgrade checklist</strong></p>
+<p>Before moving hosts or workstations to a Fedora release with this console transition, run through these steps:</p>
+<ol>
+<li><strong>Audit your bootloader config.</strong> Inspect <code>/etc/default/grub</code> (and any generated <code>grub.cfg</code>) for <code>fbcon=</code> parameters or <code>modprobe.blacklist</code> entries targeting <code>fbcon</code>, <code>fbdev</code>, or DRM-related modules — these may become inert or actively wrong under the new default.</li>
+<li><strong>Check early-boot tooling.</strong> Verify that any scripts, monitoring agents, or KVM/serial-console workflows that scrape console output still function when messages arrive via DRM Log instead of FBDEV.</li>
+<li><strong>Confirm kernel module dependencies.</strong> Identify whether any in-tree or out-of-tree modules assume <code>fbdev</code> emulation is enabled, and test their behaviour under the new default.</li>
+<li><strong>Test the failure path explicitly.</strong> Deliberately break the graphical session on a test machine and confirm what you actually see — then document how to reach a console or the bootloader menu if the graphical session fails, including GRUB edit mode and any serial console fallback.</li>
+<li><strong>Document the new diagnostics story.</strong> With the framebuffer console going away, record where boot messages now live (<code>dmesg</code>, journal, DRM log facilities) so on-call staff are not left guessing at 3 a.m.</li>
+</ol>
+<p>The broader signal is clear: the framebuffer console's decommission is proceeding steadily, and the era of assuming a visible text console on any boot failure is ending one Fedora release at a time.</p>
+<p><em>Source: Phoronix — <a href="https://www.phoronix.com/news/Fedora-46-DRM-Log">Fedora 46 Looks To Default To DRM_Log In Place Of FBDEV Emulation For Boot Messages</a></em></p>
+<hr>
+<p>Fedora 46 提案將開機訊息改由 Direct Rendering Manager（DRM）的日誌設施處理，取代至今仍負責輸出 framebuffer console 畫面的 FBDEV 模擬層——這項舉動將完成長久以來的 framebuffer console（FBCON）在 Fedora 預設桌面及伺服器安裝上的分階段退役程序。</p>
+<p>該提案延續 Fedora 45 的做法，改用 KMS Console（KMSCON）作為驅動一般虛擬終端（VT）時取代 FBCON 的方案。Fedora 45 在渲染早期開機訊息時仍然倚賴 FBDEV 模擬，而 Fedora 46 則會直接使用 DRM Log 代碼，從預設開機路徑中移除該模擬依賴。</p>
+<p>由於這只是一項變更提案，而非已正式推出的功能，計劃在版本凍結前仍可能被修訂或推遲——計劃升級的用戶應在視為定案之前，先到 Fedora 變更提案頁面查看其最新狀態。</p>
+<p><strong>為何此事不限於 Fedora</strong></p>
+<p>Fedora 的 console 決策很少只影響 Fedora 本身。Red Hat Enterprise Linux（RHEL）在多個主要版本週期中繼承了 Fedora 的大量底層架構，而採用同一技術堆疊的下游企業發行版亦密切追蹤這些轉變。對於運行 RHEL 及其衍生版本的 IT 團隊而言，Fedora 的 console 路線圖是一個實用的風向指標：Fedora 先行淘汰的功能，往往一至兩個版本週期後便會在企業級核心中出現。</p>
+<p>這使問題不再只是業餘愛好者關注的事項。Framebuffer console 是最後一批相容層之一，保證在圖形 session 失敗時，你至少能在螢幕上看到<em>某些內容</em>。它逐步消失會縮減早期開機的相容範圍——對降低複雜度有利，但可能令除錯更為痛苦。</p>
+<p><strong>縮寫全稱</strong></p>
+<ul>
+<li><strong>DRM（Direct Rendering Manager）：</strong>管理 GPU 存取、顯示緩衝區及 mode setting 的核心子系統。</li>
+<li><strong>FBDEV：</strong>傳統的 framebuffer 裝置介面，為舊有用戶在 DRM 之上提供模擬。</li>
+<li><strong>FBCON（Framebuffer Console）：</strong>渲染至 framebuffer 的傳統文字 console，長期以來是 Linux 的預設 console。</li>
+<li><strong>KMSCON：</strong>一個使用者空間 console，透過核心的 KMS（kernel mode setting）路徑渲染文字，用以取代 FBCON。</li>
+<li><strong>VT（Virtual Terminal）：</strong>核心的虛擬終端抽象層，為 <code>tty</code> 裝置及 Ctrl+Alt+Fn 切換提供支持。</li>
+</ul>
+<p><strong>升級前檢查清單</strong></p>
+<p>在將主機或工作站遷移至採用此 console 轉變的 Fedora 版本之前，請逐項完成以下步驟：</p>
+<ol>
+<li><strong>審核 bootloader 配置。</strong>檢查 <code>/etc/default/grub</code>（以及任何產生的 <code>grub.cfg</code>），查看是否有針對 <code>fbcon</code>、<code>fbdev</code> 或 DRM 相關模組的 <code>fbcon=</code> 參數或 <code>modprobe.blacklist</code> 條目——在新的預設配置下，這些設定可能失效甚至產生反效果。</li>
+<li><strong>檢查早期開機工具。</strong>確認任何抓取 console 輸出的腳本、監控代理程式或 KVM／serial console 工作流程，在訊息改經 DRM Log 而非 FBDEV 傳遞後仍能正常運作。</li>
+<li><strong>確認核心模組依賴。</strong>查明是否有 in-tree 或 out-of-tree 模組假定 <code>fbdev</code> 模擬已啟用，並在新預設配置下測試其行為。</li>
+<li><strong>明確測試失敗路徑。</strong>刻意在測試機上令圖形 session 失敗，確認實際看到的畫面，並記錄當圖形 session 失敗時如何進入 console 或 bootloader 選單，包括 GRUB 編輯模式及任何 serial console 後備方案。</li>
+<li><strong>記錄新的診斷流程。</strong>隨著 framebuffer console 退役，記錄開機訊息現在的所在位置（<code>dmesg</code>、journal、DRM 日誌設施），以免值班人員在凌晨三時手足無措。</li>
+</ol>
+<p>整體信號已十分清晰：framebuffer console 的退役正穩步推進，「任何開機故障都必有可見文字 console」的假設，正隨著 Fedora 每個版本逐一終結。</p>
+<p><em>來源：Phoronix — <a href="https://www.phoronix.com/news/Fedora-46-DRM-Log">Fedora 46 Looks To Default To DRM_Log In Place Of FBDEV Emulation For Boot Messages</a></em></p>
+<p><a href="https://www.phoronix.com/news/Fedora-46-DRM-Log" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
