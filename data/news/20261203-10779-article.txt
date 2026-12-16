@@ -1,0 +1,47 @@
+Date: 2026-12-03 16:03:00
+Author: HKLUG Team
+Title: Rogue Device Objects Linger After Device-Code Phishing Hits 305 Entra Tenants
+Content:
+<p>```</p>
+<p>An ongoing device-code phishing campaign has registered more than 400 rogue Windows devices in Microsoft Entra ID environments belonging to 305 organizations, according to a report by BleepingComputer.</p>
+<p>Rather than stopping at credential theft, the campaign leaves behind a durable artifact in the target's directory: an attacker-controlled device object written into Microsoft Entra ID after victims complete what appears to be Microsoft's own legitimate verification flow. The credential rotates; the device object doesn't. That persistence is what makes the technique materially different from ordinary credential phishing, and what makes common remediation steps insufficient.</p>
+<h4>How the attack works</h4>
+<p>The OAuth device authorization grant — the "device code" flow — was designed for devices with limited input capability, such as smart TVs and set-top boxes. A user visits a page, enters a short code, and confirms the sign-in on a second device. In this campaign, threat actors present that same genuine Microsoft verification interface to targets, hosted on a trusted domain, and harvest the confirmation.</p>
+<p>Because the page users see is authentic, the interaction can satisfy multi-factor authentication within a session the victim believes to be legitimate. Once the flow completes, the attacker registers a device object in the victim's Entra tenant — in this wave, more than 400 such rogue devices across 305 tenants. The source report does not name a threat actor or give a campaign start date; no attribution has been reported so far.</p>
+<h4>Why it matters</h4>
+<p>The core problem is not the credential but the directory entry. The attacker-registered device persists in Entra ID even after the victim changes their password or administrators revoke sessions. Organisations whose incident response ends with credential rotation can therefore believe they have contained an intrusion while a hostile device object remains attached to a real user account.</p>
+<p>The technique also neutralises a standard line of defence. Because the phishing page renders Microsoft's own verification UI on a legitimate domain, user-awareness training — typically the first control raised against phishing — has little to catch. There is no spoofed logo, no lookalike domain, no visible anomaly for a trained employee to spot. Detection and prevention have to run through conditional access and directory hygiene instead.</p>
+<p>For IT teams, the campaign is a reminder that identity security now extends beyond passwords and tokens to the inventory of devices registered against the tenant. Rogue-device objects are auditable, but only if someone is looking for them.</p>
+<h4>Mitigation analysis</h4>
+<p>The following is our analysis rather than guidance quoted from the source report:</p>
+<ol>
+<li><strong>Deny the device-code grant type where possible.</strong> Conditional access policies can block <code>urn:ietf:params:oauth:grant-type:device_code</code>. Where business requirements prevent a blanket denial, scope the restriction to high-value accounts first — administrators, finance, and privileged roles.</li>
+<li><strong>Audit registered devices.</strong> Review device objects in Entra ID for entries that do not correspond to known hardware, focusing on recently added devices and those tied to high-privilege accounts; alerts on unexpected device registration give defenders a chance to respond while the campaign is still in progress.</li>
+<li><strong>Require compliant or approved devices.</strong> Conditional access rules that demand device compliance or mark devices as trusted raise the bar beyond a completed consent flow.</li>
+<li><strong>Revoke sessions <em>and</em> remove devices.</strong> Password resets and session revocations should be paired with deletion of attacker-registered device objects, otherwise remediation is incomplete.</li>
+</ol>
+<h4>The bigger picture</h4>
+<p>Device-code phishing shows how abuse has shifted from stealing secrets to abusing legitimate protocol flows and legitimate directory state. Every step of the attack — the verification page, the consent, the device registration — is something Microsoft designed and something an administrator would normally consider normal activity.</p>
+<p>According to BleepingComputer, the campaign is still ongoing, which means the tenant count reported here is a snapshot rather than a final tally. For identity administrators, the practical takeaway is that the device inventory in Entra ID deserves the same scrutiny as the sign-in log.</p>
+<hr>
+<p>據 BleepingComputer 一份報導指出，一場持續進行的裝置代碼釣魚攻擊，已在 305 個組織所屬的 Microsoft Entra ID 環境中，註冊了超過 400 部惡意 Windows 裝置。</p>
+<p>這場攻擊並不止於竊取憑證，更在目標的目錄中留下持久性的殘留物：當受害者完成表面上看似 Microsoft 正常驗證流程之後，一個由攻擊者控制的裝置物件便被寫入 Microsoft Entra ID。憑證可以輪換，裝置物件卻不會。正是這種持久性，令此手法與一般憑證釣魚有本質上的區別，亦令常用補救措施難以湊效。</p>
+<h4>攻擊運作方式</h4>
+<p>OAuth 裝置授權（device authorization grant），即所謂的「device code」流程，原先是為輸入功能有限的裝置而設計，例如智能電視及機頂盒。用戶瀏覽一個頁面、輸入一組簡短代碼，再於另一部裝置上確認登入。在這場攻擊中，threat actor 將同一個真實的 Microsoft 驗證介面呈現給目標，並託管於一個受信任的 domain 上，藉此收割用戶的確認操作。</p>
+<p>由於用戶看到的頁面屬真實介面，該互動可以在受害者認為合法的 session 內通過 multi-factor authentication。流程完成後，攻擊者便在受害者的 Entra 租戶中註冊一個裝置物件——在本輪攻擊中，305 個租戶內合共出現超過 400 部此類惡意裝置。原始報導並未點名任何 threat actor，亦未給出攻擊開始日期；截至目前為止未有歸因報告。</p>
+<h4>問題的嚴重性</h4>
+<p>核心問題不在憑證，而在於目錄中的記錄。由攻擊者註冊的裝置會持續存在於 Entra ID 之中，即使受害者更改密碼或管理員撤銷 session 亦然。因此，事件回應流程僅止於輪換憑證的組織，可能會誤以為已成功遏制入侵，而實際上一個敵意裝置物件仍然附著於真實用戶帳戶之上。</p>
+<p>此手法亦令一道標準防線失效。由於釣魚頁面在合法 domain 上渲染 Microsoft 自身的驗證 UI，用戶意識培訓——通常是針對釣魚最先提出的控制措施——幾乎無從發揮作用。沒有偽造的 logo，沒有仿冒 domain，也沒有可供受過訓練的員工察覺的明顯異常。檢測與預防只能改由 conditional access 及目錄衛生（directory hygiene）來執行。</p>
+<p>對 IT 團隊而言，這場攻擊提醒我們，identity security 現已超越密碼及 token 的範疇，延伸至針對該租戶註冊的裝置清單。惡意裝置物件是可以稽核的，但前提是有人主動去查找。</p>
+<h4>緩解措施分析</h4>
+<p>以下為我們的分析，並非直接引述原始報導的指引：</p>
+<ol>
+<li><strong>盡可能拒絕 device-code grant type。</strong> Conditional access 政策可以封鎖 <code>urn:ietf:params:oauth:grant-type:device_code</code>。若業務需要無法全面拒絕，應先將限制範圍聚焦於高價值帳戶——管理員、財務部門及高權限角色。</li>
+<li><strong>稽核已註冊的裝置。</strong> 檢視 Entra ID 中的裝置物件，查找與已知硬件不相符的記錄，重點放在最近新增的裝置以及與高權限帳戶相關聯的裝置；對異常裝置註冊發出警示，可讓防禦方在攻擊仍在進行時有機會作出回應。</li>
+<li><strong>要求合規或已核准的裝置。</strong> 要求裝置合規或將裝置標記為可信的 conditional access 規則，可將門檻提高至超越單純完成授權流程的水平。</li>
+<li><strong>撤銷 session <em>同時</em> 移除裝置。</strong> 重設密碼及撤銷 session 應與刪除攻擊者註冊的裝置物件同步進行，否則補救措施並不完整。</li>
+</ol>
+<h4>大局觀</h4>
+<p>Device-code 釣魚展示了濫用手法如何由竊取機密，轉向濫用正當的協議流程及正常的目錄狀態。攻擊的每一個步驟——驗證頁面、授權確認、裝置註冊——都是 Microsoft 設計的功能，亦是管理員通常會視為正常活動的操作。</p>
+<p>據 BleepingComputer 報導，該攻擊仍在持續進行，意味著此處報告的租戶數目只是一個快照，而非最終統計。對 identity 管理員而言，實際的啟示是：Entra ID 中的裝置清單值得與登入日誌同等程度的審視。</p>
+<p><a href="https://www.bleepingcomputer.com/news/security/device-code-phishing-campaign-plants-rogue-devices-in-305-entra-tenants/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
