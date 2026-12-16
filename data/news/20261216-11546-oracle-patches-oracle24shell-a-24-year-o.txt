@@ -1,0 +1,30 @@
+Date: 2026-12-16 10:00:00
+Author: HKLUG Team
+Title: Oracle Patches Oracle24Shell, a 24-Year-Old Database Flaw That Lets Strangers Run Code on the Server
+Content:
+<h3>Oracle Patches Oracle24Shell, a 24-Year-Old Database Flaw That Lets Strangers Run Code on the Server</h3>
+<p>Oracle has fixed a flaw in its database that lets an attacker with nothing more than network reachability to the database port — no account, no credentials, no login of any kind — execute operating-system commands on the server hosting the database. Security firm Xint, which discovered the bug, has dubbed it "Oracle24Shell". Oracle shipped the fix in its monthly security update on 15 December, as reported by The Hacker News.</p>
+<h4>Where the problem lives</h4>
+<p>The vulnerability sits in XML DB, a component built into Oracle Database that handles web requests and XML processing. It is enabled by default in installations, which means the attack surface exists out of the box rather than only in environments where an administrator deliberately turned something on.</p>
+<p>Because the flaw does not require authentication, it collapses the usual assumption that an unauthenticated network attacker can do little beyond probe for open ports. From there, the impact escalates all the way to arbitrary command execution on the underlying operating system — a full server compromise in practical terms.</p>
+<p>The "24-year-old" label attached to Oracle24Shell refers to the age of the affected code path, not to a disclosure timeline; it reflects Xint's framing of how long the flaw has been sitting there, not a claim about when the issue was first reported. Operators needing to confirm whether their deployment is in scope should check Oracle's official advisory and Xint's write-up, which list the affected releases and per-version patch numbers.</p>
+<h4>Why DBAs should treat this as urgent</h4>
+<p>Database administrators are the audience this story matters to most, and the reason is simple: the flaw is remotely exploitable without credentials, the affected component is on by default, and the window between disclosure and exploitation is typically measured in days once proof-of-concept code circulates. An attacker does not need to phish a DBA, steal a service account, or chain a second bug — network access to the listener is enough.</p>
+<p>Interim mitigations, for teams that cannot patch immediately: restrict network access to the database port to known hosts at the firewall or listener level, and disable XML DB where the environment does not use it. Both reduce exposure, but neither substitutes for applying Oracle's December Critical Patch Update (CPU).</p>
+<h4>The bigger picture</h4>
+<p>Oracle24Shell is a reminder that "old" and "safe" are not synonyms. A flaw can sit in a shipped-by-default component for decades without anyone looking closely enough to notice, and the same default-on posture that makes XML DB convenient makes it a standing risk for every installation that never revisited it.</p>
+<p>For Hong Kong IT teams running Oracle estates, the practical checklist is short: apply the patch, review listener access control, audit whether XML DB is actually needed, and check logs for indicators of probing. The full advisory from Oracle and Xint's technical write-up should be the next stops for anyone needing version-level detail.</p>
+<hr>
+<h3>Oracle 修補 Oracle24Shell：歷時 24 年的數據庫漏洞，讓陌生人可在伺服器上執行代碼</h3>
+<p>Oracle 已修補其數據庫中的一項漏洞。該漏洞令攻擊者只需能夠連線至數據庫 port —— 無需任何帳戶、憑證或登入方式 —— 即可在承載數據庫的伺服器上執行作業系統指令。發現此缺陷的保安公司 Xint 將其命名為「Oracle24Shell」。據 The Hacker News 報道，Oracle 已於 12 月 15 日的每月安全更新中發布修復。</p>
+<h4>問題所在</h4>
+<p>該漏洞位於 XML DB —— Oracle Database 內建的元件，負責處理 web 請求及 XML 處理。此元件在安裝時預設啟用，意即攻擊面在出廠狀態下便已存在，而非僅限於管理員刻意啟用某些功能的環境。</p>
+<p>由於該缺陷無需身份驗證，它打破了「未經驗證的網絡攻擊者只能探測開放 port」的慣常假設。由此，影響可一路升級至在底層作業系統上任意執行指令 —— 實際上等同於完全攻陷伺服器。</p>
+<p>Oracle24Shell 所標示的「24 年」是指受影響代碼路徑的年代，而非漏洞披露的時間線；這反映 Xint 對該缺陷存在多久的描述，而非有關問題首次被通報時間的聲明。需要確認自身部署是否在影響範圍之內的管理員，應查閱 Oracle 官方通告及 Xint 的技術文章，當中列明受影響的版本及各版本適用的 patch 編號。</p>
+<h4>為何 DBA 應將此事列為緊急</h4>
+<p>數據庫管理員（DBA）是這則新聞最重要的受眾，原因很簡單：該漏洞可在沒有憑證的情況下遠端利用，受影響元件屬預設啟用，而且一旦 proof-of-concept 代碼流傳，從披露到被利用的時間通常只以天計。攻擊者不需要以釣魚方式入侵 DBA、偷取 service account，或串連另一個漏洞 —— 只要能通過網絡連線至 listener 便已足夠。</p>
+<p>對於無法即時套用補丁的團隊，過渡緩解措施包括：在 firewall 或 listener 層面限制數據庫 port 的網絡存取，只允許已知主機連線；以及在環境不使用 XML DB 的情況下將其停用。兩者均可降低風險暴露，但都不能取代套用 Oracle 12 月關鍵補丁更新（Critical Patch Update，CPU）。</p>
+<h4>更宏觀的視角</h4>
+<p>Oracle24Shell 提醒我們，「舊」與「安全」並非同義詞。一個缺陷可以在預設啟用的元件中存在數十年，而無人仔細檢視至足以發現它；同樣令 XML DB 方便易用的預設啟用設定，也令它成為每個從未重新檢視過的安裝環境的長期風險。</p>
+<p>對香港維護 Oracle 環境的 IT 團隊而言，實際的操作清單很短：套用補丁、檢視 listener 存取控制、審核 XML DB 是否確實需要，以及檢查日誌中有無探測跡象。需要版本層級細節的人，下一步應查閱 Oracle 完整通告及 Xint 的技術文章。</p>
+<p><a href="https://thehackernews.com/2026/12/24-year-old-oracle24shell-database-flaw.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
