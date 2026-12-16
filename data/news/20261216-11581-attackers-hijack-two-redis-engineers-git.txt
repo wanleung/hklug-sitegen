@@ -1,0 +1,46 @@
+Date: 2026-12-16 15:32:00
+Author: HKLUG Team
+Title: Attackers Hijack Two Redis Engineers' GitHub Accounts, Targeting Linux Signing Key
+Content:
+<p>An attacker who took over two Redis engineers' GitHub accounts was able to push secret-dumping workflows into nine of the project's repositories, with at least two of those jobs probing the part of the build pipeline that holds the key used to sign Redis's Linux packages, according to an analysis by two security firms, per The Hacker News. No source-code flaw was needed — the intrusion ran on write access to developer accounts that could modify automation.</p>
+<h5>What happened</h5>
+<p>The compromised accounts were used to insert secret-dumping workflows — automated jobs designed to harvest credentials from the repositories' build environments — across nine Redis repositories. Two of those workflows reached for the section of Redis's build system that stores the signing key used to cryptographically sign the project's Linux packages.</p>
+<p>That is where the confirmed facts end. Whether the attacker actually extracted any secrets, including the signing key, has not been established. No tampered software release has been found, Redis has announced no compromised package, and the investigation is ongoing. The unresolved exfiltration question is the core of the story: a supply-chain intrusion that reached the doorstep of a signing key without confirmed crossing.</p>
+<p>The weakest link here was never Redis's source code. GitHub Actions workflows, once inserted, run with access to repository secrets — so an account with write access to automation is a direct route into the build pipeline.</p>
+<h5>Why it matters</h5>
+<p>Package-signing keys sit at the root of the update chain for open-source software distributed through Linux package repositories. An attacker who obtains such a key can sign malicious updates that victims' systems will accept as legitimate, turning a routine patch cycle into a distribution channel for compromise — with no warning signs at the receiving end.</p>
+<p>Redis is among the most widely deployed data stores in modern infrastructure. Organisations in Hong Kong running self-hosted Redis or internal package mirrors depend on the same single-key trust chain, and the account-hygiene lesson applies regardless of location.</p>
+<h5>What remains unknown</h5>
+<p>Whether any secrets — including the Linux package-signing key — were actually exfiltrated remains unresolved, and no downstream consumer has been identified as having received a tampered package. How the two engineers' accounts were compromised is also unknown: phishing, session-token theft, and credential stuffing are common vectors, but no method has been confirmed.</p>
+<h5>What teams should check</h5>
+<p>The incident is a useful prompt for DevOps and security teams to audit their own posture:</p>
+<ol>
+<li><strong>GitHub token hygiene and 2FA</strong> — Review personal access tokens, deploy keys, and fine-grained permissions across your organisation. Enforce two-factor authentication and consider hardware security keys for accounts with write access to critical repositories.</li>
+<li><strong>Workflow review</strong> — Audit GitHub Actions workflows (and equivalent CI jobs) for unexpected additions, especially jobs that access secrets. Restrict <code>pull_request_target</code>-style triggers and pin third-party actions to commit SHAs.</li>
+<li><strong>Signing-key protection</strong> — Keep signing keys out of CI environments where possible, use hardware-backed or cloud KMS storage, enforce separation of duties between code committers and key holders, and be prepared to rotate keys on suspicion of exposure.</li>
+<li><strong>Release provenance</strong> — Adopt SLSA build provenance or sigstore-based signing so consumers can verify not just that a package is signed, but how and where it was built.</li>
+<li><strong>Release monitoring</strong> — Subscribe to upstream security advisories and monitor your package mirrors for unexpected version or checksum changes.</li>
+</ol>
+<p>No tampered Redis release has been confirmed, and the investigation continues. But the lesson stands: the path to a signing key increasingly runs through developer accounts, and the controls protecting those accounts are the first line of defence for the entire supply chain.</p>
+<hr>
+<p>據 The Hacker News 報道，兩家保安公司分析指出，一名攻佔了兩名 Redis 工程師 GitHub 帳戶的攻擊者，得以將竊取密鑰（secret-dumping）的 workflow 推送至該專案的九個 repository，其中至少兩個 workflow 探測了 build pipeline 中儲存 Redis Linux 套件簽署密鑰的部分。事件並不需要任何原始碼漏洞——入侵是利用對可修改自動化腳本的開發者帳戶的寫入權限而展開的。</p>
+<h5>事件經過</h5>
+<p>遭入侵的帳戶被用來在九個 Redis repository 中插入竊取密鑰的 workflow——這些自動化任務旨在從 repository 的 build 環境中收割憑證。其中兩個 workflow 觸及了 Redis build system 中儲存用於對專案 Linux 套件進行密碼學簽署的簽署密鑰的區域。</p>
+<p>已確認的事實到此為止。攻擊者是否真的提取了任何密鑰（包括簽署密鑰）尚未確定。目前未發現任何遭篡改的軟件版本，Redis 亦未公布有受污染的套件，調查仍在進行中。未解決的資料外洩問題正是整件事的核心：一次供應鏈入侵已抵達簽署密鑰的門口，卻未獲確認是否越門而入。</p>
+<p>此處最薄弱的一環從來不是 Redis 的原始碼。GitHub Actions workflow 一旦被插入，便會在擁有 repository secrets 存取權限的情況下運行——因此，一個對自動化腳本擁有寫入權限的帳戶，就是直通 build pipeline 的通道。</p>
+<h5>重要性何在</h5>
+<p>套件簽署密鑰是透過 Linux 套件倉庫分發的開源軟件更新鏈的根基。取得此類密鑰的攻擊者，可以簽署惡意更新，令受害者的系統誤信為合法套件，將例行的修補更新流程轉變為入侵的分銷渠道——而接收端不會出現任何警示跡象。</p>
+<p>Redis 是現代基礎設施中部署最廣泛的資料儲存系統之一。在香港營運自架 Redis 或內部套件鏡像（mirror）的機構，依賴的是同一條單一密鑰的信任鏈，而帳戶管理的教訓則不因地域而有別。</p>
+<h5>仍未釐清的事項</h5>
+<p>任何密鑰（包括 Linux 套件簽署密鑰）是否真的遭到外洩，至今仍未釐清，亦未確認有任何下游用戶接收過被篡改的套件。兩名工程師的帳戶是如何被入侵的同樣成謎：釣魚電郵、session token 盜取及 credential stuffing 都是常見攻擊手法，但至今未有方法獲得確認。</p>
+<h5>團隊應檢查的事項</h5>
+<p>是次事件為 DevOps 及保安團隊提供了一個檢視自身防護狀況的契機：</p>
+<ol>
+<li><strong>GitHub token 管理及 2FA</strong> —— 檢視整個組織的 personal access tokens、deploy keys 及細緻權限設定。強制執行雙重認證（2FA），並考慮為擁有關鍵 repository 寫入權限的帳戶使用硬件保安密鑰。</li>
+<li><strong>Workflow 審核</strong> —— 審計 GitHub Actions workflows（及其他同等 CI 任務），留意是否有意外新增的項目，尤其是存取 secrets 的任務。限制 <code>pull_request_target</code> 類型的觸發器，並將第三方 actions 固定至 commit SHA。</li>
+<li><strong>簽署密鑰保護</strong> —— 盡可能將簽署密鑰排除於 CI 環境之外，使用硬件支援或雲端 KMS 儲存，強制執行提交代碼者與密鑰保管者之間的職責分離，並在懷疑密鑰已洩露時準備好輪換（rotate）密鑰。</li>
+<li><strong>發布溯源</strong> —— 採用 SLSA build provenance 或基於 sigstore 的簽署機制，讓用戶不僅能驗證套件是否已簽署，更能驗證其如何及在何處建置。</li>
+<li><strong>發布監控</strong> —— 訂閱上游保安公告，並監控自身套件鏡像是否出現非預期的版本或 checksum 變更。</li>
+</ol>
+<p>目前未確認有任何遭篡改的 Redis 版本，調查仍在繼續。但教訓依然成立：通往簽署密鑰的路徑正越來越依賴開發者帳戶，而保護這些帳戶的機制，正是整條供應鏈的第一道防線。</p>
+<p><a href="https://thehackernews.com/2026/12/two-redis-engineers-github-accounts.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
