@@ -1,0 +1,37 @@
+Date: 2026-12-16 17:25:00
+Author: HKLUG Team
+Title: Firmware-level wiper RandReaper erases drives behind a fake CHKDSK screen
+Content:
+<p>A destructive attack against an Israeli company leaned on an unusually mundane-looking disguise: a Rust-based UEFI wiper named <strong>RandReaper</strong> that erases fixed and removable drives while presenting itself to the user as a routine Windows CHKDSK operation, BleepingComputer reported.</p>
+<p>The technique works precisely because the deception only has to survive a few minutes. Data destruction is a one-way operation — by the time an operator or helpdesk technician looks twice at the screen, the targeted partitions are already gone. A superficially convincing imitation of a familiar disk-check prompt is all the attacker needs to buy that window.</p>
+<p><strong>Why the firmware layer changes the recovery calculus</strong></p>
+<p>What lifts RandReaper beyond a conventional wiper is where it executes. Running from the UEFI/ESP layer places the payload below the operating system, which inverts the standard incident response sequence. Conventional recovery assumes a trustworthy storage stack beneath the OS: reimage the machine, restore from backup, rebuild, scan from clean media. With firmware persistence in play, that sequence can fail outright — the payload re-wipes the new installation before it ever reaches a usable state.</p>
+<p>Practitioners therefore need to verify firmware and ESP integrity, and reflash where necessary, <em>before</em> rebuilding volumes. Recovering an OS image onto a machine whose firmware has not been validated is, in effect, handing the adversary a second pass.</p>
+<p>The attack also reaches past the internal disk. Removable media attached at the time of detonation is in scope, which invalidates the common assumption that a USB stick or external disk is automatically "offline" and therefore safe. Backup media must be physically separated from the affected estate, and its integrity re-verified before it is trusted for a restore.</p>
+<p><strong>Where this sits in the wider firmware threat picture</strong></p>
+<p>RandReaper is not the first malware to take up residence in firmware, but it sharpens the trajectory. Earlier in-the-wild UEFI threats — the LoJax implant, the CosmicStrand rootkit, and the BlackLotus bootkit that defeated Secure Boot protections — were largely built for access and endurance: maintaining a foothold that survives OS-level remediation. RandReaper's distinguishing feature is pure destructive intent, paired with the same two properties that make firmware residency valuable — endurance, because it survives disk wipes, and brevity, because a few minutes of deception is enough.</p>
+<p>Its Rust implementation matters too. Signatures and indicators tuned to older C/C++ wiper families will not port cleanly to a differently built binary, which reinforces the case that behaviour-based detection is the durable approach rather than indicator matching.</p>
+<p><strong>Defenders: detect the behaviour, not the prompt</strong></p>
+<p>RandReaper ultimately exploits habit rather than a software vulnerability, so user awareness training alone is unlikely to stop a fake CHKDSK prompt. Detection needs to target the underlying behaviour instead: unexpected writes to EFI system partitions, mass deletion spanning both fixed and removable volumes, and disk-check activity that appears without a corresponding filesystem fault or a user-initiated scan.</p>
+<p>Teams should also deploy firmware-integrity monitoring at boot, revisit Secure Boot and firmware-update policies, and take inventory of which systems can boot from or write to UEFI-controlled storage. Reflash procedures should be documented — and rehearsed, because an untested recovery path tends to fail under pressure.</p>
+<p><strong>The practical takeaway for Hong Kong and regional enterprises</strong></p>
+<p>For Hong Kong and regional teams, the lesson is to treat firmware verification as a first-class component of incident response playbooks rather than an afterthought reserved for exotic cases. That means a reflash step sequenced ahead of volume rebuilds, backup-isolation policies that treat attached removable media as part of the blast radius rather than outside it, and periodic confirmation that the recovery chain holds at its lowest layer.</p>
+<p>BleepingComputer's disclosure is a useful reminder that the recovery chain is only as strong as its lowest layer.</p>
+<p><strong>Source:</strong> <a href="https://www.bleepingcomputer.com/news/security/randreaper-uefi-data-wiper-poses-as-windows-chkdsk-while-erasing-drives/">BleepingComputer</a></p>
+<hr>
+<p>針對一家以色列公司的破壞性攻擊，採用了極為尋常的偽裝手法：一款以 Rust 編寫的 UEFI wiper，名為 <strong>RandReaper</strong>。它會在抹除固定及可移除磁碟的同時，向用戶展示一個看似例行的 Windows CHKDSK 磁碟檢查畫面。BleepingComputer 報道指，該技術之所以奏效，正正因為欺騙只需維持幾分鐘。資料銷毀是單向操作——當操作員或服務台技術人員留意到畫面不妥時，目標分割區早已消失。一個表面看來可信、模仿用戶熟悉的磁碟檢查提示的畫面，足以為攻擊者爭取所需時間。</p>
+<p><strong>為何韌體層會改變復原方程式</strong></p>
+<p>令 RandReaper 超越一般 wiper 的關鍵，在於它執行的位置。從 UEFI/ESP 層運行，令惡意負載處於作業系統之下，從而顛覆了標準的事件應變次序。傳統復原假設作業系統之下有可信的儲存堆疊：重新安裝系統、從備份還原、重建、再以乾淨媒體掃描。但當韌體持久化（firmware persistence）存在時，整個次序可能徹底失效——負載會在新安裝系統尚未可用之前，再次將其抹除。</p>
+<p>因此，實務人員必須<em>在</em>重建磁碟區之前，先驗證韌體及 ESP 的完整性，必要時重新燒錄（reflash）。將作業系統映像還原到一部韌體未經驗證的機器，等同於讓對手有第二次機會。</p>
+<p>攻擊的影響亦不限於內部磁碟。引爆時連接的可移除媒體同樣在攻擊範圍之內，這令「USB 手指或外置磁碟自動屬於『離線』因此安全」這一常見假設不再成立。備份媒體必須與受影響的資產實體分隔，並在信任其作還原用途之前重新驗證其完整性。</p>
+<p><strong>此事件在整體韌體威脅版圖中的位置</strong></p>
+<p>RandReaper 並非第一個棲身於韌體的惡意軟件，但它令這一趨勢更加清晰。早期的實戰 UEFI 威脅——LoJax 植入程序、CosmicStrand rootkit，以及擊破 Secure Boot 防護的 BlackLotus bootkit——主要為了取得存取權限及持久性：建立一個可逃過作業系統層面清除的立足點。RandReaper 的與別不同之處在於純粹的破壞意圖，配合同樣令韌體棲身具有價值的兩項特性——持久性，因為它可逃過磁碟抹除；以及短暫性，因為幾分鐘的欺騙已綽綽有餘。</p>
+<p>其 Rust 實作同樣重要。針對舊有 C/C++ wiper 家族調校的 signatures 及 indicators，無法直接套用到以不同方式建構的 binary，這進一步支持以行為為基礎（behaviour-based detection）的檢測才是長遠有效的方法，而非單靠 indicator 比對。</p>
+<p><strong>防守方：應檢測行為，而非提示畫面</strong></p>
+<p>RandReaper 最終利用的是用戶習慣，而非軟件漏洞，因此僅靠用戶意識培訓難以阻止假的 CHKDSK 提示。檢測應針對底層行為：不尋常地寫入 EFI system partitions、同時涉及固定及可移除磁碟區的大規模刪除，以及在沒有相應檔案系統故障或用戶主動發起的情況下出現的磁碟檢查活動。</p>
+<p>團隊亦應在開機時部署韌體完整性監控，檢視 Secure Boot 及韌體更新政策，並盤點哪些系統可從 UEFI 管理的儲存裝置開機或向其寫入。重新燒錄程序應以文件明確記錄——並加以演練，因為未經測試的復原路徑往往在壓力下失效。</p>
+<p><strong>對香港及區域企業的實際啟示</strong></p>
+<p>對香港及區域團隊而言，教訓是應將韌體驗證視為事件應變手冊的一級組成部分，而非只留給特殊個案的事後補充。這意味著重新燒錄步驟應排在磁碟區重建之前；備份隔離政策應將已連接的可移除媒體納入爆炸半徑之內，而非視為範圍以外；並定期確認復原鏈在最底層依然穩固。</p>
+<p>BleepingComputer 的披露是一個有用的提醒：復原鏈的強度，取決於其最弱的一環。</p>
+<p><strong>來源：</strong> <a href="https://www.bleepingcomputer.com/news/security/randreaper-uefi-data-wiper-poses-as-windows-chkdsk-while-erasing-drives/">BleepingComputer</a></p>
+<p><a href="https://www.bleepingcomputer.com/news/security/randreaper-uefi-data-wiper-poses-as-windows-chkdsk-while-erasing-drives/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
