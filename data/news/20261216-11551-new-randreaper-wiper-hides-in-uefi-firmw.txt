@@ -1,0 +1,42 @@
+Date: 2026-12-16 09:36:00
+Author: HKLUG Team
+Title: New RandReaper Wiper Hides in UEFI Firmware, Surviving the Disk Rebuilds Defenders Rely On
+Content:
+<p>A newly documented UEFI wiper called RandReaper is targeting an Israeli company with defence-industry connections, according to research from ESET summarised by The Hacker News. What makes the malware notable is not who is behind it, but where it lives: by embedding itself in firmware below the operating system, RandReaper attacks the core assumption that most recovery playbooks are built on — that reimaging a disk restores a trustworthy machine.</p>
+<h4>What the malware does</h4>
+<p>According to ESET, the observed target was an Israeli construction and device manufacturing company with ties to the defence sector. The attackers deployed RandReaper, a wiper written in Rust, with the explicit aim of rendering affected systems inoperable and destroying data stored on disk.</p>
+<p>Because the payload resides in the UEFI layer rather than on the filesystem alone, standard remediation may prove insufficient. A wiped or reinstalled operating system does not by itself clear firmware-resident code: an attacker with persistence at that level can, in principle, survive the very rebuild that administrators rely on to close an incident. That is the mechanical heart of this story, and it is why firmware-layer threats deserve more attention from incident response teams than they typically receive.</p>
+<h4>Background: a familiar geopolitical pattern</h4>
+<p>The campaign sits within a long-running pattern of destructive operations linked to Iran-aligned activity against Israeli organisations, a context The Hacker News notes in its coverage. Attribution, however, remains deliberately open — ESET has not named a specific threat group, and the operational details matter more than the geopolitics for defenders.</p>
+<h4>Where Rust fits</h4>
+<p>RandReaper's use of Rust is a secondary but telling detail. The language has steadily moved from systems programming into malware development, offering cross-platform compilation and memory safety features that can reduce developer effort and complicate detection. It is part of a wider tooling trend — lower barriers to building offensive software — rather than a distinguishing feature of this incident.</p>
+<h4>What defenders should do</h4>
+<p>The practical mitigations are well established, but only if they are actually implemented:</p>
+<ul>
+<li><strong>Enable and correctly configure Secure Boot.</strong> It is the primary control against unauthorised firmware-level code execution, but only when enabled, enforcing, and paired with appropriate keys and policy — a checkbox in a build sheet is not the same as an enforced control.</li>
+<li><strong>Turn on firmware tamper detection and integrity monitoring.</strong> Endpoint and management tooling that can flag unexpected firmware modifications closes a blind spot most disk-focused monitoring leaves open.</li>
+<li><strong>Keep UEFI firmware updated.</strong> Vendor updates frequently address precisely the class of vulnerability and abuse that firmware wipers depend on.</li>
+<li><strong>Plan for offline recovery and firmware reflash.</strong> Where a firmware-resident wiper is suspected, reimaging the disk alone may be inadequate; recovery procedures should include reflashing UEFI firmware from trusted, offline media before a system is returned to service.</li>
+</ul>
+<p>For IT teams, the takeaway is straightforward: recovery plans that assume the disk is the outer boundary of an incident need revisiting. RandReaper is a reminder that at the firmware layer, "rebuild and restore" is only as trustworthy as the firmware underneath it.</p>
+<p><em>Source: ESET research, as reported by The Hacker News.</em></p>
+<hr>
+<p>據 ESET 的研究（由 The Hacker News 總結報道）指出，一個名為 RandReaper 的新型 UEFI 摧毀式惡意軟件正針對一間與國防工業有關聯的以色列公司。這款惡意軟件值得注意之處不在於其幕後主使者，而在於它的藏身之所：透過將自己嵌入操作系統以下的固件層，RandReaper 攻擊的是大多數復原流程所依據的核心假設——重新映像磁碟即可恢復一台可信的機器。</p>
+<h4>惡意軟件的運作方式</h4>
+<p>據 ESET 表示，被觀察到的目標是一間與國防部門有聯繫的以色列建築及設備製造公司。攻擊者部署了以 Rust 編寫的摧毀式惡意軟件 RandReaper，明確目標是令受影響系統無法運作，並摧毀儲存在磁碟上的數據。</p>
+<p>由於其有效載荷（payload）駐留在 UEFI 層而非僅在檔案系統上，標準補救措施可能不足夠。擦除或重新安裝操作系統本身並不能清除駐留在固件中的代碼：在該層級擁有持久化能力的攻擊者，原則上可以熬過管理員用以處理事故的整個重建過程。這是本事件的技術核心，也是為何固件層威脅理應獲得事件響應團隊比現時更多的關注。</p>
+<h4>背景：熟悉的地緣政治模式</h4>
+<p>此次攻擊行動屬於一項長期模式的一部分，即與伊朗有關聯的活動對以色列組織實施的破壞性行動，The Hacker News 在報道中指出了這一背景。然而，歸因（attribution）仍刻意保持開放——ESET 並未指名特定威脅組織，對防禦者而言，操作細節比地緣政治更為重要。</p>
+<h4>Rust 的角色</h4>
+<p>RandReaper 採用 Rust 是一個次要但具啟發性的細節。這種語言已逐步從系統編程領域進入惡意軟件開發，提供跨平台編譯及記憶體安全特性，可減少開發者的工作量並增加偵測難度。它是更廣泛工具趨勢的一部分——降低建置攻擊性軟件的門檻——而非本次事件的獨特特徵。</p>
+<h4>防禦者應採取的措施</h4>
+<p>實際的緩解措施早已確立，但前提是必須真正落實：</p>
+<ul>
+<li><strong>啟用並正確配置 Secure Boot。</strong> 這是防範未經授權的固件層代碼執行的主要控制手段，但只有在啟用、強制執行並配合適當密鑰及政策時才有效——build 清單上的一個勾選方塊並不等同於一項被強制執行的控制。</li>
+<li><strong>開啟固件篡改偵測及完整性監控。</strong> 能標示意外固件修改的端點及管理工具，可填補大多數以磁碟為中心的監控所遺留的盲點。</li>
+<li><strong>保持 UEFI 固件更新。</strong> 供應商的更新往往正是針對摧毀式固件惡意軟件所依賴的漏洞及濫用類別。</li>
+<li><strong>制定離線復原及固件重刷計劃。</strong> 當懷疑存在駐留在固件中的摧毀式惡意軟件時，僅重新映像磁碟可能不足夠；復原程序應包括在系統恢復運作前，從可信的離線介質重刷 UEFI 固件。</li>
+</ul>
+<p>對 IT 團隊而言，結論很直接：假設磁碟是事故外部邊界的復原計劃需要重新審視。RandReaper 提醒我們，在固件層面上，「重建及還原」的可信程度，取決於其下的固件是否可信。</p>
+<p><em>資料來源：ESET 研究，經 The Hacker News 報道。</em></p>
+<p><a href="https://thehackernews.com/2026/12/new-randreaper-uefi-wiper-targets.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
