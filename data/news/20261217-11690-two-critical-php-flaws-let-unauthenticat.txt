@@ -1,0 +1,56 @@
+Date: 2026-12-17 19:27:00
+Author: HKLUG Team
+Title: Two critical PHP flaws let unauthenticated attackers run code on Apache servers
+Content:
+<p>The PHP development team has shipped security updates covering multiple vulnerabilities, two of which are rated critical and allow unauthenticated attackers to remotely execute code on Apache web servers running the embedded mod_php module, according to BleepingComputer.</p>
+<p>Neither flaw requires credentials. An attacker needs only the ability to reach the web server over HTTP — no login, no API key, no user interaction. That combination of pre-authentication access and remote code execution is why these updates should be treated as an emergency patch cycle rather than routine maintenance.</p>
+<h4>Why the deployment model matters</h4>
+<p>The severity here is tightly coupled to how PHP is deployed. Under mod_php, the PHP interpreter runs <strong>inside the Apache worker process itself</strong>. There is no separate, sandboxed FastCGI pool absorbing requests — a compromise of the interpreter is a compromise of the web server process, with whatever file-system and network privileges that account holds.</p>
+<p>That is a materially different blast radius from a PHP-FPM setup, where execution is confined to a separate pool and a request-level failure does not automatically hand over the Apache process. This contrast is analysis rather than something stated in the source report, but it is the practical reason administrators running mod_php — including dense shared-hosting environments such as Hong Kong's — face a wider exposure: one exploited request can affect every site served by that worker.</p>
+<p>The pre-auth trigger compounds it. Vulnerabilities that require an authenticated session sit far down most attacker priority lists; ones that do not get scanned for almost immediately once public proof-of-concept code appears. Administrators should assume internet-facing mod_php servers are already being probed.</p>
+<h4>Am I affected?</h4>
+<p>Run this checklist before anything else:</p>
+<ol>
+<li><strong>Identify your SAPI.</strong> <code>php -i | grep "Server API"</code> — if it reports "Apache 2.0 Handler", you are running mod_php and are in scope for this advisory.</li>
+<li><strong>Check your version.</strong> <code>php -v</code>. Compare it against the affected version ranges published in PHP's official security advisory — the authoritative source for exact CVE identifiers, affected branches and fixed release numbers.</li>
+<li><strong>Check for EOL branches.</strong> Installations still on PHP 5.x or 7.x receive no security fixes at all. For those, patching means planning a migration to a supported branch, not waiting for a point release.</li>
+<li><strong>Check your front-end exposure.</strong> Any reverse proxy, WAF or CDN in front of the server reduces — but does not eliminate — exposure while a fix is pending.</li>
+</ol>
+<h4>Patching steps</h4>
+<ol>
+<li><strong>Back up</strong> your current PHP packages and configuration (<code>php.ini</code>, any Apache PHP module configuration).</li>
+<li><strong>Upgrade</strong> to the fixed version for your branch from your distribution's security repository — for example via <code>apt upgrade php*</code> on Debian/Ubuntu or <code>dnf update php*</code> on RHEL-family systems. Do not compile from source mid-incident unless you have no alternative; distro packages carry the relevant backports.</li>
+<li><strong>Restart Apache</strong> (<code>systemctl restart apache2</code> or <code>systemctl restart httpd</code>) — mod_php loads into the Apache process, so a reload is not sufficient to clear the vulnerable code.</li>
+<li><strong>Verify</strong> with <code>php -v</code> that the reported version matches the fixed release named in the advisory, and re-check that your applications still behave correctly — PHP minor-version jumps occasionally alter default behaviour.</li>
+</ol>
+<h4>What to watch for</h4>
+<p>The source report does not indicate public exploitation at the time of writing, but that status can change quickly. Teams that cannot patch immediately should at minimum inventory their mod_php estate, restrict direct exposure where possible, and monitor access logs for anomalous requests.</p>
+<p>For IT teams in Hong Kong and elsewhere running Apache-based hosting or internal portals, the practical takeaway is straightforward: the deployment model — not just the PHP version number — determines how urgently this applies to you.</p>
+<p><em>Source: BleepingComputer, "PHP fixes two critical RCE flaws in Apache mod_php". CVE identifiers and affected version ranges should be confirmed against PHP's own security advisory before remediation.</em></p>
+<hr>
+<p>據 BleepingComputer 報道，PHP 開發團隊已發布安全更新，涵蓋多個漏洞，其中兩個評級為嚴重，可讓未經認證的攻擊者在運行嵌入式 mod_php 模組的 Apache 網絡服務器上遠端執行代碼。</p>
+<p>兩個漏洞均不需要憑證。攻擊者只需能夠通過 HTTP 接觸到網絡服務器——毋須登入、毋須 API key、毋須用戶互動。正是這種預先認證存取與遠端執行代碼的組合，意味著這些更新應被視為緊急修補週期，而非例行維護。</p>
+<h4>為何部署模式至關重要</h4>
+<p>此處的嚴重程度與 PHP 的部署方式緊密相關。在 mod_php 之下，PHP 解釋器運行於 <strong>Apache worker 進程本身之內</strong>，並沒有一個獨立、設有沙箱的 FastCGI pool 來承接請求——解釋器被攻陷，即等於網絡服務器進程被攻陷，連同該帳戶所擁有的檔案系統及網絡權限一併失守。</p>
+<p>這與 PHP-FPM 設定的影響範圍有實質差別：後者的執行局限於獨立 pool，請求層面的失敗不會自動交出 Apache 進程。此對比屬本文分析，並非原文報道所述內容，但這是運行 mod_php 的管理員——包括香港這類密集共享託管環境——面臨更大暴露面的實際原因：一個被利用的請求即可影響該 worker 所服務的每一個網站。</p>
+<p>預先認證觸發進一步加劇了問題。需要已認證 session 的漏洞在多數攻擊者的優先清單中排名靠後；而毋須認證的漏洞，一旦公開的 proof-of-concept 代碼出現，幾乎會立即被掃描。管理員應假設面向互聯網的 mod_php 服務器已遭探測。</p>
+<h4>我是否受影響？</h4>
+<p>在採取任何其他行動前，先完成以下清單：</p>
+<ol>
+<li><strong>確認你的 SAPI。</strong> <code>php -i | grep "Server API"</code> ——若顯示「Apache 2.0 Handler」，則你正運行 mod_php，屬於本通告的適用範圍。</li>
+<li><strong>檢查版本。</strong> <code>php -v</code>，並與 PHP 官方安全通告所公布的受影響版本範圍對比——該通告是確切 CVE 編號、受影響分支及已修復發布版本的權威來源。</li>
+<li><strong>檢查是否屬 EOL 分支。</strong> 仍運行 PHP 5.x 或 7.x 的安裝完全不會再獲得安全修復。對此類情況，修補意味著規劃遷移至仍獲支援的分支，而非等待 point release。</li>
+<li><strong>檢查前端暴露面。</strong> 服務器前方的任何 reverse proxy、WAF 或 CDN，都能在修補完成前減少——但不能消除——暴露面。</li>
+</ol>
+<h4>修補步驟</h4>
+<ol>
+<li><strong>備份</strong>現有 PHP 套件及配置（<code>php.ini</code>、任何 Apache PHP 模組配置）。</li>
+<li><strong>升級</strong>至所屬分支的已修復版本，透過發行版的安全儲存庫進行——例如在 Debian/Ubuntu 上使用 <code>apt upgrade php*</code>，或在 RHEL 系統上使用 <code>dnf update php*</code>。除非別無選擇，否則毋須在事件中途從源碼編譯；發行版套件已包含相關 backport。</li>
+<li><strong>重啟 Apache</strong>（<code>systemctl restart apache2</code> 或 <code>systemctl restart httpd</code>）——mod_php 載入 Apache 進程，僅 reload 不足以清除有漏洞的代碼。</li>
+<li><strong>驗證</strong> <code>php -v</code> 顯示的版本與通告所指的已修復發布版本一致，並重新檢查應用程式是否仍運作正常——PHP 次版本跳躍偶爾會改變預設行為。</li>
+</ol>
+<h4>需要留意的事項</h4>
+<p>原文報道在撰寫時並未顯示已有公開利用，但此情況可迅速改變。無法立即修補的團隊，至少應盤點其 mod_php 部署情況、在可行範圍內限制直接暴露，並監察存取日誌中的異常請求。</p>
+<p>對於香港及其他地區運行 Apache 託管或內部入口網站的 IT 團隊，實際結論很直接：決定此事對你有多緊迫的，是部署模式——而不單是 PHP 版本號。</p>
+<p><em>來源：BleepingComputer，"PHP fixes two critical RCE flaws in Apache mod_php"。CVE 編號及受影響版本範圍，應在補救前與 PHP 自身的安全通告核實。</em></p>
+<p><a href="https://www.bleepingcomputer.com/news/security/php-fixes-two-critical-rce-flaws-in-apache-mod-php/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
