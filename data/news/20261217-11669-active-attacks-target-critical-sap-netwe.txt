@@ -1,0 +1,42 @@
+Date: 2026-12-17 15:23:00
+Author: HKLUG Team
+Title: Active attacks target critical SAP NetWeaver upload flaw rated 10.0
+Content:
+<p><strong>What to do now:</strong> Apply SAP's security fix to every NetWeaver instance — production, development, and staging alike — then sweep web-reachable directories for unknown JSP files, review access logs for unauthenticated upload requests, and restrict network exposure of the affected endpoint while blocking unexplained outbound traffic. Organisations that find matching indicators should treat the incident as a confirmed compromise: rotate credentials and trace lateral movement.</p>
+<p>That advice comes as attackers actively exploit a maximum-severity vulnerability in SAP NetWeaver, reported by BleepingComputer, that lets unauthenticated intruders bypass authentication checks and impersonate other users.</p>
+<p><strong>The flaw and how the attack works</strong></p>
+<p>The vulnerability, tracked as <strong>CVE-2025-31324</strong>, carries a CVSS score of <strong>10.0</strong> — the maximum severity rating. It sits in the Visual Composer metadata-upload endpoint, where a missing file-validation check allows an attacker with no valid session to upload arbitrary files. In practice, that means uploading <strong>JSP webshells</strong> into web-reachable directories of the NetWeaver server.</p>
+<p>Once planted, those webshells give the attacker a persistent foothold: they can execute commands as the application server user, pivot further into the internal network, and exfiltrate data. The authentication-bypass element raises the stakes — because no login is required, any internet-facing instance that has not been patched is a viable target, and the attacker may act with the privileges of impersonated accounts rather than merely as an anonymous guest.</p>
+<p>BleepingComputer's report describes the flaw as already being exploited in the wild, with scanning activity at scale meaning exposure windows are measured in days rather than weeks.</p>
+<p><strong>Who is affected</strong></p>
+<p>SAP NetWeaver underpins core business systems across finance, logistics, and manufacturing — sectors with a heavy SAP footprint in Hong Kong. Any organisation running an internet-reachable NetWeaver instance, including non-production environments often excluded from urgent patching, falls within scope. Administrators should consult SAP's official security advisory for the precise affected version ranges and patch levels, as version-specific guidance is maintained by the vendor.</p>
+<p><strong>Mitigation checklist</strong></p>
+<ol>
+<li><strong>Patch every instance.</strong> Deploy SAP's fix across production, development, and staging systems. Non-production servers are frequently overlooked but equally exploitable.</li>
+<li><strong>Hunt for webshells.</strong> Search web-accessible directories for unfamiliar JSP files, particularly those created recently, and review access logs for unauthenticated requests targeting the metadata-upload endpoint.</li>
+<li><strong>Reduce exposure.</strong> Restrict network access to the affected Visual Composer endpoint and monitor for — and block — unknown outbound connections that could indicate command-and-control traffic or data exfiltration.</li>
+<li><strong>Assume compromise where indicators match.</strong> Treat any confirmed webshell or suspicious log entry as a full breach: rotate credentials, audit privileged accounts, and trace lateral movement through the SAP landscape and connected systems.</li>
+</ol>
+<p><strong>Why it matters</strong></p>
+<p>SAP systems hold the transactional heart of many enterprises, and a pre-authentication, internet-reachable upload flaw rated 10.0 is about the worst combination an administrator can face. The combination of automated scanning, a trivially usable exploitation path, and the ability to impersonate legitimate users means defenders have little margin. For SAP operators across the region's finance, logistics, and manufacturing sectors, the practical message from BleepingComputer's 14 May reporting is straightforward: patch first, investigate second — and treat any sign of a planted webshell as an active incident.</p>
+<p><em>Source: BleepingComputer — "Hackers now exploit max-severity SAP NetWeaver flaw in attacks."</em></p>
+<hr>
+<p><strong>立即要做的事：</strong> 將 SAP 的安全修補套用至每一個 NetWeaver 實例 — 生產、開發及預備環境一律不例外 — 然後巡查可從網頁存取的目錄有沒有不明 JSP 檔案、覆核存取記錄中的未經驗證上傳請求，並限制受影響端點的網絡曝光範圍，同時封鎖無法解釋的對外連線。如發現相符指標的機構，應把事件視為已確認的入侵：輪換憑證並追蹤橫向移動。</p>
+<p>這番呼籲正值駭客主動利用 SAP NetWeaver 一項最高嚴重程度漏洞之際（BleepingComputer 報道），該漏洞讓未經驗證的入侵者繞過驗證檢查並冒充其他用戶。</p>
+<p><strong>漏洞及攻擊方式</strong></p>
+<p>該漏洞編號為 <strong>CVE-2025-31324</strong>，CVSS 評分為 <strong>10.0</strong>，屬最高嚴重程度。漏洞位於 Visual Composer 的 metadata 上傳端點，該處缺少檔案驗證檢查，令沒有有效 session 的攻擊者可上載任意檔案。實際上，這代表他們可將 <strong>JSP webshell</strong> 上載到 NetWeaver 伺服器可從網頁存取的目錄。</p>
+<p>webshell 一旦植入，便為攻擊者提供持久立足點：他們可以應用伺服器用戶的身份執行指令、進一步深入內部網絡，以及竊取資料。繞過驗證的特性令情況更嚴峻 — 由於毋須登入，任何已對外開放且未套用修補的實例都是可行目標，而攻擊者可以被冒充帳戶的權限行事，而非僅以匿名訪客的身份活動。</p>
+<p>BleepingComputer 的報道指該漏洞已在實際環境中遭利用，大規模掃描活動令暴露期以日而非週計。</p>
+<p><strong>受影響範圍</strong></p>
+<p>SAP NetWeaver 是金融、物流及製造業核心業務系統的骨幹，這些行業在香港佔比甚重。任何設有對外可達 NetWeaver 實例的機構 — 包括通常被排除在緊急修補之外的非生產環境 — 都在影響範圍之內。管理員應查閱 SAP 官方安全通告，以取得確切受影響版本範圍及修補級別，因版本層面的指引由供應商維護。</p>
+<p><strong>緩解措施清單</strong></p>
+<ol>
+<li><strong>為每個實例套用修補。</strong> 在生產、開發及預備系統全面部署 SAP 的修補。非生產伺服器經常被忽略，但同樣容易被利用。</li>
+<li><strong>巡查 webshell。</strong> 在可從網頁存取的目錄搜尋陌生 JSP 檔案（尤其是最近建立的），並覆核存取記錄中有關 metadata 上傳端點的未經驗證請求。</li>
+<li><strong>縮減曝光範圍。</strong> 限制對受影響 Visual Composer 端點的網絡存取，並監察及封鎖可能代表命令與控制（C2）通訊或資料外洩的未知對外連線。</li>
+<li><strong>指標相符即當作已被入侵。</strong> 任何已確認的 webshell 或可疑記錄條目都應視為全面入侵：輪換憑證、審核特權帳戶，並追蹤 SAP 環境及關聯系統內的橫向移動。</li>
+</ol>
+<p><strong>為何重要</strong></p>
+<p>SAP 系統承載着大量企業的交易核心，而一個毋須驗證、對外可達且評分達 10.0 的上傳漏洞，大概是管理員能面對的最壞組合。自動化掃描、極易利用的攻擊途徑，加上冒充合法用戶的能力，令防禦方幾無緩衝空間。對本港金融、物流及製造業的 SAP 維護人員而言，BleepingComputer 於 5 月 14 日的報道傳達的訊息十分直接：先修補，後調查 — 並把任何疑似植入 webshell 的跡象視為正在發生的安全事件。</p>
+<p><em>來源：BleepingComputer — "Hackers now exploit max-severity SAP NetWeaver flaw in attacks."</em></p>
+<p><a href="https://www.bleepingcomputer.com/news/security/hackers-now-exploit-max-severity-sap-netweaver-flaw-in-attacks/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
