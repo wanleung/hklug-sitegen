@@ -1,0 +1,34 @@
+Date: 2026-12-17 10:33:00
+Author: HKLUG Team
+Title: Drupal Rushes Out Emergency Fix for Actively Exploited JSON:API Data Leak
+Content:
+<p>Drupal's security team has warned that a critical vulnerability in the core JSON:API module is being actively exploited in the wild, with fixed releases published for every supported branch — and, as an exception, for the end-of-life Drupal 10 line. The Hacker News reported on the advisory on 11 December 2026.</p>
+<p>The flaw is a data-exposure issue rather than a route to site takeover. The JSON:API module exposes site content to applications over a web interface, which is the mechanism behind many decoupled and headless Drupal deployments. According to the advisory, the vulnerability allows restricted content — including drafts, member-only material and personal data — to be requested through the endpoint. Requests are plain HTTP/JSON, meaning an attacker can script retrieval at scale without needing specialised tooling.</p>
+<p>Only sites with the JSON:API module enabled are affected. The module ships in core and is commonly switched on in API-driven setups, so operators should check its status directly rather than assume it is disabled — that is an inference from how the module is distributed, not a claim from the advisory itself.</p>
+<p>Fixed versions were released on 11 December for the three supported branches. The more telling detail is the release for Drupal 10, which has already reached end of life. Maintainers broke their own support policy to ship a patch, a decision that suggests they judge the exposure to be immediate and broadly exploitable rather than confined to sites still on supported releases. For anyone still running Drupal 10, that is a signal to treat migration planning as urgent, not a future chore. Official version numbers and advisory identifiers are published on Drupal's security announcements page.</p>
+<p>With active exploitation confirmed, the window between disclosure and mass scanning is short. Affected operators should work through the following steps without waiting:</p>
+<ol>
+<li><strong>Patch immediately</strong> to the fixed release for your branch, including the emergency Drupal 10 build if applicable.</li>
+<li><strong>If patching cannot be done right now, mitigate</strong> by disabling the JSON:API module or blocking access to the <code>/jsonapi</code> path at the web server or WAF layer. Note that disabling the module breaks dependent applications that consume the API — this is a stopgap, not a fix, and should be lifted once a patched version is in place.</li>
+<li><strong>Hunt your logs</strong> for anomalous GET requests targeting <code>/jsonapi</code> and any unexpected bulk content retrieval.</li>
+<li><strong>Assume exposure</strong> of anything the endpoint could serve — review access to drafts, private content and personal data rather than waiting for evidence of misuse.</li>
+<li><strong>Re-test dependent code</strong> after patching, since changes to what the endpoint exposes can affect applications consuming the API.</li>
+</ol>
+<p>The broader lesson for the open-source community is that an actively exploited flaw in a core module, paired with an out-of-policy emergency release, warrants the same urgency as a mass-exploitation event. Hong Kong organisations running Drupal for public or member-facing sites will find the same patch and disable steps apply — the checklist above is general remediation guidance, and any sector-specific obligations should be assessed against your own regulatory requirements.</p>
+<p>Advisory details and version numbers are available from Drupal's official security announcements page, with additional reporting by The Hacker News on 11 December 2026.</p>
+<hr>
+<p>Drupal 保安團隊警告，core JSON:API 模組存在一項嚴重漏洞，正於野外遭主動利用；官方已為所有受支援分支發布修訂版本，並作為例外，為已終止支援的 Drupal 10 系列亦發布了修補程式。The Hacker News 已於 2026 年 12 月 11 日就該保安公告作出報道。</p>
+<p>該漏洞屬資料外洩問題，而非入侵網站的途徑。JSON:API 模組透過 web 介面向應用程式公開網站內容，這正是眾多 decoupled 及 headless Drupal 部署背後的機制。根據公告，該漏洞容許透過 endpoint 請求受限內容，包括草稿、會員專屬素材及個人資料。請求採用純 HTTP/JSON 格式，意味攻擊者毋須使用專門工具，即可編寫腳本大規模擷取資料。</p>
+<p>只有啟用了 JSON:API 模組的網站才會受影響。該模組隨 core 附帶，且在 API 驅動的環境中經常被啟用，因此營運者應直接查核其狀態，而非假設其已停用——這是根據模組的分發方式作出的推斷，並非公告本身的說法。</p>
+<p>修訂版本已於 12 月 11 日為三個受支援分支發布。更值得留意的是 Drupal 10 的版本發布，該版本已達致終止生命週期（end of life）。維護者違反自身的支援政策以發布修補程式，這項決定顯示他們認為資料外洩風險迫在眉睫且廣泛可被利用，並非局限於仍執行受支援版本的網站。對於仍在執行 Drupal 10 的用戶而言，這是一個明確信號：遷移規劃應視為緊急事項，而非將來才處理的瑣務。官方版本編號及公告識別碼已刊登於 Drupal 的保安公告頁面。</p>
+<p>在確認漏洞遭主動利用的情況下，由披露到大規模掃描的窗口期極短。受影響的營運者應即時跟進以下步驟，毋須等待：</p>
+<ol>
+<li><strong>立即安裝修補程式</strong>，升級至所屬分支的修訂版本，如適用亦包括緊急發布的 Drupal 10 版本。</li>
+<li><strong>如暫時無法安裝修補程式，則先採取緩解措施</strong>：停用 JSON:API 模組，或於 web server 或 WAF 層面封鎖 <code>/jsonapi</code> 路徑的存取。須注意，停用模組會令依賴該 API 的應用程式中斷——此乃權宜之計，並非修復方案，待已安裝修補程式的版本就緒後應即時解除。</li>
+<li><strong>搜查日誌</strong>，找出針對 <code>/jsonapi</code> 的異常 GET 請求，以及任何非預期的大量內容擷取活動。</li>
+<li><strong>假定 endpoint 可提供的內容已遭外洩</strong>——應檢視草稿、私密內容及個人資料的存取情況，而非等待濫用證據出現。</li>
+<li><strong>安裝修補程式後重新測試依賴代碼</strong>，因為 endpoint 公開內容的變更可能影響取用該 API 的應用程式。</li>
+</ol>
+<p>對開源社群而言，更廣泛的啟示是：core 模組中的主動利用漏洞，加上違反政策的緊急版本發布，應獲同等程度的重視，與大規模利用事件無異。在香港，為公眾或會員提供服務而執行 Drupal 的機構，同樣適用上述安裝修補程式及停用模組的步驟——上述清單屬一般補救指引，行業特定的合規義務則應按自身監管要求另行評估。</p>
+<p>公告詳情及版本編號可於 Drupal 官方保安公告頁面查閱，另有 The Hacker News 於 2026 年 12 月 11 日的相關報道。</p>
+<p><a href="https://thehackernews.com/2026/12/drupal-warns-of-actively-exploited.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
