@@ -1,0 +1,44 @@
+Date: 2026-12-17 21:24:00
+Author: HKLUG Team
+Title: Node.js 26 Patch Closes Unauthenticated RCE Hole in `JSON.parse()`
+Content:
+<p>Operators should move through a short checklist: confirm your runtime version, upgrade Node.js 26 to <strong>26.15.1</strong>, restart every long-lived process, and audit where untrusted JSON reaches the parser. A critical flaw in the <code>JSON.parse()</code> function compiled into Node.js 26 lets an unauthenticated remote attacker crash an application by sending it malformed JSON — and one privately reported exploit went further, executing code on the server. The Hacker News carried the disclosure on 17 December.</p>
+<p>The Node.js project is urging everyone on the 26 release line to upgrade and restart.</p>
+<h5>Why the attack surface is so broad</h5>
+<p>No credentials are required. Any endpoint that feeds request bodies, message-queue payloads, webhook payloads, or configuration blobs into <code>JSON.parse()</code> is a potential trigger, which makes the exposure closer to internet-wide than a typical authenticated bug. Because the vulnerable parser ships inside the runtime itself rather than in an application dependency, every process running an unpatched 26.x build inherits the flaw at full application privilege.</p>
+<h5>One report reached code execution</h5>
+<p>The confirmed impact is denial of service — a reachable crash. Separately, the Node.js security team reproduced one private exploit that achieved remote code execution. No public technical detail has been released, so the responsible operational stance is to treat the full range, from crash through code execution, as applying to any instance that has not been patched.</p>
+<h5>Admin checklist</h5>
+<ul>
+<li><strong>Verify the version</strong> on every host, container image, and serverless runtime you operate.</li>
+<li><strong>Upgrade to 26.15.1</strong> via your normal package or image pipeline.</li>
+<li><strong>Restart after upgrading.</strong> Because the parser is compiled into the binary, swapping images or packages without restarting long-running workers, pods, or clustered processes leaves the flaw active.</li>
+<li><strong>Prioritise internet-facing endpoints</strong> and any service that accepts JSON from unauthenticated callers.</li>
+<li><strong>Check other release lines</strong> against the official advisory — confirm before assuming earlier majors are unaffected.</li>
+<li><strong>Treat WAF rules and monitoring as interim mitigations only</strong>, not as a substitute for the patch: scrutinise rules that normalise or reject malformed JSON, and watch for anomalous parser errors and unexpected process exits around the disclosure window.</li>
+<li><strong>Review logs</strong> from the period before the patch was applied for malformed JSON payloads that may indicate probing.</li>
+</ul>
+<h5>Why this matters beyond the patch itself</h5>
+<p>This is a class of bug that standard dependency tooling cannot see. There is no <code>package.json</code> entry to flag, no software-composition-analysis alert to triage, and no lockfile diff to review — the vulnerable code arrives with the runtime. Teams that equate a clean SCA report with a secure stack need a separate process for runtime-level advisories: subscribe to Node.js security releases, patch the base image deliberately, and verify that restarts actually happened.</p>
+<p>For backend and platform teams everywhere — Hong Kong included — the practical takeaway is that runtime upgrades deserve the same urgency as application CVEs, and that a version bump without a restart is not a fix. Full details and mitigation guidance are available in the Node.js security advisory.</p>
+<hr>
+<p>系統管理者應按一份簡短清單逐步處理：確認執行環境版本、將 Node.js 26 升級至 <strong>26.15.1</strong>、重啟所有長時間運行的程序，以及審計不可信 JSON 何處流入 parser。Node.js 26 內置編譯的 <code>JSON.parse()</code> 函數存在一項嚴重漏洞，未經認證的遠端攻擊者只需發送格式錯誤的 JSON 即可令應用程式崩潰——而一宗私下通報的 exploit 更進一步，在伺服器上執行了代碼。The Hacker News 已於 12 月 17 日報道相關披露。</p>
+<p>Node.js 項目敦促所有使用 26 發佈線的用戶立即升級並重啟。</p>
+<h5>為何攻擊面如此廣泛</h5>
+<p>毋須任何憑證。任何將 request body、message queue payload、webhook payload 或設定 blob 傳入 <code>JSON.parse()</code> 的 endpoint 都可能觸發漏洞，使暴露程度較一般需要認證的漏洞更接近全網範圍。由於有漏洞的 parser 內置於 runtime 本身而非應用程式的 dependency 中，每個運行未修補 26.x 版本的程序都會以完整應用程式權限繼承此缺陷。</p>
+<h5>一宗報告已達致代碼執行</h5>
+<p>已確認的影響是拒絕服務（denial of service）——可觸發的崩潰。另一方面，Node.js 安全團隊已重現一宗私下通報的 exploit，成功達致遠端代碼執行（remote code execution）。目前未有公開任何技術細節，因此負責任的處理方式，是將從崩潰至代碼執行的全部影響範圍，視為適用於任何尚未修補的實例。</p>
+<h5>管理員清單</h5>
+<ul>
+<li><strong>核實版本</strong>：檢查你運作的每部主機、container image 及 serverless runtime。</li>
+<li><strong>升級至 26.15.1</strong>：透過你慣用的 package 或 image pipeline 進行。</li>
+<li><strong>升級後必須重啟</strong>：由於 parser 已編譯入 binary，若只更換 image 或 package 而不重啟長時間運行的 worker、pod 或 cluster 程序，漏洞仍會繼續生效。</li>
+<li><strong>優先處理對外開放的 endpoint</strong>：以及任何接受未經認證調用者發送 JSON 的服務。</li>
+<li><strong>核對其他發佈線</strong>：對照官方 advisory——在假設較早的 major 版本不受影響前，務必先加以確認。</li>
+<li><strong>將 WAF 規則及監控視為臨時緩解措施</strong>：而非修補的替代方案；須審視會正規化或拒絕格式錯誤 JSON 的規則，並在披露前後時間段留意異常的 parser 錯誤及非預期的程序退出。</li>
+<li><strong>檢視日誌</strong>：查看修補實施前一段時間的日誌，找出可能代表探測行為的格式錯誤 JSON payload。</li>
+</ul>
+<h5>為何此事的重要性不止於修補本身</h5>
+<p>這類 bug 是標準 dependency 工具無法察覺的。沒有 <code>package.json</code> 條目可供標記，沒有 software composition analysis（SCA）警報可供分類處理，也沒有 lockfile diff 可供審閱——有漏洞的代碼是隨 runtime 一同而來。將乾淨的 SCA 報告等同於安全架構的團隊，需要為 runtime 層級的 advisory 設立獨立流程：訂閱 Node.js security release、有計劃地修補 base image，並核實重啟確實已經執行。</p>
+<p>對於各地——包括香港——的後端及平台團隊而言，實際啟示是：runtime 升級應與應用程式 CVE 同等緊急處理，而只升級版本卻不重啟，並不等於完成修補。完整的細節及緩解指引可參閱 Node.js security advisory。</p>
+<p><a href="https://thehackernews.com/2026/12/critical-nodejs-26-jsonparse-flaw-could.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
