@@ -1,0 +1,42 @@
+Date: 2026-12-17 14:42:00
+Author: HKLUG Team
+Title: Card Skimmers Now Ride jsDelivr's Reputation, Then Pull the Payload Over WebRTC
+Content:
+<p>Cybersecurity researchers have uncovered a payment-card skimming campaign that runs across eight compromised sites in two stages: a loader served from the genuine jsDelivr CDN, and the actual payload delivered over an encrypted WebRTC channel.</p>
+<p>The campaign was documented by Reflectiz researcher Or Sahar, who described how the malicious script rides on the real jsDelivr CDN — one of the most widely used open-source JavaScript delivery services — while masquerading as common front-end libraries such as Vue, jQuery and Bootstrap.</p>
+<p>"It serves malicious JavaScript from the genuine jsDelivr CDN, disguised as Vue, jQuery and Bootstrap," Sahar said. "The loader opens a WebRTC data channel on UDP port 40000 and runs code it receives with eval."</p>
+<p>According to the report, the campaign also drew on Lowe's CDN infrastructure.</p>
+<h4>A two-layer trust attack</h4>
+<p>The architecture is what makes the campaign difficult to catch. The first stage rides on infrastructure that security teams have every reason to trust: a URL-reputation check on jsDelivr returns a clean result, egress rules already permit traffic to the CDN, and file-integrity monitoring sees nothing unusual in the stored page source. The second stage then arrives over a WebRTC data channel — a transport browsers and firewalls routinely permit because legitimate real-time audio and video depends on it — and is executed dynamically with <code>eval</code>.</p>
+<p>Because the payload is never written to the merchant's server and never persists in the HTML that a scanner would fetch, conventional detection methods are structurally blind to it. There is no malicious file on disk, no suspicious URL to block, and no build-time artefact to audit. The malicious code exists only in memory, for as long as the checkout page is open.</p>
+<p>For teams running checkout flows — including those in Hong Kong, where stored-card and real-time transaction data pass through the same kind of pages — the campaign is a useful case study in how far supply-chain trust assumptions have stretched. CDN hosting is not a proxy for safety, and the absence of a poisoned file in your repository does not mean your users are seeing the code you deployed.</p>
+<h4>Detection has to move to runtime</h4>
+<p>The defensive lesson is partly structural: verification needs to shift from build time to runtime, observing what the rendered page actually does rather than what the source tree contains. But the stronger mitigations are less exotic than they sound. As the research underscores, the controls that would blunt this attack are existing capabilities that many teams simply have not enforced — which makes this largely a configuration problem, not a tooling one.</p>
+<p>A practical checklist for checkout flows:</p>
+<ol>
+<li><strong>Enforce a strict Content Security Policy.</strong> Restrict <code>script-src</code> to an explicit allowlist of origins and drop <code>unsafe-eval</code> — the loader's final step depends on dynamic execution, and removing it breaks the chain even if the payload arrives.</li>
+<li><strong>Deploy Subresource Integrity (SRI)</strong> on every third-party script tag, so a tampered or substituted file fails to load rather than executing silently.</li>
+<li><strong>Inventory third-party script origins</strong> and flag any CDN request for a library version the site does not actually depend on; pair that inventory with runtime DOM and network snapshot comparison during checkout sessions, since no malicious file ever appears in stored page source.</li>
+<li><strong>Baseline WebRTC usage on checkout routes.</strong> Block it where it serves no business purpose, and alert on data channels opening to unexpected endpoints or ports — UDP 40000 in this campaign is precisely the kind of anomaly worth a rule.</li>
+</ol>
+<p>The campaign is a reminder that the supply chain now extends beyond the build pipeline and into the browser session itself. Defenders who only verify what ships will keep missing what runs.</p>
+<hr>
+<p>網絡安全研究人員揭露了一項針對付款卡資料的竊取（skimming）行動，涉及兩個階段、橫跨八個被入侵的網站：第一階段是由正版 jsDelivr CDN 提供的 loader，第二階段的實際載荷（payload）則經加密的 WebRTC 頻道傳送。</p>
+<p>該行動由 Reflectiz 研究人員 Or Sahar 記錄，他描述惡意 script 如何寄生於真正的 jsDelivr CDN——即其中一個使用最廣泛的 open source JavaScript 分發服務——同時偽裝成 Vue、jQuery、Bootstrap 等常見前端 library。</p>
+<p>Sahar 表示：「它從正版 jsDelivr CDN 供應惡意 JavaScript，偽裝成 Vue、jQuery 和 Bootstrap。loader 會在 UDP port 40000 開啟一個 WebRTC data channel，並以 <code>eval</code> 執行接收到的代碼。」</p>
+<p>根據報告，該行動亦利用了 Lowe's 的 CDN 基礎設施。</p>
+<h4>兩層信任攻擊</h4>
+<p>正是這種架構令該行動難以被發現。第一階段依賴的是安全團隊有充分理由信任的基礎設施：對 jsDelivr 作 URL 信譽檢查會返回正常結果，egress 規則早已允許流量通往該 CDN，而 file integrity monitoring 在儲存的頁面源碼中亦看不到任何異常。第二階段則透過 WebRTC data channel 傳送——瀏覽器和防火牆一向放行這種傳輸方式，因為合法的即時音視訊通訊有賴於它——並以 <code>eval</code> 動態執行。</p>
+<p>由於載荷從未寫入商戶的伺服器，亦從不會留存於掃描器會抓取的 HTML 之中，傳統偵測方法在結構上對它束手無策。磁碟上沒有惡意檔案，沒有可疑 URL 可以封鎖，亦沒有 build-time 產物可供審計。惡意代碼只存在於記憶體之中，而且僅限結帳頁面開啟的那段時間。</p>
+<p>對於營運結帳流程的團隊——包括香港的團隊，儲存的信用卡資料和即時交易數據同樣經由此類頁面傳輸——這項行動是研究供應鏈信任假設已被擴張至何種地步的有用案例。CDN hosting 並不等同安全，你的 repository 中沒有被污染的檔案，也不代表用戶看到的就是你部署的代碼。</p>
+<h4>偵測必須轉移至 runtime</h4>
+<p>防禦上的教訓部分屬於結構性問題：驗證工作需要由 build time 轉移到 runtime，觀察渲染後的頁面實際上做了什麼，而非源碼目錄（source tree）裡有什麼。不過，更有效的緩解措施聽起來並沒有那麼玄妙。正如研究所強調，能夠化解這次攻擊的控制手段，其實是許多團隊一直沒有落實的既有功能——這很大程度上是配置問題，而非工具問題。</p>
+<p>適用於結帳流程的實用檢查清單：</p>
+<ol>
+<li><strong>強制實施嚴格的 Content Security Policy。</strong> 將 <code>script-src</code> 限制於明確的 origins allowlist，並移除 <code>unsafe-eval</code>——loader 的最後一步依賴動態執行，即使載荷成功送達，移除它亦足以中斷整個鏈條。</li>
+<li><strong>為每一個第三方 script tag 部署 Subresource Integrity（SRI）</strong>，使被竄改或替換的檔案載入失敗，而非靜默執行。</li>
+<li><strong>盤點第三方 script origins</strong>，對任何請求網站實際上並未依賴的 library 版本的 CDN 請求作出標記；並將此盤點與結帳期間的 runtime DOM 及網絡快照比對結合使用，因為儲存的頁面源碼中從來不會出現惡意檔案。</li>
+<li><strong>為結帳路徑建立 WebRTC 使用基線。</strong> 在沒有業務用途的地方封鎖它，並在 data channel 開往意外 endpoint 或 port 時發出警報——今次行動中的 UDP 40000 正正是值得設立規則攔截的異常。</li>
+</ol>
+<p>該行動提醒我們，供應鏈如今已超越 build pipeline，延伸至瀏覽器 session 本身。只驗證出貨內容的防禦者，將會持續漏看正在運行的一切。</p>
+<p><a href="https://thehackernews.com/2026/12/hackers-abuse-jsdelivr-and-lowes-cdns.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
