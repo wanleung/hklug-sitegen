@@ -1,0 +1,42 @@
+Date: 2026-12-17 16:37:00
+Author: HKLUG Team
+Title: Unprivileged FUSE mounts in user namespaces face renewed scrutiny over race-condition risk
+Content:
+<h4>Unprivileged FUSE mounts in user namespaces face renewed scrutiny over race-condition risk</h4>
+<p>Many kernel exploits hinge on race conditions: forcing several events to happen in the right order inside a window that is only microseconds wide. FUSE, the Filesystem in Userspace mechanism, can make that window far easier to hit — and a discussion now underway on the kernel mailing list, covered in a paywalled LWN.net piece, asks whether unprivileged users should still be able to create FUSE mounts inside user namespaces at all.</p>
+<h5>The mechanism: a mount you control, a clock you reset</h5>
+<p>FUSE works by design as a split: the kernel forwards filesystem requests to a userspace daemon, which replies when it chooses to. An unprivileged user who mounts a FUSE filesystem therefore controls exactly when each kernel thread resumes — effectively holding a stopwatch over the kernel's execution of the request path. That is precisely the ingredient race exploits need, and it requires nothing beyond the ability to create a user namespace, a capability unprivileged users have held by default for years.</p>
+<p>LWN's coverage frames this as the latest in a familiar sequence. Over the years, kernel features that widened race windows for attackers have been progressively locked down. The most direct precedent is <code>userfaultfd</code>: the kernel added the <code>vm.unprivileged_userfaultfd</code> sysctl to stop unprivileged processes from registering missing-mode faults, another deliberate stall-the-kernel primitive. If the FUSE discussion proceeds along similar lines, the outcome is fairly predictable — but the enforcement details remain unresolved.</p>
+<h5>Why container and platform engineers should feel this</h5>
+<p>The collateral damage concentrates in workflows that have no root: rootless Podman and Buildah stacks, plus the fuse-overlayfs layer many of them lean on for overlay semantics without privileged helper daemons. CI pipelines that build images as unprivileged users sit in the same category.</p>
+<p>If FUSE-in-userns is restricted, those setups face three broad fallbacks: run a privileged helper (weakening the isolation that made rootless attractive in the first place), switch to native overlayfs where the kernel supports it with user namespaces, or drop the workflow entirely. Whether kernel overlayfs can fully replace fuse-overlayfs in rootless environments was raised in the discussion but not evaluated — so operators should treat that path as unproven pending evidence for now.</p>
+<p>Distro-level hardening already matters here. Ubuntu ships <code>kernel.apparmor_restrict_unprivileged_userns</code>, which can limit unprivileged user-namespace creation through AppArmor before any kernel patch arrives. That may already be masking the exposure on some fleets — but which distro and version combinations are affected was not pinned down in the discussion, so it needs local verification rather than being assumed.</p>
+<h5>What to do now</h5>
+<ol>
+<li><strong>Inventory</strong> workloads using rootless Podman, Buildah, or fuse-overlayfs, and note whether they run on hosts where unprivileged user namespaces are already AppArmor-restricted.</li>
+<li><strong>Check your AppArmor state</strong> — specifically whether <code>kernel.apparmor_restrict_unprivileged_userns</code> is enabled — since that changes your current exposure independently of any patch.</li>
+<li><strong>Review limits and filters</strong>: evaluate <code>user.max_user_namespaces</code> and seccomp profiles on multi-tenant hosts, keeping in mind that tightening them can break container runtimes.</li>
+<li><strong>Watch the kernel mailing-list thread</strong> for the actual enforcement mechanism. A capability check, an LSM hook, and a blanket refusal have very different breakage profiles; the discussion has not settled which will ship.</li>
+</ol>
+<p>The takeaway is a pattern the kernel community keeps rediscovering: a feature that looks inert for unprivileged users can turn out to be a precision timing instrument for attackers. Unprivileged does not mean low impact.</p>
+<p><em>Source: LWN.net, "The trouble with FUSE mounts in user namespaces" (paywalled); supporting discussion on the Linux kernel mailing list.</em></p>
+<hr>
+<h4>使用者命名空間內的非特權 FUSE 掛載因競態條件風險再度受到審視</h4>
+<p>許多 kernel 漏洞都取決於 race condition（競態條件）：在僅僅數微秒寬的窗口內，迫使多個事件以特定次序發生。FUSE（Filesystem in Userspace，使用者空間檔案系統機制）令這個窗口遠較容易命中——而 kernel mailing list 上目前正進行的一場討論（由一篇設有付費牆的 LWN.net 文章報導）則質疑：非特權使用者是否根本不應獲准在使用者命名空間之內建立 FUSE 掛載。</p>
+<h5>機制：一個由你控制的掛載、一個由你重置的時鐘</h5>
+<p>FUSE 的設計本質上是一種拆分：kernel 將檔案系統請求轉發至使用者空間 daemon，由後者自行決定何時回覆。因此，掛載 FUSE 檔案系統的非特權使用者，得以精確控制每個 kernel thread 何時恢復執行——等同於對 kernel 執行請求路徑的過程按住一個秒錶。這正是 race condition 攻擊所需的條件，而所需的能力不過是建立 user namespace（使用者命名空間）——這項能力非特權使用者多年以來一直預設擁有。</p>
+<p>LWN 的報導將此描述為一連串熟悉事件中的最新一環。多年以來，那些令攻擊者 race window 得以擴大的 kernel 功能，一直被逐步收緊限制。最直接的先例是 <code>userfaultfd</code>：kernel 加入了 <code>vm.unprivileged_userfaultfd</code> 這項 sysctl，以阻止非特權程序註冊 missing-mode fault——那是另一種刻意令 kernel 停頓的原語。若 FUSE 討論沿相似方向推進，結果相當可以預測——但具體的執行細節仍未有定案。</p>
+<h5>為何容器及平台工程師應對此有所警覺</h5>
+<p>附帶傷害集中於那些沒有 root 權限的工作流程：rootless Podman 及 Buildah 工具鏈，以及不少這些工具所依賴的 fuse-overlayfs 層——它們藉此在無需特權 helper daemon 的情況下取得 overlay 語意。以非特權使用者建立 image 的 CI pipeline，亦屬同一範疇。</p>
+<p>若 FUSE-in-userns 受到限制，這些環境將面臨三大後備方案：執行特權 helper（削弱 rootless 當初之所以吸引人的隔離性）、在 kernel 支援的情況下改用配搭 user namespace 的原生 overlayfs，或索性放棄該工作流程。kernel overlayfs 能否在 rootless 環境中完全取代 fuse-overlayfs，討論中雖曾提出，卻未有評估——因此營運者目前應視此路徑為未經證實，等待證據為準。</p>
+<p>發行版層面的加固措施在此已屬重要。Ubuntu 預設提供 <code>kernel.apparmor_restrict_unprivileged_userns</code>，可在任何 kernel patch 出現之前，透過 AppArmor 限制非特權 user namespace 的建立。這可能已於部分機群上掩蓋了相關風險——但哪些發行版及版本組合受到影響，討論中並未確定，因此需要自行查證，不應逕行假定。</p>
+<h5>現階段應採取的行動</h5>
+<ol>
+<li><strong>盤點</strong>使用 rootless Podman、Buildah 或 fuse-overlayfs 的工作負載，並記錄它們是否運行於已透過 AppArmor 限制非特權 user namespace 的主機之上。</li>
+<li><strong>檢查你的 AppArmor 狀態</strong>——特別是 <code>kernel.apparmor_restrict_unprivileged_userns</code> 是否已啟用——因為這會獨立於任何 patch 之外，改變你目前的風險暴露程度。</li>
+<li><strong>檢視限制與過濾設定</strong>：在多租戶主機上評估 <code>user.max_user_namespaces</code> 及 seccomp profile，同時留意收緊這些設定可能令 container runtime 無法運作。</li>
+<li><strong>留意 kernel mailing list 討論串</strong>，以得知實際的執行機制。capability 檢查、LSM hook 及全面拒絕三者所造成的破壞範圍大不相同；討論尚未確定最終會採用哪一種。</li>
+</ol>
+<p>總結所見，是 kernel 社群一再重新發現的一個模式：一項對非特權使用者看來無害的功能，到頭來可能成為攻擊者的精準計時工具。非特權（unprivileged），並不等於低影響。</p>
+<p><em>來源：LWN.net，〈The trouble with FUSE mounts in user namespaces〉（設有付費牆）；相關討論見 Linux kernel mailing list。</em></p>
+<p><a href="https://lwn.net/Articles/1112005/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
