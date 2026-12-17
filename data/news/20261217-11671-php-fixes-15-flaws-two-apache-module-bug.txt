@@ -1,0 +1,56 @@
+Date: 2026-12-17 16:58:00
+Author: HKLUG Team
+Title: PHP Fixes 15 Flaws: Two Apache Module Bugs Have Been Abusable Since 2003
+Content:
+<p><strong>Patch this release ahead of anything else in your queue.</strong> In its coverage of the PHP security advisories, The Hacker News reports fixes for 15 flaws across all supported versions of the language — five of them rated critical — including two command-execution bugs that have sat in PHP's Apache module since 2003 and 2005.</p>
+<p>Two of those five criticals are the Apache-module pair: on a server whose configuration permits it, an unauthenticated attacker can crash a worker process with either one, and command execution has been demonstrated under some conditions. CVE identifiers and affected version ranges live in the official PHP security advisories, published alongside this release.</p>
+<p>The remaining three criticals sit outside the Apache module. Coverage of the story has varied — some outlets framed it as "four potential RCE flaws" — while the advisories list five critical issues out of 15 fixed. Where counts differ, treat the official advisories as authoritative, and treat the demonstrated exploit cases as the floor, not the ceiling: exploitability for the command-execution path depends on how a given server is configured.</p>
+<h5>Who needs to act first</h5>
+<p>The distinction that matters operationally is how PHP is running on your server:</p>
+<ul>
+<li><strong>mod_php (Apache module):</strong> If PHP is loaded directly into Apache, you are running the vulnerable code path by default. Patch immediately.</li>
+<li><strong>PHP-FPM or CGI/FastCGI:</strong> The Apache-module bugs do not apply, but the other critical fixes still do. Patch on your normal cycle — do not skip this release.</li>
+</ul>
+<p>Not sure which you are running? Two commands tell you:</p>
+<pre><code class="language-bash">php -v
+apachectl -M | grep php
+</code></pre>
+<p>If the second command returns <code>php_module</code> (or similar), you are on mod_php and the Apache-module flaws are live on your box.</p>
+<h5>What to do</h5>
+<ol>
+<li>Check your PHP version with <code>php -v</code> and compare it against the versions fixed in this advisory release.</li>
+<li>Identify your SAPI with <code>apachectl -M | grep php</code> to determine whether the Apache-module bugs apply to you.</li>
+<li>Upgrade to the patched release for your supported branch — PHP ships fixes for all currently maintained lines.</li>
+<li>If you are on an end-of-life PHP version, plan a migration; unsupported branches will not receive these fixes.</li>
+<li>Restart PHP-FPM or Apache after upgrading so the new code is actually loaded.</li>
+</ol>
+<p><strong>Managed hosting and containers:</strong> If your provider or base image ships PHP, open a ticket or rebuild your images. A patched host running an old container is still a vulnerable server — the fix has to land in every layer where the interpreter runs.</p>
+<p>Two decades of exposure on the Apache module is a reminder that long-lived web infrastructure accumulates risk quietly. For shared-hosting operators and anyone running legacy WordPress or PHP applications, this release is not a routine maintenance item — it is the one to pull forward in the queue.</p>
+<p><em>Source: The Hacker News covered the PHP security advisories on 17 December. CVE identifiers and affected version ranges are available in the official PHP security advisories.</em></p>
+<hr>
+<p><strong>請將是次更新列為待辦清單的首位處理。</strong> The Hacker News 在報道 PHP 安全公告時指出，官方已修補該語言所有受支援版本共 15 個漏洞，當中 5 個被評為嚴重級別，包括兩個自 2003 年及 2005 年起便一直存在於 PHP Apache 模組中的指令執行漏洞。</p>
+<p>上述 5 個嚴重漏洞中，有 2 個正屬這對 Apache 模組缺陷：在配置允許的情況下，未經身份驗證的攻擊者可藉任一漏洞令 worker process 崩潰，某些條件下更已證實可執行指令。CVE 識別碼及受影響版本範圍載於隨此次發布一併公佈的官方 PHP 安全公告中。</p>
+<p>其餘 3 個嚴重漏洞則與 Apache 模組無關。各方報道的說法不一——部分傳媒以「4 個潛在 RCE 漏洞」作標題——而官方公告列明 15 個已修補漏洞中有 5 個屬嚴重級別。若數目有出入，應以官方公告為準；同時應把已證實的利用案例視為下限而非上限：指令執行路徑能否被利用，取決於個別伺服器的具體配置。</p>
+<h5>誰需要立即行動</h5>
+<p>在營運層面，關鍵在於你的伺服器以哪種方式運行 PHP：</p>
+<ul>
+<li><strong>mod_php（Apache 模組）：</strong> 若 PHP 直接載入 Apache，你預設便在運行存在漏洞的代碼路徑，請立即修補。</li>
+<li><strong>PHP-FPM 或 CGI/FastCGI：</strong> Apache 模組的缺陷並不適用，但其餘嚴重修補仍然適用。請按正常周期修補——不要略過是次發布。</li>
+</ul>
+<p>不確定自己用的是哪一種？兩條指令即可確認：</p>
+<pre><code class="language-bash">php -v
+apachectl -M | grep php
+</code></pre>
+<p>若第二條指令回傳 <code>php_module</code>（或類似結果），你正使用 mod_php，Apache 模組漏洞在你的機器上仍然存在。</p>
+<h5>應如何處理</h5>
+<ol>
+<li>以 <code>php -v</code> 檢查你的 PHP 版本，並對照是次安全公告所修補的版本。</li>
+<li>以 <code>apachectl -M | grep php</code> 確認你的 SAPI，判斷 Apache 模組漏洞是否適用於你。</li>
+<li>升級至你所屬支援分支的已修補版本——PHP 為所有目前仍在維護的版本線提供修補。</li>
+<li>若你使用的是已終止支援（end-of-life）的 PHP 版本，請規劃遷移；不受支援的分支不會收到這些修補。</li>
+<li>升級後重啟 PHP-FPM 或 Apache，確保新代碼真正載入。</li>
+</ol>
+<p><strong>託管主機及容器：</strong> 若你的服務供應商或基礎映像（base image）內置 PHP，請提出工單或重建你的映像。主機已修補但容器仍運行舊版本，依然是一台存在漏洞的伺服器——修補必須落實到解釋器運行的每一個層次。</p>
+<p>Apache 模組長達二十年的暴露，提醒我們長壽的網絡基礎設施會在無聲中累積風險。對於共享主機營運商，以及任何運行舊版 WordPress 或 PHP 應用程式的人士，是次發布絕非例行維護項目——它應當被排在待辦清單的最前列。</p>
+<p><em>來源：The Hacker News 於 12 月 17 日報道了 PHP 安全公告。CVE 識別碼及受影響版本範圍載於官方 PHP 安全公告。</em></p>
+<p><a href="https://thehackernews.com/2026/12/php-patches-four-potential-rce-flaws.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
