@@ -1,0 +1,40 @@
+Date: 2026-12-18 12:31:00
+Author: HKLUG Team
+Title: Apache Traffic Server Fixes 39 Vulnerabilities, Including Two Perfect-Score Request Smuggling Bugs
+Content:
+<p>The Apache Software Foundation has shipped security updates for Apache Traffic Server, patching 39 vulnerabilities in the open-source caching proxy — including two request-smuggling flaws that carry a maximum CVSS 3.1 score of 10.0.</p>
+<p>Organisations running self-hosted Traffic Server deployments in front of websites or content delivery networks should treat this as an immediate patching priority. Operators who rely on a commercial CDN should confirm with their provider that the underlying proxy has been updated.</p>
+<h4>What was fixed</h4>
+<p>According to The Hacker News, which covered the announcement on 18 December, two of the most serious flaws allow an attacker to smuggle hidden requests past the proxy, so that traffic reaches the origin server without the proxy's inspection or policy controls applying to it. Smuggling bugs of this type typically hinge on disagreements over how <code>Content-Length</code> and <code>Transfer-Encoding</code> headers are interpreted, letting a crafted request be split or reinterpreted in a way the front-end and back-end parse differently.</p>
+<p>A third high-severity issue lets an attacker circumvent IP-based access rules, but only in certain 10.2.x configurations — administrators outside that configuration range are not exposed to this particular flaw, though the two 10.0-rated smuggling bugs apply broadly enough that all supported branches warrant upgrading.</p>
+<p>The disclosure did not mention active exploitation.</p>
+<h4>Upgrade path</h4>
+<p>Fixed versions are <strong>10.2.2</strong> and <strong>9.2.17</strong>. Administrators should identify which branch they are running and move to the corresponding patched release:</p>
+<ul>
+<li><strong>10.2.x deployments:</strong> upgrade to 10.2.2</li>
+<li><strong>9.2.x deployments:</strong> upgrade to 9.2.17</li>
+</ul>
+<p>Because request smuggling is a class of attack that depends on the proxy's header parsing, upgrades should be applied promptly rather than folded into a routine maintenance window. Traffic Server commonly fronts both origin servers and CDN infrastructure, so a compromise at the proxy layer can expose back-end systems that administrators may have assumed were shielded by the caching layer.</p>
+<h4>Why it matters</h4>
+<p>Traffic Server is a widely deployed piece of internet plumbing: it sits between clients and origin servers, terminating connections, applying access rules, and caching content. That position makes any parsing flaw in the proxy a potential bypass of every control configured behind it. Request smuggling in particular is difficult to detect from the origin's perspective, since the injected requests arrive looking like ordinary traffic.</p>
+<p>The split between self-hosted and managed deployments is the practical dividing line for readers. Those delegating to a third-party CDN face the simpler question: ask your provider whether their Traffic Server deployment has been patched, and when. The same applies to Hong Kong readers operating edge or caching infrastructure they own directly — in that case, the patch is theirs to apply.</p>
+<p>The 39-flaw batch is a reminder that open-source infrastructure projects carry continuous security debt. As The Hacker News noted in its 18 December report, the volume of fixes in a single release underlines how much scrutiny the proxy continues to attract from researchers — and why keeping such components current remains one of the quieter, but higher-leverage, tasks in an operations team's backlog.</p>
+<hr>
+<p>Apache 基金會已為 Apache Traffic Server 發布安全更新，修復這個開源快取代理中的 39 項漏洞——其中兩個請求走私缺陷的 CVSS 3.1 評分達最高分 10.0。</p>
+<p>自行託管 Traffic Server、將其置於網站或內容傳遞網絡之前的機構，應視此次更新為即時的套用修補程式優先事項。倚賴商業 CDN 的營運人員則應向供應商確認底層代理是否已更新。</p>
+<h4>修復內容</h4>
+<p>根據 The Hacker News 在 12 月 18 日的報導，最嚴重的兩個缺陷允許攻擊者將隱藏請求走私繞過代理，令流量在未經代理審查或策略控制的情況下送達源伺服器。此類走私漏洞通常源於 <code>Content-Length</code> 與 <code>Transfer-Encoding</code> 標頭解讀方式的分歧，使精心構造的請求被分割或重新詮釋，令前端與後端解析出不一致的結果。</p>
+<p>另一個高嚴重性缺陷令攻擊者可繞過基於 IP 的存取規則，但僅限於部分 10.2.x 配置——不在該配置範圍內的管理員不受此缺陷影響；不過兩個評分 10.0 的走私漏洞影響範圍廣泛，所有受支援分支都值得升級。</p>
+<p>公告未提及已有實際利用。</p>
+<h4>升級路徑</h4>
+<p>修復版本為 <strong>10.2.2</strong> 與 <strong>9.2.17</strong>。管理員應先確認自己正在使用的分支，再升級至對應的已修復版本：</p>
+<ul>
+<li><strong>10.2.x 部署：</strong> 升級至 10.2.2</li>
+<li><strong>9.2.x 部署：</strong> 升級至 9.2.17</li>
+</ul>
+<p>由於請求走私依賴代理的標頭解析邏輯，升級應即時套用，而非延至例行維護時段。Traffic Server 通常同時為源伺服器與 CDN 基礎設施提供服務，因此代理層一旦被攻陷，可能暴露後端系統——管理員原本以為有快取層保護的那些系統。</p>
+<h4>為何重要</h4>
+<p>Traffic Server 是廣泛部署的網絡基礎設施：它位於客戶端與源伺服器之間，終止連線、套用存取規則並快取內容。這個位置使代理中的任何解析缺陷都可能繞過後方配置的所有控制。尤其請求走私從源伺服器的角度難以察覺，因為注入的請求看起來與普通流量無異。</p>
+<p>自行託管與託管部署的分野是讀者的實際分界。委託第三方 CDN 的讀者只需提出一個較簡單的問題：向供應商查詢其 Traffic Server 部署是否已套用修補程式、何時套用。香港讀者若自行直接營運邊緣或快取基礎設施，同樣適用此原則——修補程式由他們自己套用。</p>
+<p>單次發布修復 39 項漏洞，提醒我們開源基礎設施項目長期累積的安全技術債。正如 The Hacker News 在 12 月 18 日的報導所指，一次性修復數量之多，反映該代理持續受到研究人員密切關注——也說明讓這類元件保持最新版本，始終是營運團隊待辦清單中較不顯眼、卻效益最高的任務之一。</p>
+<p><a href="https://thehackernews.com/2026/12/apache-traffic-server-patches-39.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
