@@ -1,0 +1,46 @@
+Date: 2026-12-18 13:09:00
+Author: HKLUG Team
+Title: Two Critical PHP Flaws Have Lived in the Codebase for Over Two Decades
+Content:
+<p>PHP's maintainers have shipped a security release addressing 15 vulnerabilities, five of them rated critical — and two of those critical defects have been sitting undetected in the language's source code for more than 20 years, according to Security Affairs.</p>
+<p>The bugs were fixed across all currently supported PHP branches, meaning deployments on every maintained version line have a patch available. The advisory does not indicate that the flaws were known to be exploited in the wild before the release, and no public exploit details were described in the reporting.</p>
+<h5>What the age of these bugs actually tells us</h5>
+<p>The most striking detail in this release is not the count of CVEs but their longevity. Two critical vulnerabilities survived roughly two decades of review, refactoring, and public scrutiny before being identified and closed. That is a useful corrective to a common assumption in operations and audit work: code that has never been flagged is not the same as code that has been verified as safe.</p>
+<p>Long-lived defects persist for mundane structural reasons. PHP's runtime is a large C codebase accumulated over many years, with features layered on top of one another and edge-case behaviour rarely exercised by ordinary web applications. Vulnerabilities tend to hide in the paths that few applications touch — unusual encoding handling, obscure configuration combinations, or error conditions that only trigger under load or malformed input. Review effort follows usage, so rarely used code paths accumulate attention debt.</p>
+<h5>Why it matters beyond PHP</h5>
+<p>For anyone running production systems, this release is a concrete argument for re-pricing how legacy maintenance backlogs are prioritised. Runtime environments that are "in support" and receiving routine updates are not thereby free of latent defects; the patch stream is the mechanism by which those defects surface, not proof they were previously absent.</p>
+<p>It also highlights the multi-branch maintenance burden that accompanies any long-lived platform. A single security release here spans every supported version line, which means organisations running mixed fleets — different PHP versions across shared hosts, containers, or bundled runtimes inside third-party applications — face a patching task that scales with the number of distinct versions in circulation.</p>
+<h5>Practical steps</h5>
+<p>The straightforward guidance for system administrators and developers:</p>
+<ol>
+<li><strong>Inventory first.</strong> Determine exactly which PHP versions are running and where. Run <code>php -v</code> on each host, and check container base images and hosting-panel-managed runtimes, which often ship their own bundled PHP builds separate from the system package manager.</li>
+<li><strong>Patch all branches now.</strong> Because fixes landed across all supported lines, there is no version-line excuse to defer. Apply the update through the normal package channel for each distribution or use the official binaries for source-built installations. Unless there is a specific operational reason to stage the change, remediation should not wait on a detailed impact analysis — these are critical-rated flaws in a ubiquitous web runtime, and exposure windows matter more than a perfect rollout plan.</li>
+<li><strong>Rebuild images, not just hosts.</strong> If PHP is baked into a container base image or a vendored application stack, patching the host alone leaves the vulnerable runtime untouched — the image needs rebuilding and redeployed.</li>
+<li><strong>Recheck long-lived custom code.</strong> If your organisation maintains its own C extensions or deeply forked PHP builds, verify they were rebuilt against the patched sources.</li>
+</ol>
+<h5>The broader lesson</h5>
+<p>A 20-year-old critical bug surviving until today is a reminder that security posture is a function of patch cadence, not of perceived cleanliness. Systems that sit quietly on an old but "supported" runtime are accumulating risk that only becomes visible when the maintainers finally get around to the code paths nobody was looking at.</p>
+<p>PHP's full advisory, including specific CVE identifiers and exact patched version numbers for each supported branch, is published with the release and should be the reference used when validating that a deployment is current.</p>
+<p><em>Source: Security Affairs.</em></p>
+<hr>
+<p>PHP 維護團隊已發布一項安全更新，修復 15 個漏洞，其中 5 個被評為關鍵級別——據 Security Affairs 報導，這 5 個關鍵缺陷之中，有 2 個在該語言的原始碼中一直未被發現，潛伏了超過 20 年。</p>
+<p>相關漏洞已在所有目前受支援的 PHP 分支中修補，意味着每條仍在維護的版本線上的部署均有補丁可用。安全公告並未指明這些漏洞在更新發布前已被野外利用，報導中亦沒有描述任何公開的 exploit 細節。</p>
+<h5>這些漏洞的「年齡」實際上說明了甚麼</h5>
+<p>今次發布最令人注目的細節，並非 CVE 的數量，而是它們存活的時間。兩個關鍵漏洞在歷經約二十年的審查、重構及公眾檢視之後，才被識別並修補。這對運維及稽核工作中一個常見的假設提供了有用的修正：從未被標記的代碼，並不等於已驗證為安全的代碼。</p>
+<p>長期存在的缺陷，往往源於一些平凡的結構性原因。PHP 的執行時環境是一個經多年累積的大型 C 語言代碼庫，各項功能層層疊加，而邊緣情況下的行為很少被一般 web 應用程式觸及。漏洞傾向藏身於少數應用程式會接觸的路徑——不尋常的編碼處理、冷僻的配置組合，或只在高負載或畸形輸入下才觸發的錯誤情況。審查資源會隨使用情況而分配，因此鮮為人用的代碼路徑便積累了「注意力欠債」。</p>
+<h5>為何此事的重要性超越 PHP 本身</h5>
+<p>對於任何運行生產系統的人來說，今次發布提供了一個具體理據，重新評估應如何確定舊有系統維護待辦事項的優先次序。處於「支援中」並持續接收例行更新的執行時環境，並不會因此就沒有潛在缺陷；補丁流正是這些缺陷浮現的機制，而非它們先前不存在的證明。</p>
+<p>此事亦突顯任何長壽平台所伴隨的多分支維護負擔。這裡的一次安全更新涵蓋所有受支援的版本線，這意味著運行混合版本機群的組織——在共享主機、容器或第三方應用程式內置的執行時環境中使用不同 PHP 版本——所面對的修補任務，會隨流通中的不同版本數量而增加。</p>
+<h5>實際步驟</h5>
+<p>給系統管理員及開發者的直接指引：</p>
+<ol>
+<li><strong>先做盤點。</strong> 確定究竟運行了哪些 PHP 版本，以及分佈在何處。在每部主機上執行 <code>php -v</code>，並檢查容器基礎鏡像及由主機控制面板管理的執行時環境，這些通常會攜帶自有、獨立於系統套件管理器的 PHP 內建版本。</li>
+<li><strong>立即修補所有分支。</strong> 由於修補已落在所有受支援的版本線上，已沒有任何版本線藉口可以推遲。透過各發行版的正常套件渠道套用更新，或對源碼編譯的安裝使用官方二進制檔。除非有具體的運維理由需要分階段推行，否則補救工作不應等待詳細的影響分析——這些是評為關鍵級別、存在於無處不在的 web 執行時環境中的漏洞，暴露窗口比一份完美的推行計劃更為重要。</li>
+<li><strong>重建鏡像，而不只是主機。</strong> 如果 PHP 已嵌入容器基礎鏡像或內置的應用程式堆疊中，僅修補主機並不會接觸到有漏洞的執行時環境——相關鏡像需要重建並重新部署。</li>
+<li><strong>重新檢查長期存在的自訂代碼。</strong> 如果貴機構維護自己的 C 擴展或深度改動的 PHP 版本，請驗證它們是否已根據修補後的原始碼重新編譯。</li>
+</ol>
+<h5>更廣泛的啟示</h5>
+<p>一個存在 20 年的關鍵漏洞直至今日仍然存活，提醒我們安全狀態是修補節奏的函數，而不是主觀上認為系統乾淨與否的函數。那些靜靜運行在一個舊但「受支援」的執行時環境上的系統，正在累積風險，而這些風險只有在維護團隊最終着手處理那些無人注視的代碼路徑時，才會變得可見。</p>
+<p>PHP 的完整安全公告（包括特定的 CVE 識別碼，以及每個受支援分支的確切修補版本號碼）已隨發布一同公佈，應作為驗證部署是否已更新至最新版本的參考依據。</p>
+<p><em>資料來源：Security Affairs。</em></p>
+<p><a href="https://securityaffairs.com/205863/security/php-fixes-15-security-flaws-including-bugs-dating-back-more-than-20-years.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
