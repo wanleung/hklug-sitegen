@@ -1,0 +1,46 @@
+Date: 2026-12-18 18:34:00
+Author: HKLUG Team
+Title: More Than 100 E-Commerce Sites Infected as Credit Card Skimmers Resurface
+Content:
+<p>Magecart-style credit card skimmers have resurfaced across e-commerce checkout pages, with incident reports gathered by Ars Technica pointing to more than 100 infected storefronts in recent weeks.</p>
+<p>The infections follow a familiar pattern: a malicious script is injected into a merchant's checkout or payment page, where it quietly captures card details as customers type them. No large-scale breach of a single platform is required — the technique works against individual storefronts running common shopping-cart software, and campaigns of this type tend to be opportunistic rather than aimed at one vendor.</p>
+<h4>How the skimmers actually work</h4>
+<p>Once a script lands on a payment page, it typically operates in one of two ways. The first, and more common, is event-driven capture: the script attaches listeners to form fields and keypress events, assembling a record of every character entered before the legitimate submission occurs. The second approach is visual scraping, where the script reads the DOM of the payment form directly, or renders an overlay that mimics the real checkout to trick customers into re-entering data.</p>
+<p>In both cases the stolen data is exfiltrated to an attacker-controlled endpoint. Because the script runs inside the merchant's own origin, it inherits the trust the customer's browser places in the site — TLS protects data in transit to the merchant, but not from code already running on the page.</p>
+<p>Injection rarely happens through the storefront's core code. More often, attackers compromise a third-party component loaded at checkout: analytics snippets, chat widgets, tag managers, A/B testing tools, or a vulnerable plugin. A single poisoned dependency can affect hundreds of sites at once.</p>
+<h4>Why it matters now</h4>
+<p>The timing is awkward for online retailers. Year-end shopping peaks push traffic and payment volume to their highest levels, and merchants are under pressure to ship features and promotions quickly rather than audit every script loading on their checkout pages. For operators in Hong Kong and across the region, a skimmer active for even a few days during peak season can mean a meaningful number of exposed card numbers — and the notification, remediation and reputational costs that follow.</p>
+<h4>Checkout-page self-check</h4>
+<p>Storefront operators can run a practical review without waiting for a formal assessment:</p>
+<ul>
+<li><strong>Inventory every script on the payment page.</strong> Check the browser DevTools Network and Sources panels for domains you do not recognise, and reconcile them against your approved supplier list.</li>
+<li><strong>Audit third-party integrations.</strong> Confirm each tag, widget and analytics snippet belongs to an active, sanctioned service — and remove anything left over from past campaigns.</li>
+<li><strong>Enable Subresource Integrity (SRI)</strong> on externally hosted scripts where the provider supplies hashes, and pin them to a known version rather than a floating <code>latest</code>.</li>
+<li><strong>Deploy a Content Security Policy</strong> that allows only the domains your checkout legitimately calls, ideally with <code>require-trusted-types-for</code> and strict <code>form-action</code> directives to block injected form exfiltration.</li>
+<li><strong>Patch cart software, themes and plugins promptly</strong>, and retire any component that is no longer maintained.</li>
+<li><strong>Watch for indicators of compromise:</strong> unexpected outbound requests from the checkout page, script URLs with odd filenames or freshly registered domains, console warnings about blocked sources, customers asked to re-enter card details on an unexpected screen, or anomalous POST requests and sudden traffic bursts to unfamiliar endpoints in server and WAF logs.</li>
+</ul>
+<p>No single control eliminates the risk, and a clean check today is not a guarantee tomorrow — client-side monitoring should be continuous, not an annual exercise. But the current wave is a reminder that the checkout page is the highest-value target on an e-commerce site, and the one most worth verifying before the season's busiest days arrive.</p>
+<p>Skimmer campaigns of this type are typically opportunistic and platform-agnostic: they spread wherever a script can be injected and payment details can be read. For IT professionals in Hong Kong and elsewhere, the practical takeaway is less about panic than about visibility — knowing exactly what runs on your payment page, and catching it quickly when that changes.</p>
+<hr>
+<p>Magecart 類型的信用卡盜取器（skimmer）再次出現在各電商網站的結帳頁面，Ars Technica 收集的事故報告顯示，過去數週已有超過100個網站受到感染。</p>
+<p>這些感染遵循熟悉的模式：一段惡意 script 被注入商戶的結帳或付款頁面，在顧客輸入資料時暗中竊取卡資料。此手法並不需要大規模入侵單一平台——它同樣適用於使用常見購物車軟件的個別網店，而且此類攻擊活動通常是機會主義性質，並非針對特定供應商。</p>
+<h4>Skimmer 的實際運作方式</h4>
+<p>Script 一旦植入付款頁面，通常以兩種方式之一運作。較常見的是事件驅動式擷取：script 為表單欄位及 keypress 事件附加 listener，在合法提交發生前逐一收集輸入的每個字元。第二種方式是視覺式抓取（visual scraping），即 script 直接讀取付款表單的 DOM，或顯示一個模仿真實結帳頁面的覆蓋層，誘騙顧客重新輸入資料。</p>
+<p>兩種情況下，被竊的資料都會被外傳至攻擊者控制的 endpoint。由於 script 在商戶自身的 origin 內運行，它會繼承顧客瀏覽器對該網站的信任——TLS 可保護資料在傳輸至商戶過程中的安全，但無法防範已在頁面上運行的程式碼。</p>
+<p>注入很少透過網店的核心程式碼發生。更常見的情況是，攻擊者入侵結帳時載入的第三方元件：分析工具 snippet、聊天 widget、tag manager、A/B 測試工具，或存在漏洞的 plugin。單一被污染的 dependency 就可能同時影響數百個網站。</p>
+<h4>為何現時值得關注</h4>
+<p>時機對線上零售商來說相當尷尬。年終購物高峰令流量及支付金額達到最高水平，而商戶面臨壓力，須快速推出功能和優惠，而非逐一審核結帳頁面上載入的每個 script。對於香港及整個地區的營運者而言，高峰期即使只是活躍數日的 skimmer，也可能意味著相當數量的信用卡號外洩——隨之而來的是通知、補救及聲譽方面的成本。</p>
+<h4>結帳頁面自我檢查</h4>
+<p>網店營運者無需等待正式評估，即可自行進行實用檢查：</p>
+<ul>
+<li><strong>盤點付款頁面上的每一個 script。</strong> 檢查瀏覽器 DevTools 的 Network 及 Sources 面板，找出你不認識的 domain，並與已核准的供應商名單逐一核對。</li>
+<li><strong>審核第三方整合。</strong> 確認每個 tag、widget 及分析 snippet 都屬於有效且獲認可的服務——並清除過往活動遺留的任何元件。</li>
+<li><strong>為外部托管的 script 啟用 Subresource Integrity（SRI）</strong>（前提是供應商提供雜湊值 hash），並將版本固定至已知版本，而非使用浮動的 <code>latest</code>。</li>
+<li><strong>部署 Content Security Policy</strong>，只允許你的結帳流程合法呼叫的 domain，理想情況下加入 <code>require-trusted-types-for</code> 及嚴格的 <code>form-action</code> directive，以阻擋注入表單的外傳行為。</li>
+<li><strong>及時修補購物車軟件、theme 及 plugin</strong>，並淘汰任何已不再維護的元件。</li>
+<li><strong>留意入侵指標（indicators of compromise）：</strong> 結帳頁面發出的異常 outbound 請求、檔案名稱可疑或剛註冊 domain 的 script URL、console 顯示被封鎖來源的警告、顧客被要求在預期之外的畫面重新輸入卡資料，以及 server 和 WAF 日誌中出現的異常 POST 請求、向陌生 endpoint 的突然流量激增。</li>
+</ul>
+<p>單一防護措施無法完全消除風險，今日檢查乾淨也不代表明日依然安全——客戶端監控應是持續進行的，而非一年一度的例行工作。但現今這一波攻擊提醒我們，結帳頁面是電子商務網站上價值最高的攻擊目標，也是在旺季最繁忙日子來臨前最值得驗證的一環。</p>
+<p>此類 skimmer 攻擊活動通常是機會主義且不分平台的：凡是可以注入 script、可以讀取付款資料的地方，它們就會蔓延。對於香港及其他地區的 IT 專業人士而言，實際的啟示與其說是恐慌，不如說是可見性——清楚知道付款頁面上運行著什麼，並在情況改變時迅速察覺。</p>
+<p><a href="https://arstechnica.com/security/2026/12/credit-card-skimmer-attacks-on-e-commerce-sites-are-back-in-a-big-way/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
