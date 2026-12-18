@@ -1,0 +1,32 @@
+Date: 2026-12-18 15:23:00
+Author: HKLUG Team
+Title: Linux 7.5 Merge Window Brings Rust Into SR-IOV and VFIO Virtualisation Code
+Content:
+<p>Linux 7.5 appears headed for another substantial infusion of Rust code into the kernel, with infrastructure work for SR-IOV and VFIO — two pillars of hardware virtualisation — among the changes landing in the current merge window, according to Phoronix in a report published on 18 December as the window opened.</p>
+<p>The report positions the cycle as a continuation of a trend that began in earnest with Linux 7.4, which brought more than 17,000 lines of new Rust kernel code. On present indications, 7.5 is on track to be a comparably large round of Rust infrastructure bring-up rather than a pause in the programme.</p>
+<h4>What is landing</h4>
+<p>SR-IOV (Single Root I/O Virtualisation) lets a single physical network or storage adapter present itself as multiple independent virtual functions, so virtual machines can be handed direct access to hardware while the host retains control. VFIO is the kernel's framework for safe, direct assignment of devices to user space — the mechanism underpinning GPU passthrough, high-performance device assignment, and a range of hardware-accelerated virtualisation stacks.</p>
+<p>Both subsystems sit close to the metal. They manage device lifetimes, direct memory access (DMA), interrupt routing and error paths — areas where C's manual memory management has a long record of subtle, security-relevant bugs. Rust's ownership and type system are designed to eliminate entire classes of such defects at compile time, which is precisely why extending the language into these paths matters more than an equivalent change in, say, a filesystem utility would.</p>
+<p>Phoronix reports that the work is still taking shape as the merge window progresses, so the final scope of the SR-IOV and VFIO Rust contributions — and the developers behind them — may firm up before 7.5 is released.</p>
+<h4>Why it matters</h4>
+<p>For most users, device behaviour will not change on day one. The immediate impact is indirect: this is a trajectory story about where memory-safe code is arriving in the kernel, not a feature announcement. The scale of the push is one measure of that trajectory — Linux 7.4 alone added more than 17,000 lines of new Rust kernel code, and 7.5 looks set to keep the pace.</p>
+<p>That trajectory is nonetheless significant for anyone running virtualised infrastructure. SR-IOV and VFIO are the plumbing that makes high-throughput, low-latency virtualisation possible in production — the same plumbing that underpins network function virtualisation, GPU-enabled containers and dense multi-tenant hosts. If the kernel's most hardware-adjacent virtualisation paths are increasingly written and maintained in a memory-safe language, the long-term calculus around device-driver vulnerabilities and host-guest isolation risk shifts with it.</p>
+<p>The work also reinforces a broader point about Rust's place in Linux: after several cycles of foundational work — core kernel abstractions, drivers, filesystems — the language is moving into subsystems where correctness has traditionally been hardest to guarantee and where the cost of a bug has historically been highest.</p>
+<p>This is broadly relevant to infrastructure teams in Hong Kong specifying virtualisation stacks over the coming years, though nothing in existing SR-IOV or VFIO deployments changes until the code ships and stabilises across distributions.</p>
+<p>The Linux 7.5 merge window remains open, and the final Rust tally for the cycle is not yet known. Phoronix's report, dated 18 December, will be the reference point to revisit when the release candidate cycle begins.</p>
+<p><em>Source: Phoronix, "Rust SR-IOV &amp; VFIO Infrastructure Coming For Linux 7.5."</em></p>
+<hr>
+<p>根據 Phoronix 於 12 月 18 日合併視窗開啟時發表的報導，Linux 7.5 似乎將再度為核心（kernel）引入大量 Rust 代碼，其中包括 SR-IOV 與 VFIO 的基礎設施工作——這兩者是硬件虛擬化的兩大支柱——均屬目前合併視窗中的變更之列。</p>
+<p>報導將本輪開發定位為一個趨勢的延續；該趨勢在 Linux 7.4 時真正起飛，當時引入了超過 17,000 行新的 Rust 核心代碼。就目前跡象而言，7.5 正朝着同樣大規模的 Rust 基礎設施建設邁進，而非該計劃的暫停。</p>
+<h4>具體引入的內容</h4>
+<p>SR-IOV（Single Root I/O Virtualisation，單根 I/O 虛擬化）令單一物理網絡或儲存適配器可呈現為多個獨立的虛擬功能（virtual function），使虛擬機器可獲直接訪問硬件，同時主機仍保留控制權。VFIO 則是核心用於安全地將設備直接指派予用戶空間的框架——這一機制支撐著 GPU passthrough（直通）、高效能設備指派，以及一系列硬件加速虛擬化堆疊。</p>
+<p>兩個子系統均貼近底層硬件運作。它們管理設備生命週期、直接記憶體訪問（DMA）、中斷路由及錯誤路徑——這些領域向來是 C 語言手動記憶體管理屢現微妙且涉及安全性缺陷之處。Rust 的所有權（ownership）與類型系統旨在於編譯階段消除整類此類缺陷，這正是為何將該語言延伸至這些路徑，比在例如檔案系統工具上作同等改動更為重要。</p>
+<p>Phoronix 報道稱，隨著合併視窗推進，相關工作仍在成形之中，因此 SR-IOV 與 VFIO 的 Rust 貢獻最終範圍——以及背後的開發者——可能在 7.5 發布前才會確定。</p>
+<h4>為何重要</h4>
+<p>對大多數用戶而言，設備行為在第一天並不會改變。即時影響是間接的：這是一則關於記憶體安全代碼正逐步進入核心何處的趨勢報導，而非功能公告。這輪推進的規模正是衡量該趨勢的一項指標——僅 Linux 7.4 便新增了超過 17,000 行 Rust 核心代碼，而 7.5 有望保持同一速度。</p>
+<p>不過，對於任何運行虛擬化基礎設施的人來說，這一路徑仍然意義重大。SR-IOV 與 VFIO 正是令高吞吐、低延遲虛擬化得以在生產環境實現的「管線」——同一套管線亦支撐著網絡功能虛擬化（NFV）、支援 GPU 的容器以及高密度多租戶主機。如果核心中最貼近硬件的虛擬化路徑日益以記憶體安全語言編寫及維護，圍繞設備驅動漏洞及主機與訪客隔離風險的長遠計算亦將隨之改變。</p>
+<p>該工作亦強化了一個更廣泛的要點，即 Rust 在 Linux 中的位置：經過數輪基礎性工作——核心抽象、驅動、檔案系統——該語言正進入那些正確性向來最難保證、且缺陷代價歷來最高的子系統。</p>
+<p>這與香港基礎設施團隊未來數年規劃虛擬化堆疊大致息息相關，不過現有的 SR-IOV 或 VFIO 部署要待代碼正式發布並在各大發行版中穩定下來之前，均不會有任何改變。</p>
+<p>Linux 7.5 合併視窗仍然開放，本輪 Rust 代碼的最終數目尚未可知。Phoronix 日期為 12 月 18 日的報導，將是候選版本（release candidate）周期開始時值得回顧的參考點。</p>
+<p><em>來源：Phoronix，〈Rust SR-IOV &amp; VFIO Infrastructure Coming For Linux 7.5〉</em></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Rust-SR-IOV-VFIO" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
