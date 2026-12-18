@@ -1,0 +1,36 @@
+Date: 2026-12-18 22:37:00
+Author: HKLUG Team
+Title: Ubuntu Skips Its Annual GCC Slot in 26.10, Catches Up With GCC 16 in 27.04
+Content:
+<p>Ubuntu will adopt GCC 16 as the default compiler in its 27.04 release, breaking — and then repairing — a long-standing pairing convention between Ubuntu's annual October releases and that year's GNU Compiler Collection, according to Phoronix.</p>
+<p>For years, the expectation was straightforward: GCC shipped its major annual release in the spring, and Ubuntu's xx.10 release adopted it that autumn. That pattern held until now. GCC 16.1 arrived on schedule earlier this year, but Ubuntu 26.10 kept GCC 15 as its default compiler. The catch-up now lands in 27.04, due next spring, which will carry GCC 16 as default and, as a result, absorb roughly two compiler major-version jumps' worth of accumulated delta in a single cycle.</p>
+<h4>Why the convention matters</h4>
+<p>The broken xx.10 pairing is more than calendar trivia. Archive-wide compiler transitions are the point at which Ubuntu rebuilds its entire package set against a new toolchain, and it is where latent build failures surface en masse. Because 26.10 skipped its slot, the reports that would normally have been spread across two cycles — build-from-source failures, new diagnostics firing on previously warning-free code, conformance issues — will now concentrate into one window around 27.04.</p>
+<p>For build teams, that concentration is the real risk. Projects that compile cleanly under GCC 15 can start failing under GCC 16 even though no source code has changed. Stricter and newly added diagnostics are the usual culprit, and any project building with <code>-Werror</code> will convert a fresh warning into a hard failure. Phoronix's report does not indicate whether GCC 15 will remain available in the 27.04 archive alongside the new default, though Ubuntu has historically kept the prior major compiler available for transition.</p>
+<h4>What CI/CD teams should do now</h4>
+<p>The practical takeaway for teams running CI/CD pipelines on Ubuntu-based images is proactive rather than reactive:</p>
+<ul>
+<li><strong>Audit early, while GCC 15 is still default.</strong> Test-compile your packages and dependencies against GCC 16 now — GCC 15 remains the default, so problems discovered in advance are cheap to fix compared with problems discovered during an upgrade.</li>
+<li><strong>Check <code>-Werror</code> usage.</strong> Confirm whether your build flags promote warnings to errors, and identify which new GCC 16 diagnostics would trip them.</li>
+<li><strong>Review language-standard assumptions.</strong> Compiler transitions commonly tighten enforcement of the default language standard and drop support for deprecated constructs; code relying on legacy GNU extensions or permissive defaults should be validated explicitly.</li>
+</ul>
+<h4>Treat the convention as a signal, not a guarantee</h4>
+<p>The 26.10 skip is also a useful reminder that release freezes and transition tracking can delay a compiler switch regardless of upstream schedules. Teams should treat the distro default as a moving target and version-pin their toolchains where reproducibility matters, rather than assuming the distro's default will track upstream releases on schedule.</p>
+<p>Final confirmation of the default is expected as the 27.04 cycle progresses toward spring 2027 — worth rechecking before then to verify the plan held.</p>
+<hr>
+<p>據 Phoronix 報導，Ubuntu 將在 27.04 版本中採用 GCC 16 作為預設編譯器，打破了——繼而修復——Ubuntu 每年十月版本與當年 GNU Compiler Collection 之間長期形成的配對慣例。</p>
+<p>多年來，外界的預期相當直接：GCC 於春季發布年度主要版本，Ubuntu 的 xx.10 版本則於同年秋季採用。此模式一直維持至今。GCC 16.1 今年早些時候如期到來，但 Ubuntu 26.10 仍然以 GCC 15 作為預設編譯器。這項補回安排現落在明年春季的 27.04，屆時將以 GCC 16 作為預設，並在單一週期內吸納約兩個編譯器主要版本跳躍所累積的差異。</p>
+<h4>為何這項慣例重要</h4>
+<p>被打破的 xx.10 配對不只是一項日程花絮。全軟件庫規模的編譯器轉換，正是 Ubuntu 以全新工具鏈重建整套軟件包的時點，也是潛在建置故障集中浮現的時刻。由於 26.10 跳過了其配對安排，原本預計分佈在兩個週期內的問題——源碼建置失敗、原本不會產生警告的代碼所觸發的新診斷訊息、符合性問題——如今將集中於 27.04 前後的一個窗口期。</p>
+<p>對建置團隊而言，這種集中才是真正的風險。在 GCC 15 下可乾淨編譯的項目，即使源碼完全未改動，也可能在 GCC 16 下開始失敗。更嚴格及新增的診斷訊息通常是罪魁禍首，而任何使用 <code>-Werror</code> 建置的項目都會將新警告轉化為硬性失敗。Phoronix 的報導未有表明 GCC 15 是否會在 27.04 軟件庫中與新預設版本並存，不過 Ubuntu 過往一直有保留上一代主要編譯器供轉換使用的做法。</p>
+<h4>CI/CD 團隊現階段應採取的措施</h4>
+<p>對於在 Ubuntu 基礎映像上執行 CI/CD pipeline 的團隊，實際建議是主動而非被動應對：</p>
+<ul>
+<li><strong>儘早審核，趁 GCC 15 仍是預設版本。</strong> 現在就以 GCC 16 對你的軟件包及相依套件進行測試編譯——GCC 15 目前仍是預設，提前發現的問題，修復成本遠低於升級期間才發現的問題。</li>
+<li><strong>檢查 <code>-Werror</code> 的使用。</strong> 確認你的建置旗標是否會將警告提升為錯誤，並找出哪些 GCC 16 新診斷訊息會觸發這些旗標。</li>
+<li><strong>檢視語言標準假設。</strong> 編譯器轉換通常會收緊對預設語言標準的執行，並移除對已棄用構件的支援；依賴舊式 GNU 擴展或寬鬆預設值的代碼應作明確驗證。</li>
+</ul>
+<h4>將慣例視為信號，而非保證</h4>
+<p>26.10 的跳過安排亦提醒我們，發佈凍結及轉換追蹤工作，無論上游時間表如何，都可能延遲編譯器更換。團隊應將發行版預設視為變動目標，在重視可重現性的場景下為工具鏈固定版本，而非假設發行版預設會如期跟隨上游發佈。</p>
+<p>預設版本的最終確認預計會隨 27.04 週期推進至 2027 年春季時明朗——在此之前值得再作核查，確認計劃如期落實。</p>
+<p><a href="https://www.phoronix.com/news/Ubuntu-27.04-Default-GCC-16" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
