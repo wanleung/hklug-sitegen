@@ -1,0 +1,28 @@
+Date: 2026-12-18 15:36:00
+Author: HKLUG Team
+Title: BTI Returns to the ARM64 Tree as Linux 7.5 Maintainers Cite an 'AI Onslaught' of Patches
+Content:
+<p>The Linux 7.5 development cycle is shaping up around the return of a long-dormant ARM64 hardening feature, with Branch Target Identification (BTI) set to be re-enabled as part of the architectural changes already queued for the new kernel version.</p>
+<p>According to Phoronix, the complete set of ARM64 architectural patches has been mailed to Linus Torvalds ahead of the 7.5 merge window, meaning the CPU-side changes for the next cycle are settled before the window formally opens. BTI re-enablement is among them, alongside a batch of code cleanups that maintainers attributed to an "ongoing AI onslaught."</p>
+<p><strong>What BTI actually does</strong></p>
+<p>BTI is ARM's hardware-assisted mechanism for constraining where indirect branches are allowed to land. When enabled, the processor expects indirect branch targets to be preceded by a landing-pad instruction; code that lacks those annotations can trigger faults when reached through an indirect call or jump. That is precisely why the feature has historically been contentious to switch on: it hardens control flow against attacker-controlled jumps, but it also breaks binaries — including older libraries and third-party drivers — that were never compiled or annotated to comply. Any operator turning BTI back on should expect a class of compatibility failures rooted in that annotation requirement, not in a kernel regression.</p>
+<p><strong>The "AI onslaught" line</strong></p>
+<p>The cleanups bundled into the pull request were described by maintainers as responses to an "AI onslaught." Phoronix's report passes along that phrasing without confirming the origin of the patches themselves. The wording appears to point at a rising volume of AI-assisted contributions landing in the tree, and the maintainers' cleanups look like a reaction to that volume. If that reading is correct, it is a notable signal about how upstream review load is evolving — but the source stops short of stating the patches were machine-generated, and the distinction should not be collapsed.</p>
+<p><strong>What the report does not cover</strong></p>
+<p>The open question for anyone running production workloads on ARM hardware is performance: what does re-enabling BTI cost in throughput and latency? The source does not address overhead, benchmarks, or per-workload impact, and no figures have been published alongside the merge. Teams running ARM-based cloud instances — the Graviton, Ampere, and Azure Cobalt families being the common examples — should treat the re-enablement as a pending variable rather than a settled trade-off, and watch for independent benchmarking once 7.5 lands in distribution kernels. For Hong Kong IT teams operating ARM-based cloud fleets, the practical step is the same: verify that any proprietary or pre-built ARM binaries in the estate carry the required landing-pad annotations before this reaches a staged environment.</p>
+<p><strong>What comes next</strong></p>
+<p>With the ARM64 pull already sent, the remaining 7.5 merge window will determine how much else rides along into the release — core scheduler, filesystem, and driver work typically lands across the following days. BTI's re-entry into the arm64 tree, however, is effectively locked in: the mechanism is understood, the compatibility risk is well defined, and the only real unknown left is how much it costs.</p>
+<p><em>Source: Phoronix, "ARM64 BTI Being Re-Enabled For Linux 7.5, Cleanups From 'Ongoing AI Onslaught'".</em></p>
+<hr>
+<p>Linux 7.5 開發周期正圍繞一項沉寂已久的 ARM64 加固功能回歸而展開，分支目標識別（Branch Target Identification，BTI）將會重新啟用，成為已排入這個新核心版本的架構改動之一。</p>
+<p>據 Phoronix 報導，完整的 ARM64 架構補丁集已在 7.5 合併窗口（merge window）開放前寄送給 Linus Torvalds，意味著下一個周期的 CPU 側改動在窗口正式開啟之前已經確定。BTI 重新啟用便是其中一項，同時還包括一批程式碼清理工作，維護者將其歸因於「持續不斷的 AI 洪流衝擊」（ongoing AI onslaught）。</p>
+<p><strong>BTI 究竟做什麼</strong></p>
+<p>BTI 是 ARM 的硬件輔助機制，用於限制間接分支（indirect branch）可以跳轉到的目標位置。啟用後，處理器預期間接分支目標之前必須帶有 landing-pad 指令；缺乏這些標註的程式碼在透過間接呼叫或跳轉到達時會觸發錯誤。這正是該功能歷來在啟用時爭議不斷的原因：它能加固控制流、防範受攻擊者操控的跳轉，但同時也會令一些二進制檔案失效——包括那些從未按合規要求編譯或加註標記的舊有函式庫和第三方驅動程式。任何重新開啟 BTI 的營運方，都應預期會出現一類根源在於標註要求的兼容性故障，而非核心回歸問題。</p>
+<p><strong>「AI 洪流衝擊」一語</strong></p>
+<p>併入 pull request 的這批清理工作，被維護者描述為對「AI 洪流衝擊」的回應。Phoronix 的報導沿用了這一措辭，但未有確認補丁本身的來源。這一說法似乎指向越來越多 AI 輔助的貢獻進入代碼樹，而維護者的清理工作看來是對這一數量的反應。如果此解讀正確，這將是上游審核工作量演變的一個值得注意的信號——但該來源並未明言補丁是由機器生成的，這一點不應混為一談。</p>
+<p><strong>報導未有涉及的內容</strong></p>
+<p>對於在 ARM 硬件上運行生產工作負載的人來說，尚待解答的問題是性能：重新啟用 BTI 對吞吐量和延遲的代價是多少？該來源並未談及開銷、基準測試或逐項工作負載的影響，合併時亦未有公布任何數據。運行 ARM 雲端實例的團隊——常見例子包括 Graviton、Ampere 及 Azure Cobalt 系列——應將重新啟用視為一個尚待觀察的變量，而非已確定的取捨，並留意 7.5 進入發行版核心後的獨立基準測試結果。對於營運 ARM 雲端機隊的香港 IT 團隊，實際做法是相同的：在相關改動到達預備（staged）環境之前，核查資產中任何專有或預先編譯的 ARM 二進制檔案，確認其已帶有必需的 landing-pad 標註。</p>
+<p><strong>下一步</strong></p>
+<p>隨著 ARM64 pull 已經寄出，餘下的 7.5 合併窗口將決定還有多少內容會搭上這次發布——核心調度器（scheduler）、檔案系統和驅動程式的工作通常會在隨後數天內陸續進入。然而，BTI 重新回歸 arm64 代碼樹實質上已成定局：該機制已被理解，兼容性風險亦已明確界定，唯一真正未解的問題只剩它究竟要付出多大代價。</p>
+<p><em>來源：Phoronix，〈ARM64 BTI Being Re-Enabled For Linux 7.5, Cleanups From 'Ongoing AI Onslaught'〉。</em></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-ARM64" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
