@@ -1,0 +1,42 @@
+Date: 2026-12-19 12:24:00
+Author: HKLUG Team
+Title: One Ordinary TCP Connection Is Enough to Hit the Critical Linux Kernel Flaw, Project Zero Demonstrates
+Content:
+<p>A critical flaw in the Linux kernel's TCP implementation can be triggered over a single ordinary TCP connection, removing what had been widely treated as a prerequisite for exploitation and placing ordinary TCP-listening servers back within the flaw's reach.</p>
+<p>Google Project Zero researcher Jann Horn has published a proof-of-concept demonstration of the trigger path, as reported by The Hacker News. The result undercuts the most commonly repeated mitigation advice surrounding the bug: that turning off Multipath TCP (MPTCP) was sufficient to keep a system out of harm's way. A server with MPTCP disabled is not automatically out of scope.</p>
+<p>The distinction matters operationally. Feature-gated vulnerabilities are routinely deprioritised during patch triage — if a subsystem is believed to be off by default or rarely deployed, remediation tends to slip down the queue. Horn's demonstration collapses that assumption for this particular bug, meaning every host that accepts ordinary TCP connections belongs on the exposure list regardless of its MPTCP configuration.</p>
+<h4>Fix available since October</h4>
+<p>A kernel fix for the flaw has been available since October, meaning the code has already landed in stable trees. That timing is the more important variable for administrators: the risk is no longer whether upstream will ship a fix, but the gap between "a fix exists" and "the fleet is actually patched." With a public proof of concept in circulation, that gap becomes materially more dangerous.</p>
+<p>One caveat should temper any conclusions drawn from the demonstration: Horn ran his test on a modified kernel with a widened vulnerable window. The proof of concept establishes that the ordinary-TCP path exists, but it is a lab result rather than a straightforward reproduction against an unmodified production kernel. Readers should consult The Hacker News write-up and Project Zero's own publication for the specifics before drawing operational conclusions.</p>
+<h4>Patch-verification checklist</h4>
+<p>For administrators running production Linux fleets, the practical response begins with verification rather than assumption:</p>
+<ol>
+<li><strong>Check your actual kernel version</strong> with <code>uname -r</code> on each host. Do not infer patch status from distribution release names alone.</li>
+<li><strong>Cross-reference that version against your vendor's CVE tracker and distribution security advisories</strong> — specifically the trackers maintained by Debian, Ubuntu, Red Hat, and SUSE, whichever applies to your estate. Check the advisory, not just the version number: backporting means an older-looking version can already be patched, while a recent-looking version can still be unpatched.</li>
+<li><strong>Do not treat "MPTCP disabled" as a compensating control.</strong> Horn's demonstration leaves that assumption without any supporting basis.</li>
+<li><strong>Prioritise internet-facing hosts first.</strong> Servers that can be reached from untrusted networks present the most direct exposure, and these should be patched before internal-only systems.</li>
+</ol>
+<h4>A recurring pattern</h4>
+<p>The broader lesson extends beyond this single CVE. Bugs gated behind a non-default or niche feature are systematically treated as lower priority — until someone finds an ordinary path to trigger them, at which point the entire affected population expands overnight. Feature-gated does not mean feature-only.</p>
+<p>Administrators who delayed this patch on the reasoning that MPTCP was switched off should re-rank it accordingly. The fix has been in stable trees for roughly two months; closing that gap is now the work that matters.</p>
+<p><em>Source: The Hacker News, reporting on Jann Horn's Project Zero research. Technical details and PoC specifics should be confirmed against the original Project Zero publication.</em></p>
+<hr>
+<p>Linux kernel TCP 實作中的一個嚴重漏洞，可以透過單一條普通 TCP 連線觸發，推翻了外界一直視為利用漏洞先決條件的說法，令一般的 TCP 監聽伺服器重新落入漏洞的影響範圍之內。</p>
+<p>據 The Hacker News 報導，Google Project Zero 研究員 Jann Horn 已發表概念驗證（proof-of-concept），展示該漏洞的觸發路徑。此結果動搖了圍繞該漏洞最常見的緩解建議：即關閉 Multipath TCP（MPTCP）便足以令系統免受影響。停用 MPTCP 的伺服器，並不會自動脫離風險範圍。</p>
+<p>此區別在實務上有重要影響。依賴特定功能才觸發的漏洞（feature-gated vulnerabilities），在修補分類（patch triage）時往往會被降低處理優先次序——只要某個子系統被認為預設關閉或極少部署，修補工作便容易一拖再拖。Horn 的示範令這個假設對此漏洞不再成立，意味著每一台接受普通 TCP 連線的主機，不論其 MPTCP 設定如何，都應列入風險清單。</p>
+<h4>修補方案自十月起已可用</h4>
+<p>該漏洞的 kernel 修復自十月起已可取得，即相關程式碼早已納入 stable tree。對系統管理員而言，時間因素才是更重要的變數：現時風險已不在於上游會否推出修復方案，而在於「修復方案已存在」與「整個機隊實際上已完成更新」之間的落差。隨著公開的概念驗證流傳，此落差的危險程度已實質加劇。</p>
+<p>不過，就該示範所得出的任何結論，有一點必須留意：Horn 的測試是在一個擴大了漏洞視窗（vulnerable window）的修改版 kernel 上進行。概念驗證證明了普通 TCP 路徑確實存在，但這是實驗室結果，並非直接在未經修改的生產環境 kernel 上重現。讀者在作出營運決策之前，應查閱 The Hacker News 的詳細報導以及 Project Zero 的原始公開文件。</p>
+<h4>修補驗證清單</h4>
+<p>對於管理生產環境 Linux 機隊的系統管理員，實際應對措施應由驗證開始，而非假設：</p>
+<ol>
+<li><strong>查核每台主機的實際 kernel 版本</strong>，使用 <code>uname -r</code> 指令。切勿單憑發行版名稱推斷修補狀態。</li>
+<li><strong>將該版本與供應商的 CVE 追蹤系統及發行版保安公告交叉核對</strong>——特別是 Debian、Ubuntu、Red Hat 及 SUSE 維護的追蹤系統（視乎你的系統採用哪一款）。要查閱公告內容，而不只是版本號：由於 backporting（回移修補）安排，版本號看似較舊的系統可能已經修補，而版本號看似較新的系統則可能仍未修補。</li>
+<li><strong>不要把「已停用 MPTCP」當作補償性控制措施。</strong> Horn 的示範已令此假設失去任何支撐理據。</li>
+<li><strong>優先處理面向互聯網的主機。</strong> 可由不受信任網絡到達的伺服器，風險最直接，應先於僅限內部網絡的系統完成更新。</li>
+</ol>
+<h4>重複出現的模式</h4>
+<p>更廣泛的教訓不限於此單一 CVE。那些依賴非預設或小眾功能才觸發的 bug，往往被系統性地視為較低優先次序——直至有人找到普通途徑觸發它們，屆時受影響範圍便一夜之間大幅擴大。依賴特定功能觸發，不等於只影響使用該功能的系統。</p>
+<p>此前以「MPTCP 已關閉」為理由延遲此項修補的系統管理員，應重新調配其優先次序。修復方案已在 stable tree 存在約兩個月；彌補這段落差，才是現階段的關鍵工作。</p>
+<p><em>資料來源：The Hacker News，報導 Jann Horn 的 Project Zero 研究。技術細節及 PoC 具體內容，應向 Project Zero 原始公開文件核實。</em></p>
+<p><a href="https://thehackernews.com/2026/12/google-finds-new-way-to-trigger.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
