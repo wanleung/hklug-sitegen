@@ -1,0 +1,36 @@
+Date: 2026-12-20 03:23:00
+Author: HKLUG Team
+Title: Torvalds Revises Speculation Helpers, Blames 'Incompetent Compilers' Ahead of Linux 7.4
+Content:
+<p>Linus Torvalds has pushed a last-minute revision to the new kernel helpers he introduced only last week to guard against CPU control-flow speculation problems, acknowledging that the original versions were not as hardened as he had envisioned — in part, he said, because of "incompetent compilers doing truly stupid things." The correction landed on the eve of the planned Linux 7.4 stable release, according to Phoronix, meaning the revised helpers ship with the initial release rather than as a follow-up patch.</p>
+<p>The episode is a useful reminder that a Spectre-class mitigation is only as good as the instructions a compiler actually emits — not as good as the C source code that a developer wrote, reviewed, and committed.</p>
+<h5>Why the helpers exist</h5>
+<p>Modern CPUs execute speculatively: they guess the path of a branch before knowing whether the guess is correct, and that speculative work can leak data through cache side channels. The Spectre family of mitigations — retpolines, Indirect Branch Prediction Barriers (IBPB) and Indirect Branch Restricted Speculation (IBRS), index masking, and control-flow hardening — all attempt to constrain what the CPU is allowed to speculate on. Torvalds' new helpers sit in that same family: they wrap the barriers, fences, and speculative no-ops that kernel code needs in order to keep speculative execution from straying into dangerous territory.</p>
+<p>The timing is unusually tight. The helpers were merged roughly a week before release, and the hardening correction arrived the day before 7.4 was due to go out. That leaves essentially zero soak time, though because the fix lands before release, downstream distributors will not need to chase a post-release amendment.</p>
+<h5>Where the weak link sits: the compiler</h5>
+<p>From a security-engineering standpoint, the core issue is that a compiler's assumptions can diverge from the author's. Barrier and ordering instructions written into C source can be reordered, merged, or dropped outright in the name of optimisation — because the compiler understands language semantics, not the intent behind the code, which is to stop the CPU from speculating into dangerous territory.</p>
+<p>Worse, the failure is silent: the source is correct, the build produces no errors, and no test fails, yet in the resulting binary the protective instructions may be missing or weakened. The code was written right; the machine code that came out does not do the job — and nobody receives a warning.</p>
+<p>That is why Torvalds pointed the finger at "incompetent compilers." The problem is not necessarily a bug in any single compiler; it is a gap between what a compiler does and what the author of the mitigation expected, with no mechanism anywhere along the way to report it.</p>
+<h5>Why it matters to IT teams</h5>
+<p>Since 2018, kernel speculative-execution defences have cycled through multiple replacements and patches, and the real strength of a mitigation depends on three components working together: <strong>the kernel source, the compiler toolchain, and the CPU microarchitecture</strong>. A weakness in any one of them quietly erodes the defence, and neither source review nor configuration options will reveal it.</p>
+<p>For teams running Linux fleets, the operational takeaway is a single one: <strong>verify the deployed binary, not the source, the config flags, or the commit message.</strong> Where hardware-level protection matters to a compliance regime or threat model, inspect the compiled kernel image at the instruction level and confirm that the barriers and fences are actually present — because the compiler will not check them for you.</p>
+<h5>The fix made the release, but the problem remains</h5>
+<p>Landing the correction before 7.4 shipped is the best available outcome of this episode — but it also shows that guarantees about mitigation strength have to extend to the toolchain, not stop at the kernel source. When a Spectre defence can be quietly weakened by a compiler's "stupid things" with no warning, the boundary of supply-chain assurance has to run from the source code all the way to the final binary.</p>
+<p><em>Source: Phoronix, "Torvalds Adjusts His Speculative Helpers: 'Pointing Fingers At Incompetent Compilers.'"</em></p>
+<hr>
+<p>Linus Torvalds 已為他上周才引入、用以防禦 CPU 控制流推測問題的新核心 helper 推出一份臨門一腳的修訂版，承認原本的版本並未如他預期般穩固——他表示部分原因是「無能的編譯器做出真正愚蠢的事」。據 Phoronix 報導，這項修正趕在計劃中的 Linux 7.4 穩定版發布前夕落實，意味修訂後的 helper 會隨首發版本一同推出，而非以事後補丁形式發布。</p>
+<p>這次事件是一個有用的提醒：Spectre 一類的緩解措施有多有效，取決於編譯器實際輸出的指令，而不是開發者撰寫、審核並提交的 C 原始碼本身。</p>
+<h5>為何需要這些 helper</h5>
+<p>現代 CPU 以推測方式執行：在確認猜測是否正確之前，就先猜測分支的走向，而這類推測工作可能透過 cache side channel 洩漏數據。Spectre 系列的緩解措施——retpoline、Indirect Branch Prediction Barriers（IBPB）與 Indirect Branch Restricted Speculation（IBRS）、索引遮罩以及控制流強化——全都是為了限制 CPU 可以推測的範圍。Torvalds 的新 helper 屬於同一族別：它們把核心程式碼為了防止推測執行誤入危險區域而需要的屏障（barrier）、fence 與推測 no-op 封裝起來。</p>
+<p>時間相當緊迫。這些 helper 大約在發布前一周才合入，而強化修正則在 7.4 原定發布的前一天才抵達。這意味幾乎零測試緩衝時間，不過由於修復趕在發布前落實，下游發行商無需追趕發布後的修訂補丁。</p>
+<h5>弱點所在：編譯器</h5>
+<p>從安全工程的角度看，問題的核心在於編譯器的假設可能與作者的假設不一致。寫進 C 原始碼中的屏障與序化（barrier / ordering）指令，會被編譯器以最佳化為名重新排列、合併甚至直接刪除——因為編譯器理解的是語言語意，而不是程式碼背後的意圖，亦即阻擋 CPU 推測進入危險區域。</p>
+<p>更麻煩的是，這種失效是<strong>靜默的</strong>：原始碼完全正確，建置過程不會產生錯誤，測試也不會失敗，但產生的二進位檔（binary）裡，防護指令可能已經缺失或被弱化。程式碼寫對了，編譯出來的機器碼卻沒做到——而沒有人會收到任何警告。</p>
+<p>這也是為什麼 Torvalds 把矛頭指向「incompetent compilers」：問題不一定在於某一家編譯器有 bug，而在於編譯器的行為與緩解措施作者的預期之間存在落差，而沿途沒有任何機制會主動回報。</p>
+<h5>為何 IT 團隊要在意</h5>
+<p>自 2018 年以來，核心的推測執行防禦經歷了多輪替換與補丁，防護措施的實際強度取決於三個環節的配合：<strong>核心原始碼、編譯工具鏈、CPU 微架構</strong>。三者之中任何一環出現弱點，都會悄然侵蝕防禦，而且在原始碼審查和配置選項層面都看不出異樣。</p>
+<p>對管理 Linux 機群的團隊而言，實際的操作啟示只有一條：<strong>驗證實際部署的二進位檔，而不是原始碼、設定旗標或 commit 訊息。</strong> 若硬體層級的防護對合規機制或威脅模型至關重要，就應對編譯後的 kernel image 做指令層級的檢查，確認屏障與 fence 確實存在——因為編譯器不會替你把關。</p>
+<h5>修補趕上了首發，但問題沒有結束</h5>
+<p>修復趕在 7.4 發布前合入，是這次事件最好的結果；但它同時說明，防護強度的保證必須延伸到工具鏈層面，而不止於核心原始碼本身。當一次 Spectre 防禦可以因為編譯器的「愚蠢行為」而在毫無預警下被悄然削弱，供應鏈保證的邊界就得從原始碼一直推到最終產出的 binary。</p>
+<p><em>來源：Phoronix，〈Torvalds Adjusts His Speculative Helpers: 'Pointing Fingers At Incompetent Compilers.'〉</em></p>
+<p><a href="https://www.phoronix.com/news/Torvalds-Fixes-Speculative-Help" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
