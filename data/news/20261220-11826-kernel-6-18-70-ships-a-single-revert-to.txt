@@ -1,0 +1,36 @@
+Date: 2026-12-20 18:22:00
+Author: HKLUG Team
+Title: Kernel 6.18.70 ships a single revert to fix broken ping
+Content:
+<p>Linux stable kernel maintainer Greg Kroah-Hartman has released kernel 6.18.70, a maintenance update containing exactly one fix: a revert of two commits that were found to cause problems with the <code>ping</code> utility. According to LWN, which reported the release over the weekend, affected users should upgrade.</p>
+<p>The announcement itself is correspondingly spare: Kroah-Hartman's release post points to the revert of the two commits — and that is the whole of 6.18.70. The fact that the release carries nothing beyond this revert also tells its own story: the fix shipped as a single-change release rather than being held back for the next regularly sized drop.</p>
+<h5>Why a broken ping matters more than it looks</h5>
+<p>On the surface, a faulty ping fix sounds minor. In practice, it is one of the more deceptive classes of failure for anyone running production systems. The ping utility is the first tool operators reach for when checking whether a host, gateway, or upstream dependency is reachable — and a reachability probe that returns confident but wrong answers is worse than one that fails loudly. Dashboards stay green, failover checks pass, and the actual outage goes unnoticed until a secondary symptom surfaces.</p>
+<p>It is also a useful reminder about what "stable" does and does not promise. The stable kernel series is often treated as a guarantee of regression-free updates. It is not. Weekly stable releases deliver fixes for real bugs, and occasionally they carry new breakage introduced by the fixes themselves — which is precisely why the mailing-list reporting channel and the quick revert mechanism exist. The safety net worked here as designed; the point for operators is that the net is a process, not a property of the code.</p>
+<h5>The weekly cadence as an operating rhythm</h5>
+<p>The stable tree has long shipped on a roughly weekly cadence. For teams running fleets of Linux servers, that rhythm functions as a soft reliability contract: a predictable intake point for security and stability fixes, and a predictable point at which new regressions can surface and be patched. Planning patch windows against that cadence — rather than ad hoc — keeps update debt bounded and makes it far easier to attribute a fault to a specific kernel bump.</p>
+<p>That relevance is general rather than local: any organisation in Hong Kong or elsewhere running long-lived Linux production hosts inherits the same trade-off between picking up weekly fixes and absorbing the small risk that a fix itself needs a fix.</p>
+<h5>What to do now</h5>
+<ul>
+<li><strong>Check your distribution's backport.</strong> Distributions ship stable-kernel fixes on their own schedules and with their own patch sets. Confirm whether the ping regression's reverted commits were ever backported to the kernel you are running, and whether 6.18.70 (or the distro equivalent) is queued.</li>
+<li><strong>Put the next drop on your patch calendar.</strong> Treat the weekly stable release as a recurring review event, not an interruption.</li>
+<li><strong>Verify rather than assume.</strong> If ping-based health checks underpin your monitoring, test them against the updated kernel before rolling it across the fleet.</li>
+</ul>
+<p>The original announcement and revert details are available via LWN's coverage of the 6.18.70 release.</p>
+<hr>
+<p>Linux stable kernel 維護者 Greg Kroah-Hartman 已發佈 kernel 6.18.70，這是一個只包含一項修復的維護更新：revert 兩個被發現會引發 <code>ping</code> 工具問題的 commit。據週末報道此次發佈的 LWN 報導，受影響的用戶應盡快升級。</p>
+<p>公告本身同樣精簡：Kroah-Hartman 的發佈文章指向兩個 commit 的 revert——這就是 6.18.70 的全部內容。發佈內容除此 revert 之外別無他物，本身亦說明了一點：該修復以單一變更的版本發佈，而沒有留待下一次例行規模的更新。</p>
+<h5>為何 ping 故障比表面看來更嚴重</h5>
+<p>表面上，ping 修復出錯聽起來是小事。但對任何運行生產系統的人來說，這實際上是較具欺騙性的一類故障。ping 工具是系統維運人員檢查主機、閘道或上游依賴是否可達時首先使用的工具——而一個會給出自信卻錯誤答案的可達性探測，比一個明確失敗的探測更糟糕。儀表板維持綠色、failover 檢查通過，實際的故障卻無人察覺，直至次要症狀浮現。</p>
+<p>這也是一個有用的提醒，說明 stable 這個詞承諾了什麼、又沒有承諾什麼。stable kernel 系列常被視為無回歸更新的保證，但它並非如此。每週的 stable 版本會發佈真實缺陷的修復，偶爾亦會帶來修復本身引入的新故障——這正是郵件列表報告渠道與快速 revert 機制存在的原因。今次安全網如設計般運作；對維運人員而言，重點是這張網是一個流程，而非代碼的屬性。</p>
+<h5>以每週節奏作為運作規律</h5>
+<p>stable 分支一直以大約每週的節奏發佈。對於運行大量 Linux 伺服器的團隊，這一節奏就像一份非正式的可靠性合約：一個可預期的安全與穩定修復接收點，也是一個新回歸可能浮現並可及時修補的可預期時間點。圍繞這一節奏（而非臨時起意地）安排修補窗口，可將更新欠債維持在可控範圍，並令故障更容易歸因至特定的 kernel 升級。</p>
+<p>這種關聯並非個別情況：香港或其他地方任何運行長期生產 Linux 主機的機構，同樣要面對同一個取捨——是接收每週修復，還是承受修復本身可能需要再修復的小量風險。</p>
+<h5>現在應採取的步驟</h5>
+<ul>
+<li><strong>檢查發行版的 backport。</strong> 各發行版會按自身時間表和補丁集發佈 stable kernel 修復。確認造成 ping 回歸的被 revert commit 是否曾 backport 至你正在運行的 kernel，以及 6.18.70（或發行版對應版本）是否已排入隊列。</li>
+<li><strong>把下一次發佈列入補丁日曆。</strong> 將每週 stable 版本視為定期檢視事項，而非突發干擾。</li>
+<li><strong>驗證而非假設。</strong> 如果以 ping 為基礎的健康檢查是你監控系統的支柱，請在全面部署更新 kernel 前先行測試。</li>
+</ul>
+<p>原始公告及 revert 詳情可透過 LWN 對 6.18.70 版本的報導查閱。</p>
+<p><a href="https://lwn.net/Articles/1115194/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
