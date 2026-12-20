@@ -1,0 +1,58 @@
+Date: 2026-12-20 04:03:00
+Author: HKLUG Team
+Title: Linux 7.5 Silently Retires a BIOS Memory Checker That Has Been Broken Since 2021
+Content:
+<p>The Linux kernel's built-in BIOS memory corruption checker — a diagnostic meant to catch failing hardware before it corrupts data — has apparently been broken since mid-2021, and almost nobody noticed. Now the feature is headed for removal in Linux 7.5, according to Phoronix.</p>
+<p>That five-year stretch of silent failure is the real story. A safety check that never fires looks exactly like a safety check that works perfectly on healthy machines: absence of complaints is not evidence of function. Only when someone finally traced the code path did it become clear the checker had been inert for years, with no reports surfacing in the interim.</p>
+<h4>What's actually being removed</h4>
+<p>The feature in question is the kernel's early-boot option to query BIOS-provided memory error information — an auxiliary diagnostic layer that sits alongside the more actively maintained EDAC (Error Detection and Correction) drivers. Phoronix reports that its usefulness in the modern computing landscape has become very limited, to the point of being impractical, and the code is now slated for pruning in Linux 7.5.</p>
+<p>To be clear about what this is not: this is routine housekeeping, not a security patch. No CVE is being fixed, and none is being introduced. The kernel community routinely removes unmaintained, unused, or obsolete functionality, and this falls squarely in that category. Administrators planning a 7.5 upgrade should treat it as an ordinary release bump, not a security regression requiring emergency attention.</p>
+<h4>What it means for Hong Kong admins on legacy hardware</h4>
+<p>For operators running bare-metal or ageing servers, the checker's removal matters less than the checker's history. Four points worth acting on before upgrading:</p>
+<ol>
+<li>
+<p><strong>Don't assume the checker ever protected you.</strong> Machines running kernels from mid-2021 onward may have had an inert diagnostic all along. Any incident response or capacity planning that assumed BIOS-level memory checking was active should be revisited; the gap predates 7.5 by five years.</p>
+</li>
+<li>
+<p><strong>Have a fallback diagnostic plan.</strong> With the BIOS check gone, replace reliance on it with out-of-OS memory testing tools — memtest86+ and similar bootable suites remain the standard for full-sweep validation — plus your vendor's own firmware-level diagnostics. For systems already in production, scheduling periodic offline memory tests during maintenance windows is the practical substitute.</p>
+</li>
+<li>
+<p><strong>Verify EDAC is actually working on your hardware.</strong> The kernel's EDAC drivers remain the primary in-OS mechanism for catching correctable and uncorrectable errors, but coverage varies by chipset and platform. On legacy machines, confirm at boot that EDAC initialised and is reporting — <code>edac-util status</code> or a check of <code>/sys/devices/system/edac/</code> will tell you whether you have live monitoring or an empty subsystem.</p>
+</li>
+<li>
+<p><strong>Plan firmware updates alongside the kernel upgrade.</strong> If your hardware vendor has released BIOS or BMC updates addressing memory interleaving or error reporting, bundle them into the same maintenance window as the 7.5 upgrade rather than treating them as separate projects.</p>
+</li>
+</ol>
+<h4>The wider lesson</h4>
+<p>The episode is a modest but honest illustration of a broader problem in defensive software: features that fail silently accumulate false confidence. The kernel's willingness to delete the checker — rather than quietly leave it in place — is the right call, and it reflects a healthy maintainership culture around pruning dead code.</p>
+<p>The takeaway for anyone responsible for infrastructure is simple. If a diagnostic's only evidence of working is the absence of error reports, verify it independently. A broken checker is indistinguishable from a working one that never fires.</p>
+<p>Linux 7.5 is expected to carry the removal alongside its usual batch of driver updates and subsystem changes.</p>
+<p><em>Source: Phoronix, "Linux 7.5 To Drop Its BIOS Memory Corruption Checker - It's Been Broken 5+ Years".</em></p>
+<hr>
+<p>Linux kernel 內建的 BIOS 記憶體損壞檢查器 —— 一項旨在硬件故障損壞數據之前將其偵測出來的診斷功能 —— 據悉自 2021 年年中起已經失效，而且幾乎無人察覺。根據 Phoronix 報道，該功能即將在 Linux 7.5 中被移除。</p>
+<p>這段長達五年的靜默失效才是事件的真正焦點。一個從未觸發的安全檢查，看上去與一個在健康機器上運作完美的安全檢查並無分別：沒有投訴並不等於功能正常。直到有人最終追查該程式碼路徑，才發現這個檢查器已經多年處於失效狀態，期間從未有任何相關報告浮現。</p>
+<h4>實際被移除的是什麼</h4>
+<p>有關功能是 kernel 的早期開機選項，用以查詢 BIOS 提供的記憶體錯誤資訊 —— 這是一個輔助診斷層，與維護較為積極的 EDAC（Error Detection and Correction）驅動並行運作。Phoronix 報道指，在現代計算環境下其實用性已變得非常有限，甚至到了不切實用的地步，有關程式碼現已安排在 Linux 7.5 中刪剪。</p>
+<p>必須澄清的是，這並非安全補丁，而是例行的清理工作。沒有任何 CVE 被修復，也沒有任何 CVE 被引入。kernel 社群會例行移除缺乏維護、無人使用或已過時的功能，而這次正屬於這一類別。計劃升級至 7.5 的管理員應將其視為一次普通的版本更新，而非需要緊急處理的安全回歸問題。</p>
+<h4>對香港管理舊硬件的人員有何影響</h4>
+<p>對於操作裸機或老舊伺服器的營運者而言，檢查器被移除一事，其重要性不如檢查器的歷史本身。升級前有四點值得採取行動：</p>
+<ol>
+<li>
+<p><strong>切勿假設這個檢查器曾經保護過你。</strong> 運行 2021 年年中以後 kernel 的機器，可能一直配備著一個形同虛設的診斷功能。任何基於 BIOS 層記憶體檢查正在運作的事故應對或容量規劃都應重新檢視；這個漏洞早在 7.5 出現前五年已經存在。</p>
+</li>
+<li>
+<p><strong>準備後備診斷方案。</strong> 隨著 BIOS 檢查被移除，應以系統以外的記憶體測試工具取而代之 —— memtest86+ 及同類可開機測試套件仍然是全面掃描驗證的標準工具 —— 加上硬件廠商自身的韌體層診斷。對於已投入生產的系統，在維護時段安排定期的離線記憶體測試是實際可行的替代做法。</p>
+</li>
+<li>
+<p><strong>核實 EDAC 在你的硬件上是否真正運作。</strong> kernel 的 EDAC 驅動仍然是系統內捕捉可修正及不可修正錯誤的主要機制，但覆蓋範圍因晶片組及平台而異。在舊機器上，應在開機時確認 EDAC 已初始化並正在回報 —— <code>edac-util status</code> 或查看 <code>/sys/devices/system/edac/</code> 可以告訴你究竟擁有即時監控，還是一個空的子系統。</p>
+</li>
+<li>
+<p><strong>將韌體更新與 kernel 升級一併規劃。</strong> 如果你的硬件廠商已發布針對記憶體交錯（interleaving）或錯誤回報的 BIOS 或 BMC 更新，應將其納入與 7.5 升級同一個維護時段處理，而非視作獨立項目。</p>
+</li>
+</ol>
+<h4>更廣泛的啟示</h4>
+<p>這次事件是一個規模不大但誠實的例證，說明了防禦性軟件中一個更廣泛的問題：會靜默失效的功能會不斷累積虛假的信心。kernel 決意刪除這個檢查器 —— 而非悄然將其保留 —— 是正確的決定，也反映了圍繞刪剪死碼的健康維護文化。</p>
+<p>對任何負責基礎設施的人來說，結論很簡單。如果一個診斷功能運作的唯一證據只是沒有錯誤報告，那就應該獨立驗證。一個壞掉的檢查器，與一個從不觸發的正常檢查器並無分別。</p>
+<p>Linux 7.5 預期會隨同其慣常的一批驅動更新及子系統變更，一併帶來這次移除。</p>
+<p><em>來源：Phoronix，〈Linux 7.5 To Drop Its BIOS Memory Corruption Checker - It's Been Broken 5+ Years〉。</em></p>
+<p><a href="https://www.phoronix.com/news/Linux-Dropping-BIOS-Mem-Check" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
