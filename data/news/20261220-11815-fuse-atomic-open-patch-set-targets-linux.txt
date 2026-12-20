@@ -1,0 +1,36 @@
+Date: 2026-12-20 12:23:00
+Author: HKLUG Team
+Title: FUSE Atomic Open Patch Set Targets Linux 7.5, Tackling a Classic TOCTOU Race
+Content:
+<p>```</p>
+<p>The FUSE patch set for Linux 7.5 has been submitted, with atomic open support as the headline addition — a protocol-level change designed to close the gap between checking a file and actually opening it, one of the oldest race conditions in filesystem design.</p>
+<p>According to Phoronix, the submission represents a further round of improvements to user-space file-system implementations in the next kernel cycle. The patches are in the merge window, not yet released, so the feature still has to clear the normal integration path before it appears in a shipped kernel.</p>
+<h4>What atomic open actually changes</h4>
+<p>In the current FUSE flow, opening a file is a two-step conversation. The kernel issues a lookup to resolve the path to a file, then issues a separate open request. Between those two exchanges, the file itself can change: it can be swapped, renamed, re-permissioned, or replaced by something else entirely.</p>
+<p>That interval is the classic time-of-check-to-time-of-use (TOCTOU) window. Any scenario where an untrusted or semi-trusted party can influence the filesystem between the check and the use can turn the gap into a real problem — privilege escalation, policy bypass, or unintended file access, depending on what sits on either side of the mount.</p>
+<p>Atomic open folds the lookup and the open into a single transaction. The kernel validates and opens in one operation, so the file it checked is the file it opened. Because the guarantee lives in the FUSE protocol itself rather than in individual daemon code, it does not depend on every user-space filesystem author remembering to defend against the race themselves.</p>
+<h4>Why it matters beyond kernel mailing lists</h4>
+<p>The security argument is straightforward: the burden shifts from daemon implementers to the kernel. In environments where FUSE mounts sit near untrusted workloads — multi-tenant hosts, container platforms, storage stacks that expose filesystems to application code — a kernel-enforced invariant is considerably stronger than a convention each project has to reimplement correctly.</p>
+<p>There is a performance dimension too. Collapsing two protocol exchanges into one removes a round trip from every open. For FUSE daemons backed by remote or network-attached storage, those round trips can cross a network link, and the saving compounds across open-heavy workloads such as build systems, container image handling, and shared data access.</p>
+<h4>The caveat: adoption is opt-in</h4>
+<p>The protection is not automatic. Atomic open is advertised by the daemon; FUSE daemons that have not been updated inherit none of the mitigation and behave exactly as they do today. The feature therefore rolls out gradually as user-space projects adopt it, not in a single step when the kernel ships.</p>
+<p>That tempers the headline considerably. Administrators should not assume that upgrading to a 7.5-based kernel by itself eliminates TOCTOU exposure on existing FUSE mounts — the daemon has to participate for the guarantee to apply.</p>
+<p>Even so, the direction of travel is the notable part. FUSE-based security has leaned for years on careful user-space implementation; moving a core race condition into the protocol is the kind of fix that, once applied, applies everywhere. Teams designing FUSE-backed container and storage infrastructure should watch the 7.5 merge window and start tracking which of their daemons will need updates.</p>
+<p><em>Source: Phoronix, "FUSE Bringing Atomic Open To Linux 7.5."</em></p>
+<hr>
+<p>```</p>
+<p>用於 Linux 7.5 的 FUSE patch set 已提交，當中以原子式開啟（atomic open）支援作為主打新增功能——這是一項協議層面的改動，旨在封閉檢查檔案與實際開啟檔案之間的間隙，此乃檔案系統設計中最古老的競爭條件之一。</p>
+<p>據 Phoronix 報導，是次提交代表下一個 kernel 週期中用戶空間檔案系統實作的進一步改進。相關 patch 已進入 merge window 但尚未發行，因此該功能仍須通過正常的整合流程，才會出現在正式發行的 kernel 中。</p>
+<h4>原子式開啟實際改變了甚麼</h4>
+<p>在目前的 FUSE 流程下，開啟檔案是一場兩步驟的對話。kernel 先發出 lookup 以解析檔案路徑，然後發出另一個獨立的 open 請求。在這兩次交換之間，檔案本身可能改變：它可能被掉包、改名、重新設定權限，甚至被完全不同的東西取代。</p>
+<p>這個間隙正是典型的 time-of-check-to-time-of-use（TOCTOU）視窗。任何不受信任或半受信任的一方能夠在檢查與使用之間影響檔案系統的情境，都可能把該間隙變成真正的問題——權限提升（privilege escalation）、策略繞過（policy bypass），或未經授權的檔案存取，視掛載點兩側的是甚麼而定。</p>
+<p>原子式開啟將 lookup 與 open 折疊為單一交易。kernel 在一個操作中完成驗證與開啟，因此它所檢查的檔案就是它所開啟的檔案。由於該保證存在於 FUSE 協議本身而非個別 daemon 代碼之中，它不必依賴每位用戶空間檔案系統作者自行記得防範該競爭條件。</p>
+<h4>為何其重要性超越 kernel 郵件列表</h4>
+<p>安全性論點十分直接：責任由 daemon 實作人員轉移至 kernel。在 FUSE 掛載點鄰近不受信任工作負載的環境中——多租戶主機、容器平台、向應用程式代碼暴露檔案系統的儲存堆疊——由 kernel 強制執行的不變式（invariant），遠比每個項目須自行正確重新實作的慣例更為強而有力。</p>
+<p>亦有效能層面的考量。將兩次協議交換合併為一次，令每次開啟都省卻一次往返。對於以遠端或網絡連接儲存為後端的 FUSE daemon，這些往返可能跨越網絡鏈路，而此節省會在建置系統、容器映像處理及共享數據存取等開啟操作密集的工作負載中不斷累積。</p>
+<h4>注意事項：採用屬自行選擇啟用</h4>
+<p>該保護並非自動生效。原子式開啟由 daemon 宣告支援；未經更新的 FUSE daemon 不會獲得任何緩解措施，運作方式與現今完全相同。因此，該功能會隨用戶空間項目逐步採用而分階段推出，而非在 kernel 發行時一步到位。</p>
+<p>這令主打功能的宣傳大為收斂。管理員不應假設單靠升級至以 7.5 為基礎的 kernel，便可消除現有 FUSE 掛載點上的 TOCTOU 暴露——daemon 必須參與，保證方能適用。</p>
+<p>儘管如此，發展方向才是值得注意的部分。FUSE 安全性多年來一直倚賴謹慎的用戶空間實作；將核心競爭條件移入協議，正是那種一旦套用便處處生效的修復。設計以 FUSE 為基礎的容器及儲存基礎設施的團隊，應留意 7.5 的 merge window，並開始追蹤哪些 daemon 需要更新。</p>
+<p><em>資料來源：Phoronix，"FUSE Bringing Atomic Open To Linux 7.5."</em></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-FUSE" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
