@@ -1,0 +1,38 @@
+Date: 2026-12-20 19:25:00
+Author: HKLUG Team
+Title: In-Kernel SMB Server KSMBD Set for Throughput Gains in Next Linux Merge Window
+Content:
+<p>Linux's in-kernel SMB server is picking up a fresh round of performance work, according to a Phoronix report headlined "KSMBD Brings Some Very Nice Performance Improvements For Linux 7.5."</p>
+<p>The changes target KSMBD, the kernel-native SMB/CIFS server implementation that lets a Linux host serve Windows-compatible file shares without standing up a userspace daemon. For administrators running Network Attached Storage boxes, home-lab file servers, or departmental shares, KSMBD's pitch has always been simplicity and speed: the protocol handling sits inside the kernel rather than crossing a userspace boundary on every request.</p>
+<p><strong>A version number worth double-checking</strong></p>
+<p>One caveat first. The Phoronix headline attributes the improvements to "Linux 7.5," an identifier that does not match the 6.x numbering readers will find on the mainline kernel tree today. The source article could not be independently reconciled against an official release tag ahead of publication, so readers should verify the actual merge-window designation — 7.5, 6.x, or otherwise — against the mainline tree and the kernel mailing list before planning upgrade timelines around it. The substance of the report, that KSMBD performance optimisations are landing in an upcoming kernel cycle, does not depend on the version label.</p>
+<p><strong>What KSMBD is up against</strong></p>
+<p>The optimisations sharpen a trade-off that Linux administrators have been weighing for years: KSMBD versus Samba.</p>
+<p>Samba remains the reference implementation. It is mature, widely deployed, and feature-complete in the areas that matter most for enterprise directories — Active Directory integration, granular POSIX ACL mapping, and years of accumulated interoperability testing against Windows clients of every vintage. Where a file server must join a domain, authenticate against AD, or honour complex permission models, Samba is the default answer for good reason.</p>
+<p>KSMBD's argument is architectural. Because it runs in-kernel, it avoids the process-context overhead of userspace protocol handling, which translates into lower latency and higher throughput for straightforward share workloads — the kind of dedicated, single-purpose file serving that a NAS appliance or branch-office share performs. Each performance release chips away at the raw-throughput gap and strengthens that case.</p>
+<p>The practical heuristic has not changed: if the server must be domain-joined or serve complex ACLs, run Samba. If it is a dedicated share appliance on a trusted network, KSMBD is increasingly hard to dismiss.</p>
+<p><strong>Security history deserves a mention</strong></p>
+<p>KSMBD is a considerably younger codebase than Samba, and its shorter audit history has shown in its CVE record. The kernel SMB server has been the subject of multiple security advisories since its introduction. Administrators adopting it should treat network exposure accordingly — bind shares to trusted segments, restrict access with firewall rules, and keep the kernel patched rather than exposing the service broadly.</p>
+<p><strong>Why it matters beyond the merge window</strong></p>
+<p>The report carries no regional specifics, but the underlying trend is broadly relevant to infrastructure teams in Hong Kong and elsewhere running Linux-based storage: the kernel distribution channel keeps absorbing functionality that previously required a separately maintained userspace stack. Fewer moving parts means a smaller operational surface, provided the security caveats are respected.</p>
+<p>Readers hunting for hard numbers will not find any here: the source offers no specific throughput or latency figures for the optimisations. Its headline promises "Very Nice Performance Improvements," while the body is more measured, describing them only as "rather nice performance optimizations" — no percentages, no benchmark tables. Independent benchmarks from the merge window are worth watching before drawing firm performance conclusions. Phoronix's coverage was the origin of this report; readers wanting the underlying detail should consult the original article and the kernel changelog directly.</p>
+<hr />
+<h4><em>Source: Phoronix — https://www.phoronix.com/news/Linux-7.5-KSMBD</em></h4>
+<hr>
+<p>根據 Phoronix 一篇以「KSMBD 為 Linux 7.5 帶來頗為出色的效能改進」為題的報道，Linux 的內核 SMB 伺服器正在進行新一輪的效能優化工作。</p>
+<p>有關改動針對 KSMBD——即內核原生的 SMB/CIFS 伺服器實作，讓 Linux 主機無需另外啟動 userspace daemon 即可提供 Windows 相容的檔案分享。對於營運 Network Attached Storage 裝置、家庭實驗室檔案伺服器或部門共享儲存空間的管理員而言，KSMBD 一直以簡潔與速度為賣點：協議處理在內核內部完成，毋須每個請求都跨越 userspace 邊界。</p>
+<p><strong>版本編號值得再三確認</strong></p>
+<p>先提出一點保留。Phoronix 的標題將有關改進歸於「Linux 7.5」，但此編號與讀者現時在 mainline kernel tree 所見的 6.x 編號並不相符。原文在刊登前未能獨立核對官方 release tag，因此讀者在根據該編號規劃升級時間表之前，應先對照 mainline tree 及 kernel mailing list 確認實際的 merge window 編號——究竟是 7.5、6.x 或其他。報道的實質內容，即 KSMBD 效能優化將會納入即將到來的 kernel cycle，與版本標籤無關。</p>
+<p><strong>KSMBD 的競爭對手</strong></p>
+<p>有關優化進一步突出了一個 Linux 管理員多年來一直在權衡的取捨：KSMBD 對比 Samba。</p>
+<p>Samba 仍是參考實作。它成熟穩健、部署廣泛，並在對企業目錄最重要的範疇中功能完備——包括 Active Directory 整合、細緻的 POSIX ACL 映射，以及多年來針對各年代 Windows 用戶端累積的相容性測試。凡檔案伺服器需要加入網域、向 AD 進行身份驗證，或遵循複雜權限模型，Samba 都是理所當然的預設答案。</p>
+<p>KSMBD 的論據在於架構。由於在內核中運行，它省卻了 userspace 協議處理的 process-context 開銷，從而為一般共享工作負載帶來更低延遲及更高傳輸量——即 NAS 裝置或分行的檔案共享所執行的那種專用、單一用途的檔案服務。每個效能版本都在縮小原始傳輸量的差距，進一步鞏固此論點。</p>
+<p>實際的選用準則並無改變：若伺服器必須加入網域或提供複雜 ACL，應運行 Samba。若是在可信網絡上的專用分享裝置，KSMBD 就越來越難以忽視。</p>
+<p><strong>安全紀錄值得一提</strong></p>
+<p>KSMBD 是一個遠比 Samba 年輕的 codebase，較短的審計歷史亦反映在其 CVE 紀錄上。該內核 SMB 伺服器自推出以來，已涉及多宗安全公告。採用它的管理員應相應地處理網絡暴露問題——將分享綁定至可信網段、以 firewall rule 限制存取，並保持內核已套用修補，而非將服務廣泛暴露於網絡。</p>
+<p><strong>為何超越合併窗口仍具重要性</strong></p>
+<p>報道沒有提及地區層面的具體情況，但背後的趨勢對香港及其他地區營運 Linux 儲存基礎設施的團隊普遍適用：內核分發渠道持續吸納過往需要獨立維護 userspace stack 才能實現的功能。較少的運行部件意味著較小的營運面，前提是遵循上述安全注意事項。</p>
+<p>尋找具體數字的讀者在此無法找到：原文沒有提供有關優化的傳輸量或延遲數據。其標題承諾「頗為出色的效能改進」（Very Nice Performance Improvements），內文則較為收斂，只稱之為「相當不錯的效能優化」（rather nice performance optimizations）——沒有百分比，也沒有基準測試表格。在得出確定的效能結論之前，值得留意來自 merge window 的獨立基準測試結果。本報道源自 Phoronix 的報道；讀者如欲了解底層細節，應直接查閱原文及 kernel changelog。</p>
+<hr />
+<h4><em>來源：Phoronix — https://www.phoronix.com/news/Linux-7.5-KSMBD</em></h4>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-KSMBD" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
