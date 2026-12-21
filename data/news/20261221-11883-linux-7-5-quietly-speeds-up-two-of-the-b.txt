@@ -1,0 +1,28 @@
+Date: 2026-12-21 19:36:00
+Author: HKLUG Team
+Title: Linux 7.5 Quietly Speeds Up Two of the Busiest Paths in the Storage Stack
+Content:
+<p>Linux 7.5 has picked up two virtual filesystem (VFS) changes that, taken together, promise measurable gains for two common but distinct workloads: listing very large directories, and performing 4K reads through the direct I/O path. According to Phoronix, the kernel merge delivers roughly 8–21% faster listings for big directories, alongside improved throughput for 4K direct I/O reads.</p>
+<p>Individually, neither change is likely to make headlines. Taken together, they target the kind of background overhead that sysadmins and DevOps engineers encounter daily — and which tends to compound at scale.</p>
+<h4>What's Changing Under the Hood</h4>
+<p>The first of the two VFS changes accelerates the enumeration of directories containing large numbers of entries. Phoronix reports speedups in the range of 8–21%, depending on the workload and directory size. Directories with tens of thousands or hundreds of thousands of entries are common in production systems: container image registries, mail spools, backup crawls, package caches, and CI artifact stores all accumulate them over time. Any operation that walks such a directory — <code>ls -R</code>, <code>find</code>, indexer crawls, security scanners — pays the cost.</p>
+<p>The second change targets a different hot path: 4K reads performed with <code>O_DIRECT</code>, the flag that bypasses the page cache so applications manage their own buffering. Direct I/O at this block size is a familiar pattern in databases, virtualization hosts, and storage appliances, where small random reads on NVMe hardware are latency-bound and cache pollution from the kernel's own readahead is unwelcome. Phoronix's report does not spell out the specific code paths touched by either patch; what is clear is the direction of travel — removing per-call cost from both the directory-walk and direct-read routes.</p>
+<h4>Why It Matters Operationally</h4>
+<p>For infrastructure teams, the significance lies less in any single benchmark number than in the compounding effect. A backup crawler that enumerates millions of directory entries across a server fleet, or a database performing sustained 4K direct reads against an NVMe volume, will see these savings repeated on every operation. Over hours of runtime, percentage-level improvements in per-call overhead translate into real wall-clock time and, in latency-sensitive environments, into tail-latency improvements.</p>
+<p>It is also worth noting that VFS-layer gains apply broadly: because they sit below the filesystem implementation, they benefit ext4, XFS, Btrfs, and network filesystems alike, rather than being tied to one on-disk format.</p>
+<h4>The Upgrade-Path Question</h4>
+<p>As with any core subsystem change, the practical question for administrators is when it reaches a production kernel. Linux 7.5 will need to work through the mainline cycle and then into distribution kernels — whether via a distribution's HWE or LTS-based stack or a downstream rebuild. For Hong Kong IT teams tracking their distro upgrade paths, the sensible move is to watch for 7.5-based kernels appearing in testing or stable channels, then validate against the directory-heavy and direct-I/O workloads actually running in their environments before committing to a fleet-wide rollout.</p>
+<p>Phoronix's coverage of the merge was the basis for these figures; independent benchmark reproduction has yet to appear, so the 8–21% range should be treated as workload-dependent until tested more broadly.</p>
+<hr>
+<p>Linux 7.5 收錄了兩項虛擬檔案系統（VFS）改動，兩者結合起來，有望為兩類常見但性質迥異的工作負載帶來可量度的提升：列出極大目錄，以及透過 direct I/O 路徑執行 4K 讀取。據 Phoronix 報導，該 kernel 合併令大目錄的列出速度提升約 8–21%，同時改善 4K direct I/O 讀取的吞吐量。</p>
+<p>單獨來看，任何一項改動都不太可能登上頭條。但結合而言，它們針對的是系統管理員和 DevOps 工程師每日面對的背景開銷——而且這類開銷往往會隨規模擴大而複合增長。</p>
+<h4>底層發生了什麼改變</h4>
+<p>兩項 VFS 改動中的第一項，加速了包含大量目錄項的目錄枚舉。Phoronix 報告指出，視乎工作負載與目錄大小，提速幅度介乎 8–21%。擁有數萬甚至數十萬個目錄項的目錄在生產系統中十分常見：container image registry、mail spool、備份爬蟲、軟件包快取以及 CI artifact store 都會隨時間累積此類目錄。任何遍歷此類目錄的操作——<code>ls -R</code>、<code>find</code>、索引器爬蟲、安全掃描器——都要付出這代價。</p>
+<p>第二項改動針對另一條熱路徑：以 <code>O_DIRECT</code> 執行的 4K 讀取。該旗標會繞過 page cache，令應用程式自行管理緩衝。在此區塊大小下，direct I/O 是數據庫、virtualization host 及儲存裝置中的常見模式——在這些環境裡，NVMe 硬件上的小型隨機讀取受延遲限制，而 kernel 自身 readahead 造成的 cache 污染並不受歡迎。Phoronix 的報道未有列明兩個補丁所涉及的具體代碼路徑；可以確定的是改進方向——為目錄遍歷及直接讀取兩條路徑移除每次呼叫的開銷。</p>
+<h4>在營運維護層面為何重要</h4>
+<p>對基礎設施團隊而言，重要之處與其說在於任何單一基準測試數字，不如說在於複合效應。一個在整個機群中枚舉數百萬目錄項的備份爬蟲，或一個對 NVMe volume 持續進行 4K direct 讀取的數據庫，都會在每次操作中反覆獲得這些節省。經過數小時運行，每次呼叫開銷的百分比級改進會轉化為實際的 wall-clock 時間節省，而在延遲敏感的環境中，更會轉化為 tail latency 的改善。</p>
+<p>另值得一提的是，VFS 層面的收益適用範圍廣泛：由於它們位於檔案系統實現之下，ext4、XFS、Btrfs 及網絡檔案系統同樣受益，而非綁定於某一種磁碟格式。</p>
+<h4>升級路徑問題</h4>
+<p>如同任何核心子系統改動，管理員面對的實際問題是何時能進入生產 kernel。Linux 7.5 需要先走完 mainline 週期，再進入各發行版的 kernel——無論是透過發行版的 HWE 或基於 LTS 的軟件堆疊，還是下游重建版本。對於追蹤所用 distro 升級路徑的香港 IT 團隊，合理做法是留意測試或穩定渠道中是否出現基於 7.5 的 kernel，然後針對環境中實際運行的重目錄及 direct I/O 工作負載進行驗證，之後才推行全機群部署。</p>
+<p>上述數字的依據是 Phoronix 對此次合併的報道；獨立的基準測試複現尚未出現，因此 8–21% 的範圍應視為視工作負載而定，須待更廣泛測試才能確認。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Faster-4K-Direct-Read" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
