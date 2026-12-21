@@ -1,0 +1,46 @@
+Date: 2026-12-21 16:04:00
+Author: HKLUG Team
+Title: Linux 7.5 Set to Add Atomic Create-and-Open for Directories, Closing a Long-Standing Race Window
+Content:
+<p>Linux 7.5 is set to let programs create a directory and obtain a file descriptor for it in a single operation, closing the tiny but dangerous gap that has existed between <code>mkdir()</code> and <code>open()</code> for as long as the kernel has existed. Phoronix reported the change on 21 December, describing it as the directory-side counterpart to the file create-and-open support Linux has offered for years.</p>
+<p>On the surface this looks like a convenience feature. It is not. The story here is correctness.</p>
+<h5>The race that will not go away</h5>
+<p>Today, code that wants a fresh directory must call <code>mkdir()</code> and then <code>open()</code> it separately. Between those two calls, another thread or process can rename the path, replace it with a symlink, mount something over it, or delete it entirely. The classic pattern is for an attacker to swap the just-created directory for a symlink pointing at a sensitive location, so that a privileged program's subsequent <code>open()</code> — performed under the same credentials, but against a <em>different filesystem state</em> — lands somewhere it was never meant to land. This time-of-check-to-time-of-use (TOCTOU) window is a well-known primitive behind privilege-escalation exploits.</p>
+<p>An atomic create-and-open collapses the window to nothing: the kernel performs both steps against one consistent view of the filesystem, and hands back a descriptor that refers unambiguously to the directory it just created. If creation fails, the caller gets a single error instead of having to reason about a half-completed sequence — no cleanup path for "mkdir succeeded but open failed," no partially-constructed state to unwind.</p>
+<h5>Descriptor-based programming, finally complete</h5>
+<p>The second benefit is architectural. Programmers increasingly prefer to work relative to file descriptors (<code>openat</code>, <code>mkdirat</code>, and friends) rather than raw path strings, because descriptors are stable references that survive renames and cannot be tricked by path manipulation. Until now, though, a program still had to bootstrap directory creation through the string-based <code>mkdir()</code> before it could switch to the safer descriptor world. With an atomic primitive, the descriptor exists from the very first instant — everything that follows (<code>mkdirat</code>, <code>openat</code>, fd-passing over IPC) resolves relative to a reference the program already holds and trusts.</p>
+<p>That matters most in constrained environments: chroots, mount namespaces, seccomp sandboxes, and long-running daemons that create and manage working directories under adversarial conditions.</p>
+<h5>Who benefits</h5>
+<p>The likely beneficiaries are workloads that create directories in bulk or on hot paths:</p>
+<ul>
+<li><strong>Container runtimes</strong>, which build and rearrange rootfs hierarchies constantly under conditions where symlink and mount races are a genuine concern.</li>
+<li><strong>Package managers and build tools</strong>, which frequently stage temporary directory trees.</li>
+<li><strong>Storage daemons</strong> operating at volume scale, where halving the syscall count per directory can become measurable.</li>
+<li><strong>Language-runtime helpers</strong> — the <code>mkdtemp()</code> family — which today must implement the two-step dance and its error handling in userspace.</li>
+</ul>
+<h5>Scope, and one caveat</h5>
+<p>This is a narrow VFS change. There is no on-disk format impact, no filesystem driver support required, and the new path is opt-in — existing programs are unaffected. Because it is entirely kernel-internal, no filesystem needs to "support" it.</p>
+<p>Developers should feature-detect the capability at build time rather than gating on a kernel version number, in line with standard practice for new syscall surface. One open detail: the Phoronix report does not specify the exact interface shape — whether it ships as a new <code>O_</code>-style flag or a distinct <code>openat</code> variant — so integrators should watch the actual patch series for the final naming before writing against it.</p>
+<p>For an ecosystem that has spent a decade migrating toward descriptor-relative, race-resistant programming, filling in the last missing atomic primitive is a quiet but genuine security win.</p>
+<hr>
+<p>Linux 7.5 將允許程式以單一操作建立目錄並取得其 file descriptor，堵塞自 Linux 核心誕生以來一直存在於 <code>mkdir()</code> 與 <code>open()</code> 之間雖小但危險的縫隙。Phoronix 於 12 月 21 日報道了這項改動，形容它是 Linux 多年來支援檔案建立及開啟功能在目錄方面的對應機制。</p>
+<p>表面上看，這似乎只是一項便利性功能。其實不然。此事的關鍵在於正確性。</p>
+<h5>揮之不去的競態問題</h5>
+<p>時至今日，程式若要建立新目錄，必須先後分別調用 <code>mkdir()</code> 和 <code>open()</code>。在這兩次調用之間，另一條執行緒或行程可以把路徑重新命名、以 symlink 取而代之、在它上面掛載其他內容，甚至將它完全刪除。典型的攻擊模式是攻擊者把剛建立的目錄換成指向敏感位置的 symlink，令特權程式隨後的 <code>open()</code>——以相同的權限憑證執行，但面對的是<em>不同的檔案系統狀態</em>——落到本不應到達的位置。這種檢查時機與使用時機之間的時間差（TOCTOU）窗口，是提權漏洞背後眾所周知的攻擊原語。</p>
+<p>原子建立及開啟操作把這個窗口收縮至零：核心會針對同一個一致的檔案系統視圖完成兩個步驟，並回傳一個明確指向剛建立目錄的 descriptor。若建立失敗，調用者只需處理單一錯誤，而無需推理一個只完成一半的操作序列——不必為「mkdir 成功但 open 失敗」編寫清理路徑，也沒有需要回滾的半成品狀態。</p>
+<h5>以 descriptor 為基礎的編程，終於完整</h5>
+<p>第二項好處在於架構層面。程式員日益傾向以 file descriptor 為基準進行操作（<code>openat</code>、<code>mkdirat</code> 等），而非使用原始路徑字串，因為 descriptor 是穩定的參照，不會因重新命名而失效，也不會被路徑操縱所欺騙。然而在此之前，程式仍須先透過基於字串的 <code>mkdir()</code> 完成目錄建立的起步動作，才能切換到更安全的 descriptor 世界。有了這個原子原語，descriptor 自第一刻便已存在——其後的一切操作（<code>mkdirat</code>、<code>openat</code>、透過 IPC 的 fd 傳遞）都會相對於程式已持有且信任的參照來解析。</p>
+<p>這在受限環境中最為重要：chroot、mount namespace、seccomp 沙箱，以及在對抗性條件下建立及管理工作目錄的長駐 daemon。</p>
+<h5>受益者為誰</h5>
+<p>可能受益的負載包括大批量建立目錄或處於熱路徑上的工作：</p>
+<ul>
+<li><strong>Container runtimes</strong>：它們不斷建立及重組 rootfs 層級結構，而 symlink 及掛載競態正是其真實存在的風險。</li>
+<li><strong>套件管理器及建置工具</strong>：它們經常要配置臨時目錄樹。</li>
+<li><strong>儲存 daemon</strong>：在海量規模下運作，每個目錄的系統調用次數減半有可能成為可量度的改進。</li>
+<li><strong>語言執行環境的輔助函式</strong>——<code>mkdtemp()</code> 系列——目前必須在使用者空間自行實現兩步操作及其錯誤處理。</li>
+</ul>
+<h5>適用範圍及一項注意事項</h5>
+<p>這是一項範圍狹窄的 VFS 改動。它不影響磁碟上的格式，不需要檔案系統驅動程式作出支援，而且新路徑屬自願選用——現有程式不受影響。由於完全在核心內部實現，任何檔案系統都無需「支援」它。</p>
+<p>開發者應在編譯時探測該功能，而非依賴核心版本號作判斷，這與新增系統調用介面的標準做法一致。有一項未定細節：Phoronix 的報道未有指明確切的介面形式——究竟是以新的 <code>O_</code> 形式旗標推出，還是獨立的 <code>openat</code> 變體——因此整合者應留意實際的 patch 系列，待確定最終命名後再據此編寫代碼。</p>
+<p>對於一個花了十年時間遷往以 descriptor 為基準、具競態抗性的編程模式的生態系統而言，補上最後一個缺失的原子原語，是一項低調卻實實在在的安全成果。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Create-Open-Directory" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
