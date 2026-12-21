@@ -1,0 +1,42 @@
+Date: 2026-12-21 19:33:00
+Author: HKLUG Team
+Title: Ivanti Halts Cloud ITSM After Stolen Customer Credentials Used Against Microsoft 365 Tenants
+Content:
+<p>Ivanti has suspended its cloud-hosted IT Service Management (ITSM) platform after attackers obtained a database of credentials that customers had legitimately shared with the service, according to a customer advisory reported by The Hacker News.</p>
+<p>The stolen material was not merely secrets at rest — it comprised working logins. Ivanti said the credentials harvested in the attack have since been used against a "limited number of affected environments." Nomios UK, a security firm and Ivanti partner, separately reported seeing the credentials put to use, though the published summary does not detail the scope of what Nomios observed. The advisory as reported also does not clarify whether any customer data beyond the credentials themselves was accessed — a distinction Ivanti has yet to resolve publicly.</p>
+<h4>Why this is not just another CVE</h4>
+<p>The distinguishing feature of this incident is that there is no software flaw at the centre of it. Attackers went after the credential store that customers hand to the platform as part of normal integration workflows — delegated access that lets an ITSM tool act on a customer's behalf. In practice, that means the blast radius is set by what customers chose to delegate, not by the perimeter of Ivanti's own infrastructure.</p>
+<p>Microsoft 365 is the most consequential case. Credentials that grant mailbox and tenant access can be replayed directly against a customer environment, and token-based access often generates little of the endpoint alerting that malware would trigger. For defenders, that is a quiet bridgehead.</p>
+<p>Ivanti's response is itself informative. Rather than rotating credentials in place or patching through the issue, the company took the entire cloud service offline — a decision that suggests the exposed set was too broad to scope or revoke quickly, a signal worth noting when assessing how deeply an incident like this actually reaches. The company has offered no restoration timeline.</p>
+<p>Ivanti's security track record also invites scrutiny: the company has been the subject of multiple high-profile vulnerability disclosures in recent years, and customers running its products in sensitive roles will weigh this latest event against that history when renewal decisions come around.</p>
+<h4>What to do now</h4>
+<p>For IT managers, the actionable takeaway is identity hygiene, not vendor drama:</p>
+<ul>
+<li><strong>Assume shared credentials are burned.</strong> Anything handed to the platform — API keys, integration secrets, delegated accounts — should be treated as compromised and rotated, not just the ones confirmed as abused.</li>
+<li><strong>Force re-authentication in Microsoft 365.</strong> Revoke active sessions and tokens for accounts the platform could reach; password resets alone will not clear persisted tokens.</li>
+<li><strong>Harden conditional access.</strong> Block legacy protocols that can bypass MFA, and require compliant devices where possible.</li>
+<li><strong>Hunt for persistence.</strong> Check inbox rules, auto-forwarding, new OAuth consents and service principals — the artefacts attackers leave after gaining replayable access.</li>
+<li><strong>Inventory delegated access generally.</strong> The same discipline applies to every external SaaS platform holding rights into your tenant, not only Ivanti.</li>
+</ul>
+<p>Treat Ivanti's "limited number of affected environments" as a provisional figure. Scoping statements issued during an active incident are commonly revised upward as log review proceeds, and readers should watch the advisory for updates on both scope and restoration — as well as for any clarification on whether data beyond credentials was touched.</p>
+<p>For Hong Kong IT teams, the broader observation is straightforward: cloud SaaS integrations deserve exactly the same rotation, audit and conditional-access rigour as internal service accounts. Delegated access does not become lower-risk simply because another vendor is holding it.</p>
+<hr>
+<p>據 The Hacker News 報道的一則客戶通告，Ivanti 已暫停其雲端託管的 IT Service Management（ITSM）平台，原因是攻擊者取得了一個客戶曾合法與該服務共享的憑證資料庫。</p>
+<p>被竊取的資料並非僅是靜態儲存的秘密，而是可直接使用的登入憑證。Ivanti 表示，攻擊中被收集的憑證其後已被用於「數量有限的受影響環境」。作為 Ivanti 合作夥伴的保安公司 Nomios UK 亦另行報告，見到這些憑證被實際使用，惟已公布的摘要並未詳述 Nomios 所觀察到的範圍。如報道所述，該通告亦未釐除在憑證本身之外是否有任何客戶資料被存取——此點 Ivanti 至今未在公開層面交代清楚。</p>
+<h4>為何這不只是另一個 CVE</h4>
+<p>是次事故的與別之處，在於核心並無任何軟件漏洞。攻擊者鎖定的是客戶在正常整合流程中交予平台的憑證庫——即讓 ITSM 工具可以代表客戶行事的委託存取（delegated access）。實務上，這意味著影響範圍由客戶選擇委託什麼決定，而非由 Ivanti 自身基礎設施的邊界決定。</p>
+<p>Microsoft 365 是其中影響最深遠的個案。授予郵箱及租戶存取權的憑證可直接重放（replay）於客戶環境，而基於 token 的存取往往不會產生惡意軟件所觸發的那種端點警報。對防禦方而言，這是一處安靜的橋頭堡。</p>
+<p>Ivanti 的應對本身亦具參考價值。該公司沒有就地輪換憑證或以修補方式處理問題，而是將整個雲端服務下線——此決定顯示暴露的憑證集合過於龐大，難以快速界定範圍或撤銷，這是評估此類事故實際影響深度時值得留意的信號。該公司未提供恢復時間表。</p>
+<p>Ivanti 的安全往績同樣引人檢視：近年來該公司已涉及多宗備受關注的漏洞披露，而將其產品用於敏感職務的客戶，在續約時會將是次事件與該歷史一併衡量。</p>
+<h4>現在應採取的行動</h4>
+<p>對 IT 管理人員而言，可操作的重點是身份衛生（identity hygiene），而非供應商風波：</p>
+<ul>
+<li><strong>假設共享憑證已洩漏。</strong> 任何交予平台的東西——API key、整合密鑰、委託帳戶——都應視為已受損並加以輪換，而不只是已確認被濫用的那些。</li>
+<li><strong>強制 Microsoft 365 重新驗證。</strong> 撤銷平台可能觸及的帳戶的現行 session 及 token；單靠重設密碼並不能清除已持久化的 token。</li>
+<li><strong>強化 conditional access。</strong> 封鎖可繞過 MFA 的傳統協議，並在可行情況下要求裝置合規。</li>
+<li><strong>搜尋持久化痕跡。</strong> 檢查收件匣規則、自動轉寄、新增的 OAuth 同意及 service principal——攻擊者取得可重放存取權後遺留的痕跡。</li>
+<li><strong>全面盤點委託存取。</strong> 同樣的紀律適用於每一個持有你租戶權限的外部 SaaS 平台，而非僅限 Ivanti。</li>
+</ul>
+<p>應將 Ivanti 所稱的「數量有限的受影響環境」視為臨時數字。在活躍事故期間發出的範圍界定聲明，常會隨著日誌審查推進而向上修訂，讀者應留意通告中關於範圍及恢復的更新——以及任何關於是否觸及憑證以外資料的澄清。</p>
+<p>對香港 IT 團隊而言，更宏觀的觀察相當直接：雲端 SaaS 整合理應獲得與內部服務帳戶同等嚴格的輪換、審計及 conditional access 規範。委託存取不會因為由另一家供應商持有就變得風險更低。</p>
+<p><a href="https://thehackernews.com/2026/12/ivanti-takes-cloud-itsm-offline-after.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
