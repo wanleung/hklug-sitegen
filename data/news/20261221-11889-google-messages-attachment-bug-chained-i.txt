@@ -1,0 +1,34 @@
+Date: 2026-12-21 19:24:00
+Author: HKLUG Team
+Title: Google Messages Attachment Bug Chained Into Zero-Click RCS Code Execution, Researcher Shows
+Content:
+<p>Security researcher Gabriele Digregorio has demonstrated a working exploit chain in Google Messages that lands code execution inside the preinstalled Android messaging app, set off by nothing more than an incoming RCS message — no taps, no opens, and no interaction from the recipient at any stage. The Hacker News carried the disclosure.</p>
+<h4>An unassuming attachment bug opens the door</h4>
+<p>The chain begins with a defect in how Google Messages persists incoming attachments. Considered on its own, that flaw is comparatively modest. Digregorio used it as a foothold, however, linking it to a series of further weaknesses that together escalate to code execution within the app's own process.</p>
+<p>What lifts the result out of the ordinary is where the code lands. Google Messages ships preinstalled on Android devices and typically serves as the default handler for SMS, MMS, and RCS traffic, giving it a privileged position few apps enjoy. A chain that reaches inside it is therefore materially more serious than the entry-point attachment bug would be in isolation.</p>
+<h4>Google has already moved to break the chain</h4>
+<p>Google has altered Google Messages in more recent versions in ways that sever the attack sequence, according to the disclosure. Which attachment-processing logic was changed has not been disclosed, and patch specifics remain unconfirmed.</p>
+<p>No formal Google advisory and no CVE identifier exist for the issue in the material available at publication. The Hacker News coverage, dated 21 December 2026, is the current source of record, and this article will be updated if an advisory appears or a CVE is later assigned.</p>
+<h4>Patch distribution, not exploit validity, is the live risk</h4>
+<p>For enterprise Android teams, the open question is no longer whether the chain works — a researcher has shown that it does — but which devices in a managed fleet still run versions where it holds together. Google Messages moves through Play's auto-update machinery, so handsets with auto-updates disabled, pinned below a version baseline, or held on frozen images by IT policy keep the vulnerable code path indefinitely.</p>
+<p>The steps for MDM and mobility administrators are straightforward: confirm the installed Google Messages build across managed devices, verify that Play auto-update is enabled for the app rather than blocked by policy, and resist pinning the messaging app to older builds in the name of stability. On fleets that include older or heavily locked-down handsets, message-handler update lag should be tracked as a first-class risk item, not filed away as housekeeping.</p>
+<h4>A preinstalled app deserves browser-grade patch discipline</h4>
+<p>The broader lesson for defenders is architectural. RCS, MMS, and SMS handlers ingest untrusted content automatically by design — attachments and messages arrive without the user affirmatively requesting them. That makes them functionally closer to a browser than to an ordinary app, and they deserve the same update discipline. Teams that enforce strict browser patching cadences while leaving the default messaging app on a slow-moving baseline are guarding the less dangerous surface.</p>
+<p>Detection guidance at this stage should stay conservative. Digregorio's full technical walkthrough is still pending, so any claim about specific traffic signatures or behavioural indicators would be speculative. The defensible basics stand: verify app versions, keep update channels open, and inventory which devices carry preinstalled messaging apps that auto-ingest untrusted input.</p>
+<p>Because the entry-point flaw is now public, follow-on variants building on the same attachment-handling weakness should be anticipated, and security teams should expect second-wave disclosures in the coming weeks.</p>
+<hr>
+<p>保安研究員 Gabriele Digregorio 展示了一條在 Google Messages 內運作的 exploit chain，能在這款 Android 預裝訊息應用程式內達成代碼執行，觸發條件僅是一則 incoming RCS 訊息——收件人在任何階段均無需點按、開啟或作出任何互動。The Hacker News 刊出了這次披露。</p>
+<h4>一個不起眼的附件漏洞打開缺口</h4>
+<p>這條攻擊鏈始於 Google Messages 在持久化來訊附件的方式上的一項缺陷。單獨而言，該漏洞相對輕微。然而 Digregorio 將其作為立足點，串連一系列進一步的弱點，最終在應用程式自身的 process 內升級至代碼執行。</p>
+<p>令後果非同小可的，是代碼最終落在何處。Google Messages 預裝於 Android 裝置上，通常更是 SMS、MMS 及 RCS 流量的 default handler，享有極少數應用程式才有的特權地位。因此，一條能深入其內部的攻擊鏈，其嚴重程度遠非單獨的入口附件漏洞可比。</p>
+<h4>Google 已出手切斷攻擊鏈</h4>
+<p>根據披露，Google 已在較新版本的 Google Messages 中作出改動，切斷了該攻擊序列。哪部分附件處理邏輯有所變動並未對外披露，修補細節亦仍未獲確認。</p>
+<p>在發稿時可得的資料中，該問題既無 Google 正式公告（advisory），亦無 CVE 編號。The Hacker News 於 2026 年 12 月 21 日的報道是目前的 source of record，倘若日後出現公告或獲分配 CVE，本文將會更新。</p>
+<h4>現實風險在於補丁分發，而非 exploit 是否有效</h4>
+<p>對企業 Android 團隊而言，懸而未決的問題已不再是攻擊鏈是否可行——研究員已證明可行——而是受管理的裝置群中，仍有哪部裝置運行著令攻擊鏈得以成立的版本。Google Messages 透過 Play 的 auto-update 機制推送更新，因此關閉自動更新、被鎖定在版本基準線以下，或因 IT 政策而停留於凍結映像（frozen image）的手機，其 vulnerable code path 會長期存在。</p>
+<p>MDM 及 mobility 管理員的應對步驟相當直接：確認受管裝置上已安裝的 Google Messages 版本；核實該應用程式的 Play auto-update 已啟用而非被政策阻擋；切勿以穩定性為名，將訊息應用程式鎖死在舊版本上。在包含較舊或高度鎖定手機的裝置群中，訊息處理程式（message handler）的更新滯後應列為首要風險項目跟進，而非歸入例行維護了事。</p>
+<h4>預裝應用程式應具備瀏覽器級別的修補紀律</h4>
+<p>防禦方應吸取的更廣泛教訓屬架構層面。RCS、MMS 及 SMS 的處理程式（handler）按設計會自動接收不受信任的內容——附件與訊息無需用戶主動索取便會送達。這使它們在功能上更接近瀏覽器而非普通應用程式，理應獲得同等的更新紀律。一方面嚴格執行瀏覽器修補節奏，另一方面任由預設訊息應用程式停留在緩慢更新的基準線上，守護的其實是較不危險的攻擊面。</p>
+<p>此階段的偵測指引應保持審慎。Digregorio 的完整技術解說尚未公布，任何關於特定流量特徵（traffic signature）或行為指標（behavioural indicator）的說法均屬推測。站得住腳的基本功依然不變：核實應用程式版本、保持更新渠道暢通，並盤點哪些裝置搭載了會自動攝取不受信任輸入的預裝訊息應用程式。</p>
+<p>由於入口漏洞已公開，預期會有建基於同一附件處理弱點的後續變種出現，保安團隊應為未來數週的第二波披露作好準備。</p>
+<p><a href="https://thehackernews.com/2026/12/researcher-chains-rcs-attachment-flaw.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
