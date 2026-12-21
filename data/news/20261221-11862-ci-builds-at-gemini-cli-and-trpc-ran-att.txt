@@ -1,0 +1,34 @@
+Date: 2026-12-21 15:33:00
+Author: HKLUG Team
+Title: CI Builds at Gemini CLI and tRPC Ran Attackers' Code From PRs Nobody Ever Merged
+Content:
+<p>Attackers executed their own code inside the continuous-integration builds of Gemini CLI, Genesis, tRPC and other open-source projects in early December — without anyone ever merging a pull request — according to research reported by The Hacker News on 8 December 2026. A near-identical second wave followed the next day, suggesting the technique is automated, cheap to repeat, and likely still working against any repository with a vulnerable workflow configuration.</p>
+<p>The counterintuitive core of the attack is what makes it newsworthy. The security boundary that many teams assume is the merge button — the moment a maintainer approves a diff — is not the boundary the attackers crossed. Any workflow triggered by a <code>pull_request</code> event from a fork can run contributor-supplied code before a human ever reviews it, often in a runner environment that already has access to secrets. Nobody approved the malicious contributions. That did not stop them from executing.</p>
+<p>The clearest documented exposure involves the API key used by Gemini CLI's test jobs. One of the attacker scripts captured the credential into an encrypted file that was placed in a location anyone could download. It is important to be precise about what has and has not been established: no stolen secret has been confirmed as having been used. The key sat within reach of the attackers; demonstrating misuse is a separate matter that the source material does not support. That distinction matters for anyone deciding whether to trigger a credential rotation.</p>
+<p>The appearance of two near-identical waves on consecutive days across unrelated repositories is a signal in itself. It points away from opportunistic solo activity and toward scripted automation that can be pointed at any project matching a known-vulnerable pattern. Configurations that remain unaudited stay exposed, and the cost of attacking them stays negligible.</p>
+<p>For teams running CI on a steady stream of contributions — particularly those in Hong Kong beginning to fold AI coding agents into their development workflows — the practical response is a short audit of privileged jobs. The remediation checklist that emerges from this incident is straightforward:</p>
+<ol>
+<li><strong>Audit workflows triggered by <code>pull_request</code> that can reach secrets.</strong> Self-hosted runners and explicit permission overrides commonly bypass the platform defaults that would otherwise isolate untrusted code.</li>
+<li><strong>Require maintainer approval before first-time contributors' workflows run at all.</strong> Platforms offer this as a configuration option; many repositories never enable it.</li>
+<li><strong>Separate privileged or deployment jobs from jobs that execute untrusted code.</strong> Different jobs, different runners — a build that runs a stranger's script should never share an environment with a release.</li>
+<li><strong>Rotate any secret reachable from a PR-triggered job that executes contributor code.</strong> Treat the exposure as a compromise regardless of whether misuse has been demonstrated.</li>
+<li><strong>Pin third-party actions to commit SHAs rather than mutable tags.</strong> A tag can be moved; a SHA cannot.</li>
+</ol>
+<p>The reason to act now rather than after the next disclosure is that the volume of unattended pull requests is about to rise sharply. AI coding agents write and submit contributions without a human reading every line, which multiplies the number of workflows ready to execute code from a source nobody has personally vetted. The Gemini CLI episode shows that the CI runner — not the merge button — is where that trust actually gets tested.</p>
+<p><em>Source: <a href="https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html">The Hacker News</a>, published 8 December 2026.</em></p>
+<hr>
+<p>據 The Hacker News 於 2026 年 12 月 8 日報道的研究顯示，十二月初，攻擊者在 Gemini CLI、Genesis、tRPC 等多個開源項目的 continuous integration（CI）建置中執行了自身代碼——而期間從來沒有任何人合併任何 pull request。翌日隨即出現幾乎如出一轍的第二波攻擊，顯示該手法已經自動化、重複成本極低，而且很可能仍對任何 workflow 配置存在漏洞的 repository 持續奏效。</p>
+<p>是次攻擊違反直覺的核心，正正是它成為新聞的原因。許多團隊以為安全邊界是合併按鈕——即維護者批准 diff 的那一刻——但攻擊者跨越的並非這道邊界。任何由 fork 發出的 <code>pull_request</code> 事件所觸發的 workflow，都可能在任何人類審查之前執行貢獻者提供的代碼，而且往往運行在一個已經可以存取 secrets 的 runner 環境中。沒有人批准那些惡意貢獻，卻無礙它們照樣執行。</p>
+<p>目前有最清楚紀錄的洩漏事件，涉及 Gemini CLI 測試工作所使用的 API key。其中一個攻擊者腳本把該憑證擷取到一個加密檔案，並放置在任何人都可以下載的位置。在此必須準確區分已證實與未證實的事項：目前沒有任何被盜 secrets 確認已遭使用。該 key 確實處於攻擊者觸手可及的範圍之內，但證明其被濫用則是另一回事，原始資料並不足以支持這一結論。這一區別對任何正在考慮是否輪換憑證的人士都至關重要。</p>
+<p>相隔一日、橫跨多個互不相關的 repository 出現兩波幾乎相同的攻擊，這本身已是一個訊號。它指向的並非機會主義的個人行動，而是可以指向任何符合已知脆弱模式的項目的腳本化自動化。從未經審計的配置依然暴露無遺，攻擊成本依然微不足道。</p>
+<p>對於以穩定貢獻流量運行 CI 的團隊——尤其是香港正開始將 AI coding agent 納入開發 workflow 的團隊——切實的應對方式是對具特權的工作進行一次簡短審計。從這次事件得出的 remediation checklist 相當直接：</p>
+<ol>
+<li><strong>審計可觸及 secrets 的 <code>pull_request</code> 觸發 workflow。</strong> self-hosted runner 和明確的權限覆蓋設定，往往會繞過平台的預設值，而這些預設值原本的作用正是隔離不受信任的代碼。</li>
+<li><strong>要求首次貢獻者的 workflow 在執行前必須先獲維護者批准。</strong> 各平台均提供此配置選項，但很多 repository 從未啟用。</li>
+<li><strong>將具特權或部署的工作與執行不受信任代碼的工作分開。</strong> 不同工作、不同 runner——執行陌生人腳本的 build 絕不應與 release 共享同一環境。</li>
+<li><strong>輪換任何可從執行貢獻者代碼的 PR 觸發工作中存取的 secrets。</strong> 即使尚未證實遭濫用，也應視此次暴露為一次洩露事件。</li>
+<li><strong>將第三方 actions 鎖定至 commit SHA，而非可變動的 tag。</strong> tag 可以被移動，SHA 不可以。</li>
+</ol>
+<p>必須立即採取行動、而非等待下一次披露的原因，在於無人看管的 pull request 數量即將急劇上升。AI coding agent 會在沒有人逐行閱讀的情況下撰寫並提交貢獻，令準備從未經任何人親自審核的來源執行代碼的 workflow 數量成倍增加。Gemini CLI 事件表明，真正考驗這份信任的地方是 CI runner——而非合併按鈕。</p>
+<p><em>資料來源：<a href="https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html">The Hacker News</a>，2026 年 12 月 8 日刊出。</em></p>
+<p><a href="https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
