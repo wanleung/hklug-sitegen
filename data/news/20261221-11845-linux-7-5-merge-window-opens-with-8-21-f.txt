@@ -1,0 +1,40 @@
+Date: 2026-12-21 11:23:00
+Author: HKLUG Team
+Title: Linux 7.5 Merge Window Opens With 8–21% Faster Directory Listings
+Content:
+<h3>Linux 7.5 Merge Window Opens With 8–21% Faster Directory Listings</h3>
+<p>The Linux 7.5 merge window is underway, and Linus Torvalds has already begun landing this cycle's Virtual File-System (VFS) updates. The readdir work stands out: according to Phoronix, listing files in directories packed with entries can come in up to roughly 21% faster, with the overall improvement landing in the 8–21% range.</p>
+<h4>Why big-directory performance matters</h4>
+<p>To day-to-day operators, <code>readdir</code> looks like plumbing. In practice it is a cost multiplier for a long list of routine jobs. Once a directory holds tens of thousands of entries, the enumeration overhead feeds straight into <code>tar</code> archives, <code>rsync</code> transfers, CI runner workspace scans, container image layer checks, log-directory sweeps and assorted inventory scripts. Run those jobs repeatedly in storage-heavy or frequently deployed environments and a percentage-point gain compounds quickly.</p>
+<p>For the storage, CI/CD and container workloads common in Hong Kong, the change is also a generic core-level optimisation: it sits in the VFS layer rather than in any one filesystem implementation, so existing deployments need no filesystem migration, no mount-parameter changes and no application-side edits. The improvement takes effect on upgrade.</p>
+<h4>How to read the merge-window numbers</h4>
+<p>All of the figures above are merge-window projections drawn from specific test scenarios — not a guarantee for any given hardware or filesystem. Real-world gains will vary with the processor, the filesystem in use, the number of directory entries and the underlying storage medium. Treat the 8–21% band from Phoronix as a reference point, not an SLA.</p>
+<p>One more point worth flagging for operations teams: these VFS pulls landed early in the merge window, which gives the changes a longer stretch of pre-RC testing and regression hunting before release candidates start. That theoretically reduces the odds of problems surfacing late. Merge-window content can still shift before RCs and the final release, however.</p>
+<h4>Recommendations for operations teams</h4>
+<ul>
+<li><strong>Validate in staging first</strong>: replay real workloads — CI workspace scans, file-heavy data directories, container layer operations — on test nodes and compare before and after the upgrade. Confirm there are no regressions before scheduling production nodes.</li>
+<li><strong>Track upstream changes</strong>: keep watching the VFS and related filesystem subsystems for follow-up fixes through the merge window, especially patches touching the filesystems you run in production.</li>
+<li><strong>Evaluate selective LTS backports</strong>: most teams will not jump to 7.5 immediately. If the performance matters to your storage or CI pipeline, assess the feasibility and risk of backporting the relevant patches to your current LTS kernel — validate thoroughly in staging first, and check whether the patches depend on other VFS changes that would drag along with them.</li>
+<li><strong>Baseline first</strong>: record how long directory enumeration and sync jobs take before the upgrade, so you can tell afterwards whether the improvement matches expectations.</li>
+</ul>
+<p>The change is unspectacular, but it shows what generic core-level optimisation buys you: the most common filesystem operations get faster with no filesystem swap and no application changes. For operations and DevOps teams where efficiency is the point, it belongs on the 7.5 upgrade evaluation list.</p>
+<p>Source: <a href="https://www.phoronix.com/news/Linux-7.5-Listing-Big-Directory">Phoronix</a></p>
+<hr>
+<h3>Linux 7.5 合併視窗開跑：大目錄列舉效能提升 8–21%</h3>
+<p>Linux 7.5 的合併視窗（merge window）已經開跑，Linus Torvalds 陸續接納了本輪的 Virtual File-System（VFS）更新。其中最值得留意的是 readdir 相關改動：根據 Phoronix 報導，在項目數量龐大的目錄中列舉檔案，最多可快約 21%，整體提升區間落在 8–21%。</p>
+<h4>為什麼大目錄效能值得關注</h4>
+<p>對日常維運而言，<code>readdir</code> 看似底層管道細節，實際上卻是大量例行作業的成本放大器。當目錄裡有成千上萬個項目時，列舉開銷會直接傳導到 <code>tar</code> 打包、<code>rsync</code> 傳輸、CI runner 的 workspace 掃描、容器映像層檢查、日誌目錄巡覽，以及各類資產盤點腳本。這些作業在儲存密集或部署頻繁的環境中反覆執行，百分點級的改進累積起來相當可觀。</p>
+<p>對香港常見的儲存、CI/CD 與容器工作負載來說，這類改動屬於通用性質的核心層優化——它落在 VFS 層，而非某個特定檔案系統的實作裡，因此既有部署不必更換檔案系統、不必調整掛載參數，也不需要修改應用程式，升級後即見效。</p>
+<h4>如何解讀合併視窗的數字</h4>
+<p>以上所有數字都是合併視窗階段的預期值，出自特定測試場景，並非對任何硬體或檔案系統的保證。實際提升幅度會隨處理器、所用檔案系統、目錄項目數量與底層儲存媒體而變化；Phoronix 的 8–21% 區間應視為參考基準，而非 SLA。</p>
+<p>對維運團隊來說，還有一點值得強調：這批 VFS 拉取（pull）落在合併視窗較早階段，意味著變更在 RC 開始前有較長的測試與回歸排查曝光期，理論上降低問題延後才浮現的風險。即便如此，合併視窗內容在 RC 與最終發布前仍可能調整。</p>
+<h4>給維運團隊的建議</h4>
+<ul>
+<li><strong>先在 staging 環境驗證</strong>：在測試節點上重放實際工作負載（CI workspace 掃描、大量檔案的資料目錄、容器層操作），比對升級前後的差異，確認沒有回歸，再安排生產節點排程。</li>
+<li><strong>追蹤上游變動</strong>：合併視窗期間持續觀察 VFS 與相關檔案系統子系統的後續修正，特別是涉及你生產環境所用檔案系統的補丁。</li>
+<li><strong>評估選擇性 LTS 回移植（backport）</strong>：多數團隊不會立刻升到 7.5。若效能對你的儲存或 CI 管線有實質影響，可評估將相關補丁回移植到目前 LTS 核心的可行性與風險——回移植前務必在 staging 完整驗證，並確認補丁是否依賴其他會一併牽動的 VFS 改動。</li>
+<li><strong>先量測基準</strong>：記錄升級前的目錄列舉與同步作業耗時，才能在升級後判斷改善是否如預期。</li>
+</ul>
+<p>這項改動本身不炫目，但它體現了核心層通用優化的價值：不換檔案系統、不改應用程式，就能讓最常見的檔案系統操作更快。對以效率為核心的維運與 DevOps 團隊而言，值得列入 7.5 的升級評估清單。</p>
+<p>來源：<a href="https://www.phoronix.com/news/Linux-7.5-Listing-Big-Directory">Phoronix</a></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Listing-Big-Directory" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
