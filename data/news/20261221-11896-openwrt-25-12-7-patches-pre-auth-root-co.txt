@@ -1,0 +1,52 @@
+Date: 2026-12-21 21:23:00
+Author: HKLUG Desk (translation/adaptation from LWN.net)
+Title: OpenWrt 25.12.7 Patches Pre-Auth Root Command Execution Flaw in uHTTPd
+Content:
+<p>OpenWrt has shipped version 25.12.7, a security maintenance release that closes a critical flaw in its uHTTPd web server — a bug that lets anyone who can reach the router's web interface execute commands as root without authenticating.</p>
+<p>The release also bundles additional security fixes. The available coverage does not mention a CVE identifier for this flaw; readers tracking formal assignments should monitor NVD and the official OpenWrt announcement.</p>
+<h4>Am I affected?</h4>
+<p>The flaw lives in uHTTPd, the lightweight HTTP server that powers OpenWrt's default LuCI web interface. Reading the advisory against a practical threat model, the test is simple:</p>
+<ul>
+<li><strong>Is the web interface reachable from a network segment you don't fully trust?</strong> If the router's admin pages are exposed on a segment where unauthenticated parties can connect, you should treat the system as vulnerable until patched.</li>
+<li><strong>What about LAN-side threats?</strong> The default firewall configuration blocks WAN-side access to uHTTPd, and that matters — but it is a mitigation, not a fix. On our analysis, a realistic LAN-side threat model includes guest Wi-Fi users, compromised IoT devices on the same subnet, and anything else that has made it past the edge. For those actors, the default rules buy nothing.</li>
+</ul>
+<p>So the default firewall narrows the exposure surface; it does not remove the vulnerability.</p>
+<h4>How to patch</h4>
+<p>The release announcement points users at 25.12.7 as the fix. The steps below are standard OpenWrt upgrade practice rather than instructions quoted from the announcement, and should be checked against current OpenWrt documentation:</p>
+<ol>
+<li><strong>Back up your configuration first</strong> (System → Backup / Flash Firmware in LuCI, or <code>sysupgrade -b</code> on the CLI).</li>
+<li><strong>Run a sysupgrade to 25.12.7.</strong> This is the primary and recommended path — it installs a coherent release image and avoids mixed package sets.</li>
+<li><strong>Verify</strong> you are running the new version after reboot.</li>
+<li><strong>Audit your firewall rules</strong> to confirm uHTTPd is not reachable from any untrusted interface.</li>
+</ol>
+<p>A secondary note for those running custom builds with locally added packages: refreshing individual packages via <code>opkg upgrade</code> can work, but only while your feeds are current and consistent. Where feeds no longer match your release, package-level upgrades will not get you a fixed image — in that case, reflash a 25.12.7 image instead. As general editorial advice, we would avoid treating in-place package upgrades as a release mechanism at all: they risk producing a mixed, unsupported package set.</p>
+<p>Users on older OpenWrt branches should check whether backported fixes are available for their branch; the announcement is the authoritative source for that.</p>
+<h4>Why it matters</h4>
+<p>The headline bug is severe but narrow: pre-authenticated root command execution on a device that often sits at the top of a home or small-office network. Our reading is that the longer-tail exposure is structural. uHTTPd is a standalone package that other embedded projects can adopt, and vendor forks of OpenWrt, common in consumer routers, tend to rebase on upstream irregularly, sometimes years apart. A fix landing in upstream 25.12.7 does not automatically reach a two-generation-old vendor firmware still shipping in hardware on shelves and in homes.</p>
+<p>That is the real pattern worth watching, in our view: not just this flaw, but the class of aging vendor forks that track upstream security releases poorly. For anyone maintaining such a fork, or running one on hardware they cannot easily replace, this release is a good moment to check how current your tree actually is.</p>
+<p>Full details, including the remaining fixes in 25.12.7, are in the official OpenWrt release announcement.</p>
+<hr>
+<p>OpenWrt 已發布 25.12.7 版本，這是一個安全性維護版本，修補了其 uHTTPd web server 的一個嚴重漏洞——任何能夠連接至路由器 web interface 的人士，均可在未經認證的情況下以 root 身分執行指令。</p>
+<p>是次發布亦包含其他安全性修補。目前可見的報道未有提及該漏洞的 CVE 編號；需要追蹤正式識別碼的讀者，應留意 NVD 及 OpenWrt 官方公告。</p>
+<h4>我是否受影響？</h4>
+<p>漏洞位於 uHTTPd——這個輕量級 HTTP server 驅動 OpenWrt 預設的 LuCI web interface。若將公告對照實際威脅模型來解讀，測試方法很簡單：</p>
+<ul>
+<li><strong>web interface 是否可從你未能完全信任的網絡區段連接？</strong> 如果路由器的管理頁面在一個未經認證人士可連接的區段上暴露，你應在修補前將系統視為受影響。</li>
+<li><strong>LAN 方面的威脅又如何？</strong> 預設防火牆設定會阻止 WAN 方面對 uHTTPd 的存取，這點很重要——但這是緩解措施，並非修復。按我們的分析，一個切實的 LAN 方威脅模型包括訪客 Wi-Fi 用戶、同一 subnet 上已被入侵的 IoT 設備，以及任何已越過邊界的入侵者。對這些攻擊者而言，預設規則毫無作用。</li>
+</ul>
+<p>因此，預設防火牆收窄了暴露面；但並未消除漏洞。</p>
+<h4>如何修補</h4>
+<p>release 公告指引用戶採用 25.12.7 作為修復。以下步驟屬標準 OpenWrt 升級做法，並非引自公告的指示，並應對照現行 OpenWrt 文件核實：</p>
+<ol>
+<li><strong>先備份你的設定</strong>（於 LuCI 的 System → Backup / Flash Firmware，或在 CLI 執行 <code>sysupgrade -b</code>）。</li>
+<li><strong>執行 sysupgrade 至 25.12.7。</strong> 這是主要且建議採用的途徑——它會安裝一致的 release image，避免混用 package set。</li>
+<li><strong>重啟後驗證</strong>你正在執行新版本。</li>
+<li><strong>審核你的防火牆規則</strong>，確認 uHTTPd 不可從任何不受信任的 interface 連接。</li>
+</ol>
+<p>給使用自行編譯版本並額外加入本地 package 的用戶的補充說明：透過 <code>opkg upgrade</code> 逐一更新 package 在某些情況下可行，但前提是你的 feeds 仍然最新且一致。當 feeds 已與你的 release 不再匹配時，package 層面的升級無法為你帶來已修復的 image——在這種情況下，應改為重新刷入 25.12.7 image。作為一般編輯建議，我們認為不應將就地 package 升級視為 release 更新機制：這樣做有產生混用且不受支援的 package set 的風險。</p>
+<p>使用較舊 OpenWrt 分支的用戶應檢查其分支是否已有 backport 的修補；相關公告是權威資料來源。</p>
+<h4>為何重要</h4>
+<p>主要的 bug 嚴重但範圍有限：在一台通常位於家庭或小型辦公室網絡頂層的設備上，實現認證前的 root 指令執行。我們認為，較長期的暴露屬結構性問題。uHTTPd 是一個獨立 package，可被其他嵌入式項目採用，而 OpenWrt 的廠商分支（在消費級路由器中十分常見）往往不定期 rebase 上游版本，有時相隔數年之久。上游 25.12.7 中的修補，不會自動觸及那些仍隨著貨架上及家庭中的硬件發售、已落後兩代的廠商固件。</p>
+<p>在我們看來，這才是真正值得留意的模式：不單是這個漏洞，而是一整類追蹤上游安全性發布不力的過時廠商分支。對於任何維護此類 fork、或在難以輕易更換的硬件上運行此類 fork 的人士，這次發布正是一個檢視你的 code tree 實際上有多新的好時機。</p>
+<p>有關 25.12.7 其餘修補的完整細節，可參閱 OpenWrt 官方 release 公告。</p>
+<p><a href="https://lwn.net/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
