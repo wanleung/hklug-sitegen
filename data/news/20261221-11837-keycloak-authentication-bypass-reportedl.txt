@@ -1,0 +1,46 @@
+Date: 2026-12-21 07:28:00
+Author: HKLUG Team
+Title: Keycloak Authentication Bypass Reportedly Exploited: Passwords and MFA Both Defeated, Admin Accounts Hijacked
+Content:
+<p>A critical authentication bypass in Keycloak has reportedly been exploited in real attacks, allowing threat actors to take over user accounts — including administrators' — without knowing the password or completing multi-factor authentication (MFA). This is not a theoretical risk: it is an active entry point with visible signs of abuse.</p>
+<h4>Why it matters</h4>
+<p>Keycloak is an open-source identity and access management gateway, and a great deal of self-hosted infrastructure relies on it to guard application logins. Once an administrator account is taken over, the attacker has far more than a single account: without triggering any additional login challenge, they can pivot directly to every connected application, making the blast radius much larger than a straightforward account theft.</p>
+<p>Worse, the bypass defeats both lines of defence at once — passwords and MFA, the combination many organisations treat as their last resort. The attack is also quiet. Login records show none of the consecutive failures associated with brute-forcing, and there are no typical cracking signatures, so traditional gateway rules keyed on failure counts will struggle to spot it.</p>
+<h4>Self-hosted deployments carry double the risk</h4>
+<p>What makes Keycloak attractive — control and portability — is exactly what puts the burden on self-hosted operators: patching, monitoring and verification are entirely your responsibility, with no vendor applying updates on your behalf. Unpatched deployments stay exposed for as long as they remain unpatched, and once an identity infrastructure falls, the impact on the whole environment is amplified.</p>
+<h4>Six-step action list, in priority order</h4>
+<ol>
+<li><strong>Inventory</strong>: list every Keycloak deployment, including test, legacy and edge environments — do not miss shadow instances.</li>
+<li><strong>Check versions, patch immediately</strong>: compare your deployment against the official Keycloak Security Advisories (for the Red Hat build of Keycloak, consult Red Hat's advisory) to confirm affected and fixed versions, and apply the fix as soon as possible. The CVE ID, affected version range and remediation details should be taken from the official advisory.</li>
+<li><strong>Audit login and event records</strong>: look for logins at unusual hours, unexpected source IPs and unusual activity on administrator accounts.</li>
+<li><strong>Check for configuration changes</strong>: pay particular attention to user accounts, redirect URIs, client settings and role mappings for anything quietly added or modified.</li>
+<li><strong>Reduce exposure of the admin console</strong>: restrict network reachability of the admin console using a VPN, IP allowlists or authentication at a reverse-proxy layer.</li>
+<li><strong>Invalidate sessions and rotate credentials</strong>: once remediation is complete, force-logout all active sessions and rotate administrator and service-account credentials.</li>
+</ol>
+<h4>If you suspect a breach</h4>
+<p>Rotate the relevant credentials immediately, audit permission-change records, hunt for planted backdoor accounts or abnormal privilege escalation, notify affected users, and keep tracking indicators of compromise (IoCs) published by threat-intelligence sources. Because the vulnerability bypasses MFA, any session that has already been issued should be treated as potentially tainted.</p>
+<h4>Bottom line: MFA is not a free pass</h4>
+<p>The most important lesson here is that MFA is no safety net after an incident. When an authentication bypass skips over MFA entirely, the only real remediation is <strong>patching</strong>. Teams running self-hosted Keycloak in particular should be following official advisories proactively, rather than waiting for someone else to raise the alarm.</p>
+<p><em>Source: BleepingComputer. No official CVE ID, affected version range, CVSS score or fixed versions have been confirmed yet, so readers should not decide whether their deployment is affected on the basis of third-party reporting alone — check the Keycloak official Security Advisories and the related Red Hat advisory directly for the CVE ID, affected versions and fixes.</em></p>
+<hr>
+<p>Keycloak 一個嚴重的認證繞過漏洞據報已在實際攻擊中被利用，威脅行為者可在完全不知密碼、亦無需通過多因素認證（MFA）的情況下奪取用戶帳戶，包括管理員帳戶。此漏洞並非理論風險，而是已出現濫用跡象的活躍攻擊入口。</p>
+<h4>為何此事如此重要</h4>
+<p>Keycloak 是開源身份及存取管理閘道，大量自建（self-hosted）基建均依靠它把關應用程式的登入。一旦管理員帳戶被接管，攻擊者所得遠不止一個帳戶：他們可在不觸發任何額外登入挑戰的情況下，直接 pivot 至所有已連接的應用程式，爆炸半徑遠超單純的帳戶被盜。</p>
+<p>更嚴重的是，此繞過漏洞同時擊穿兩道防線——密碼與 MFA，亦即許多機構視為最後手段的組合。而且攻擊相當隱蔽：登入記錄不會出現暴力破解常見的連續失敗，亦沒有典型的破解特徵，因此以失敗次數為依據的傳統閘道規則難以察覺。</p>
+<h4>自建部署風險加倍</h4>
+<p>Keycloak 之所以吸引人——可控與可攜帶——正是這些特點令負擔落在自建營運者身上：補丁、監控與驗證全部由自己負責，沒有供應商代為更新。未打補丁的部署只要一日未修補，就一日暴露於風險之中；而身份基礎設施一旦失守，對整個環境的影響會被放大。</p>
+<h4>六步行動清單（按優先次序）</h4>
+<ol>
+<li><strong>盤點</strong>：列出所有 Keycloak 部署，包括測試、舊版本及邊緣環境，切勿遺漏影子部署。</li>
+<li><strong>核對版本、即時打補丁</strong>：對照 Keycloak 官方 Security Advisories（Red Hat build of Keycloak 則查閱 Red Hat 的 advisory），確認受影響版本及修復版本，盡快套用。CVE 編號、受影響版本範圍及修復細節應以官方 advisory 為準。</li>
+<li><strong>審計登入及事件記錄</strong>：檢查異常時段的登入、異常來源 IP，以及管理員帳戶的非常規活動。</li>
+<li><strong>檢查設定有否被改動</strong>：特別留意用戶帳戶、redirect URI、client 設定及角色映射，有否被悄然加入或修改。</li>
+<li><strong>收窄管理主控台暴露面</strong>：透過 VPN、IP 白名單或反向代理層認證，限制 admin console 的網絡可達性。</li>
+<li><strong>失效會話、輪換憑證</strong>：完成修復後，全面強制登出所有活躍 session，並輪換管理員及服務帳戶的憑證。</li>
+</ol>
+<h4>懷疑已中招應如何處理</h4>
+<p>即時輪換相關憑證、審計權限變更紀錄、追查有否被植入的後門帳戶或異常權限提升、通知受影響用戶，並持續追蹤威脅情報來源公佈的入侵指標（IoC）。由於此漏洞繞過了 MFA，任何已頒發的會話都應視為可能受污染。</p>
+<h4>結語：MFA 並非免死金牌</h4>
+<p>今次事件最重要的教訓是：MFA 並非事發後的免死金牌。當認證繞過漏洞直接跳過 MFA，唯一真正有效的修復手段就是<strong>打補丁</strong>。尤其是運行自建 Keycloak 的團隊，應主動跟進官方 advisory，而非等待他人先提出警告。</p>
+<p><em>資料來源：BleepingComputer。目前尚未確認官方 CVE 編號、受影響版本範圍、CVSS 評分及修復版本，讀者切勿單憑第三方報道判斷自身部署是否受影響，必須直接查閱 Keycloak 官方 Security Advisories 及 Red Hat 相關通告，核對 CVE 編號、受影響版本及修復方案。</em></p>
+<p><a href="https://www.bleepingcomputer.com/news/security/critical-keycloak-flaw-reportedly-exploited-to-hijack-accounts/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
