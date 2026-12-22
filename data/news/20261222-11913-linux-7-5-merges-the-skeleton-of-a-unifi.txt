@@ -1,0 +1,38 @@
+Date: 2026-12-22 07:36:00
+Author: HKLUG Team
+Title: Linux 7.5 Merges the Skeleton of a Unified Kernel Attestation Subsystem
+Content:
+<p>The Linux 7.5 merge window has introduced the first structural pieces of a kernel-level attestation subsystem, consolidating work that until now lived in scattered, project-specific tooling — but the feature is groundwork only, not something users can deploy end to end today.</p>
+<p>According to Phoronix, the changes to the Trusted Security Module (TSM) layer merged for Linux 7.5 lay out the initial Attestation Subsystem, giving the kernel an explicit home for attestation plumbing rather than leaving each confidential-computing project to assemble its own stack in userspace.</p>
+<h4>What is being built</h4>
+<p>Three terms carry most of the weight in this story:</p>
+<ul>
+<li><strong>Attestation</strong> — the process of producing verifiable evidence that a machine is running the software it claims to be running, so a remote party can decide whether to trust it.</li>
+<li><strong>TEE (Trusted Execution Environment)</strong> — hardware-isolated enclaves on the CPU that keep code and data protected even from the host operating system. AMD's SEV and SEV-SNP and Intel's TDX are the two mainstream implementations.</li>
+<li><strong>TSM (Trusted Security Module)</strong> — Linux's kernel interface for this kind of security hardware, analogous in spirit to how TPM is used for platform integrity, but oriented toward confidential-computing workflows.</li>
+</ul>
+<p>The practical change in 7.5 is architectural: instead of Intel TDX, AMD SEV-SNP, and future backends each having to bolt attestation onto separate userspace paths, they can plug into a common seam inside the kernel. That normalisation is what makes uniform evidence collection possible across mixed-vendor fleets — and, eventually, automatable rather than assembled by hand from multiple management consoles.</p>
+<h4>Why it matters</h4>
+<p>For organisations running confidential workloads in cloud and financial-services environments, attestation is becoming part of how trust is argued in procurement and compliance discussions: the question is not just what a workload does, but whether you can prove the environment it runs in. A stable kernel API would, over time, give operators a single reference point instead of a patchwork of vendor-specific tooling.</p>
+<p>That relevance is general rather than specific to any one market — the plumbing being discussed here is global infrastructure that any Linux-based fleet, including those used across cloud and fintech deployments, would eventually inherit.</p>
+<h4>Prepared, not shipped</h4>
+<p>The caveat is important. Merge-window code lands during the development cycle and will not reach users in a stable release until 7.5 ships. Even after that, the subsystem is early-stage: there is no complete end-to-end attestation pipeline yet, hardware support remains tied to the specific TEE platform and firmware in use, and userspace tooling plus verification policy will lag behind the kernel.</p>
+<p>Readers considering design decisions that depend on attestation should treat the 7.5 API as provisional and watch how it stabilises across the release cycle before building on it. The value here accrues slowly — as groundwork that makes later, more complete attestation flows possible, rather than as a feature that changes anything on day one.</p>
+<hr>
+<p>Linux 7.5 的 merge window 首次引入了內核層證明（attestation）子系統的結構性組成部分，整合了此前分散於各個項目專屬工具的工作——但此功能目前僅屬奠基性工作，並非用戶現時可以端到端部署的方案。</p>
+<p>據 Phoronix 報道，為 Linux 7.5 合入的 Trusted Security Module（TSM）層面改動，初步建立了證明子系統（Attestation Subsystem），為內核提供了一個明確的證明管線（plumbing）歸屬，而非任由每個機密運算（confidential computing）項目在用戶空間自行搭建各自的堆疊。</p>
+<h4>正在構建什麼</h4>
+<p>三個術語是本文的核心：</p>
+<ul>
+<li><strong>證明（Attestation）</strong>——產生可驗證證據的過程，用以證明一台機器正運行其聲稱的軟件，使遠端一方可據此決定是否信任該機器。</li>
+<li><strong>TEE（Trusted Execution Environment，可信執行環境）</strong>——CPU 上的硬件隔離飛地（enclave），使代碼和數據即使對宿主操作系統亦保持受保護狀態。AMD 的 SEV 及 SEV-SNP 與 Intel 的 TDX 是兩大主流實現。</li>
+<li><strong>TSM（Trusted Security Module，可信安全模塊）</strong>——Linux 內核針對此類安全硬件的接口，精神上類似 TPM 用於平台完整性的方式，但面向機密運算工作流程。</li>
+</ul>
+<p>7.5 的實際改動屬架構性質：Intel TDX、AMD SEV-SNP 以及未來各後端不必再各自將證明功能嫁接到獨立的用戶空間路徑，而是可接入內核內的公共接縫。這種規範化使跨混合供應商機群的統一證據收集成為可能——最終可實現自動化，而非從多個管理控制台手工拼湊。</p>
+<h4>為何重要</h4>
+<p>對於在雲端及金融服務環境運行機密工作負載的機構而言，證明正逐漸成為採購及合規討論中論證信任的一部分：問題不只在於工作負載做什麼，更在於你能否證明其運行環境。一個穩定的 kernel API 隨時間推移將為營運商提供單一參考點，而非各供應商專屬工具拼湊而成的雜牌組合。</p>
+<p>此項關聯性屬普遍性質，並非局限於任何單一市場——此處討論的管線屬全球性基礎設施，任何基於 Linux 的機群（包括雲端及金融科技部署所用者）最終都會繼承。</p>
+<h4>已準備就緒，尚未正式推出</h4>
+<p>這一點尤其值得注意。Merge window 的代碼在開發周期內落地，在 7.5 正式發布前不會到達用戶的穩定版本。即使在發布之後，該子系統仍處於早期階段：尚無完整的端到端證明流程（pipeline），硬件支持仍取決於所使用的具體 TEE 平台及固件，用戶空間工具及驗證策略亦會滯後於內核。</p>
+<p>正在考慮依賴證明的設計決策的讀者，應將 7.5 的 API 視為暫定版本，並觀察其在整個發布周期內如何趨於穩定，然後再據此構建。此處的價值在於循序積累——作為令日後更完整的證明流程成為可能的奠基工作，而非第一天就能改變任何事情的功能。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Attestation-Subsystem" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
