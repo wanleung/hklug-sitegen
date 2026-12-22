@@ -1,0 +1,36 @@
+Date: 2026-12-22 16:24:00
+Author: HKLUG Team
+Title: Poisoned PyMilvus Release Pipeline Pushes a Credential Stealer Straight Into PyPI
+Content:
+<p>Attackers have hijacked PyMilvus's own release pipeline to ship version 3.0.6 of the popular PyPI package with a credential stealer baked in — a compromise of the publishing machinery itself, rather than a lookalike package or a poisoned dependency, The Hacker News reported on 22 December.</p>
+<p>Six independent research teams — Aikido, Endor Labs, JFrog, SafeDep, Socket, and StepSecurity — published overlapping analyses of the malicious release, and all six reach the same conclusion: this was not a typosquat, and it did not arrive through a poisoned transitive dependency. The malware travelled through PyMilvus's own release machinery, meaning the package kept its legitimate name, its legitimate repository, and the trust that comes with both.</p>
+<h4>Why the vector matters more than the payload</h4>
+<p>The stealer that shipped in 3.0.6 was reportedly buggy — but that offers little comfort. A broken first attempt still proves the pipeline was controllable, and a corrected follow-up would require no new access to the project. For defenders, the implication is uncomfortable: controls that scan lockfiles, diff dependency trees, or block unverified packages largely miss this class of attack. The package a team already trusts, already verifies, and already approves is the carrier.</p>
+<p>That gap matters most for teams building on AI stacks. Milvus is a vector database that sits beneath production RAG pipelines and agent workloads, and PyMilvus is frequently pulled in transitively — meaning an organisation may never have deliberately chosen it, and may not notice when a version bumps. The credential surface reachable from a developer workstation or a build runner that installs PyMilvus includes cloud access keys, model-provider API tokens, container registry logins, and CI secrets.</p>
+<h4>What teams should do now</h4>
+<p>Remediation, as outlined in the reports cited by The Hacker News, is less about patching one package and more about pipeline hygiene:</p>
+<ul>
+<li><strong>Audit for 3.0.6.</strong> Search lockfiles, virtual environments, container layers, and CI caches across every environment. Transitive appearance means the version may be present where nobody expected it.</li>
+<li><strong>Rotate credentials.</strong> Treat every secret present on a machine or runner at the time of installation as compromised: cloud keys, model API tokens, registry credentials, and CI/CD tokens.</li>
+<li><strong>Pin and verify.</strong> Move to pinned versions with hash checking (<code>pip</code> hash-checking mode or an equivalent) so an unexpected republish cannot silently alter what gets installed.</li>
+<li><strong>Harden your own publishing path.</strong> Review release pipelines for OIDC-based short-lived tokens instead of long-lived secrets, protected environments for production publishes, and provenance attestations (such as Sigstore-style signing) so downstream consumers can verify where a package actually came from.</li>
+</ul>
+<p>Neither the research teams nor Zilliz, Milvus's commercial backer, has yet confirmed the availability of a patched PyMilvus release beyond 3.0.6, and full indicators of compromise are expected to surface as the six analyses converge. Developers working with AI infrastructure should treat those follow-ups as a trigger for a second audit pass rather than a one-time checklist item.</p>
+<p>The broader lesson is that supply-chain defence cannot stop at dependency review. When the trusted package is the attack vector, the controls that matter sit in how software is built and published — not only in what it declares it depends on.</p>
+<hr>
+<p>據 The Hacker News 12月22日報道，攻擊者劫持了 PyMilvus 自身的發佈流程，在這個熱門 PyPI 套件的 3.0.6 版本中植入憑證竊取程式——遭入侵的是發佈機制本身，而非仿冒套件或被污染的相依套件。</p>
+<p>六個獨立研究團隊——Aikido、Endor Labs、JFrog、SafeDep、Socket 及 StepSecurity——分別發表了針對這次惡意發佈的分析，結論一致：這不是搶註名稱的仿冒套件（typosquat），也不是透過被污染的傳遞相依套件（transitive dependency）引入的。惡意程式是透過 PyMilvus 自身的發佈機制傳播，意味著該套件保留了其合法名稱、合法儲存庫，以及兩者所帶來的信任。</p>
+<h4>為何攻擊向量比惡意負載更重要</h4>
+<p>隨 3.0.6 一同發佈的竊取程式據報存在缺陷——但這並不足以為安。首次嘗試失敗，仍然證明該流程可被操控；而修正後的後續版本則無需對項目取得任何新的存取權限。對防禦方而言，這個意涵令人不安：掃描 lockfile、比對相依樹或攔截未經驗證套件的管控措施，基本上無法涵蓋這類攻擊。載體正是團隊早已信任、早已驗證、早已批准的那個套件。</p>
+<p>這個漏洞對建立於 AI 技術堆疊的團隊尤其關鍵。Milvus 是一個向量數據庫，位於生產環境 RAG 流程及 agent 工作負載之下，而 PyMilvus 經常以傳遞方式被引入——意味著企業可能從未刻意選擇它，版本更新時也可能毫無察覺。從安裝 PyMilvus 的開發者工作站或 build runner 可觸及的憑證範圍包括：雲端存取金鑰、模型供應商 API token、container registry 登入憑證，以及 CI secrets。</p>
+<h4>團隊現時應採取的措施</h4>
+<p>根據 The Hacker News 引述的報告，補救措施與其說是修補單一套件，不如說是流程衛生（pipeline hygiene）：</p>
+<ul>
+<li><strong>排查 3.0.6。</strong> 在每個環境的 lockfile、virtual environment、container 層及 CI cache 中搜尋該版本。以傳遞方式出現，意味著版本可能存在於無人預期的位置。</li>
+<li><strong>輪換憑證。</strong> 將安裝發生時機器或 runner 上存在的所有 secret 視為已洩露：雲端金鑰、模型 API token、registry 憑證及 CI/CD token。</li>
+<li><strong>鎖定版本並驗證。</strong> 採用固定版本配合 hash 檢查（<code>pip</code> 的 hash-checking 模式或同等機制），使意外的重新發佈無法悄然改變實際安裝的內容。</li>
+<li><strong>強化自身的發佈路徑。</strong> 檢視 release pipeline 是否以基於 OIDC 的短期 token 取代長效 secret、為生產發佈設置 protected environment，以及加入 provenance 證明（如 Sigstore 式簽名），讓下游使用者能夠驗證套件的真實來源。</li>
+</ul>
+<p>研究團隊與 Milvus 的商業支持方 Zilliz 均尚未確認 3.0.6 之後已有修補版 PyMilvus 發佈，完整的入侵指標（indicators of compromise）預計會隨著六份分析逐漸匯聚而浮現。從事 AI 基礎設施的開發者應將這些後續報告視為進行第二輪審計的觸發點，而非一次性清單項目。</p>
+<p>更廣泛的教訓是，供應鏈防禦不能止步於相依審查。當受信任的套件本身成為攻擊向量時，關鍵的管控措施在於軟件如何建構與發佈——而不僅在於它聲稱依賴什麼。</p>
+<p><a href="https://thehackernews.com/2026/12/hackers-abuse-pymilvus-release-pipeline.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
