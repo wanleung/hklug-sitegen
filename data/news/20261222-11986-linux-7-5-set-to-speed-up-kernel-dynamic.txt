@@ -1,0 +1,18 @@
+Date: 2026-12-22 22:26:00
+Author: HKLUG Team
+Title: Linux 7.5 Set to Speed Up Kernel Dynamic Debug Toggling Many Times Over
+Content:
+<p>Linux's Dynamic Debug facility — the <code>dyndbg</code> mechanism developers use to switch kernel debug print statements on and off at run time — is on track to become many times faster in the upcoming Linux 7.5 release, according to Phoronix.</p>
+<p>The improvement targets the control path rather than the debug output itself. Dynamic Debug lets developers flip debug calls in specific kernel code without recompiling, a workflow familiar to anyone who has reached for the <code>debugfs</code> control file to trace a subsystem. As kernels grow, so does the number of debug call sites, and Phoronix reports that the machinery for toggling them had become a bottleneck on large configurations. Linux 7.5 reworks that path so enabling or disabling debug prints takes a fraction of the time it previously required.</p>
+<p>Phoronix did not publish a concrete figure for the speedup — the claim is expressed relatively, as "many times faster." The report ties the change to merge-window activity rather than benchmark results, so readers should treat the magnitude as provisional until independent testing lands.</p>
+<p>Importantly for script authors and tooling that write to the dyndbg interface, nothing so far suggests a break in compatibility. The control file and the query syntax used to target specific call sites are expected to remain unchanged; what changes is how quickly the kernel processes those requests.</p>
+<p>The beneficiaries are likely to be broad. Kernel contributors iterating on a subsystem with debug output enabled will feel the difference in tight edit-test loops; distro and QA teams running large configurations are the ones most exposed to control-path slowdown; and embedded engineers working with kernels that pack many debug sites into limited hardware stand to gain as well. There is also a structural rationale for the change: kernels and their debug call-site volume keep expanding, so a control path that scales poorly will only hurt more over time.</p>
+<p>As with any merge-window work, the change could still be revised before release. For now, the takeaway for systems developers is straightforward: Linux 7.5 should make run-time debug toggling markedly less painful, without forcing you to rewrite existing dyndbg scripts.</p>
+<hr>
+<p>據 Phoronix 報道，Linux 的 Dynamic Debug（動態除錯）功能——即開發者用來在執行時切換核心除錯列印語句的 <code>dyndbg</code> 機制——即將在 Linux 7.5 版本中提速數倍。</p>
+<p>是次改進針對的是控制路徑，而非除錯輸出本身。Dynamic Debug 讓開發者無需重新編譯，即可切換特定核心代碼中的除錯呼叫；任何曾利用 <code>debugfs</code> 控制檔追蹤子系統的開發者，對這種工作流程都不會陌生。隨著核心不斷擴大，除錯呼叫點的數目亦隨之增加，Phoronix 指出，在大型配置下，切換這些呼叫點的機制已成為瓶頸。Linux 7.5 重新設計了該路徑，令啟用或停用除錯列印所需時間大幅縮減，只需過往的一小部分。</p>
+<p>Phoronix 並未公布具體的提速數字——相關說法只以「快數倍」相對表述。該報導將此項改動歸因於 merge window（合併視窗）的開發活動，而非基準測試結果，因此讀者在獨立測試結果出爐前，宜視其幅度為暫定。</p>
+<p>對於向 dyndbg 介面寫入指令的腳本作者及工具而言，重要的是目前並無跡象顯示相容性會被破壞。控制檔以及用於指定特定呼叫點的查詢語法預計維持不變；改變的只是核心處理這些請求的速度。</p>
+<p>受惠者可能相當廣泛。在啟用除錯輸出的子系統上反覆迭代的核心貢獻者，會在緊湊的「編輯—測試」循環中明顯感受到差異；執行大型配置的發行版及 QA 團隊，則是最易受控制路徑減速影響的一群；而在有限硬件中塞入大量除錯點的嵌入式系統工程師，亦有望從中獲益。此項改動亦有結構上的理據：核心及其除錯呼叫點數量持續膨脹，擴展性差的控制路徑只會隨時間推移造成更大影響。</p>
+<p>一如任何 merge window 的工作，相關改動在正式發布前仍可能修訂。目前為止，對系統開發者而言結論相當明確：Linux 7.5 應會令執行時除錯切換的痛楚明顯減輕，同時無需重寫現有的 dyndbg 腳本。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Dynamic-Debug" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
