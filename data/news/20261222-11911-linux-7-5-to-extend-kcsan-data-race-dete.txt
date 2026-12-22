@@ -1,0 +1,34 @@
+Date: 2026-12-22 02:23:00
+Author: HKLUG Team
+Title: Linux 7.5 to Extend KCSAN Data-Race Detection Into Kernel Rust Code
+Content:
+<p>Rust's presence in the Linux kernel is about to gain a safety net that its C counterpart has long enjoyed: the Kernel Concurrency Sanitizer (KCSAN) is set to detect data races in kernel Rust code, according to Phoronix, which reported the upcoming change for Linux 7.5.</p>
+<p>KCSAN is the kernel's dynamic data-race detector, a watchpoint-based tool that instruments memory accesses and flags concurrent read/write pairs that violate the kernel's locking rules. Until now, that instrumentation has effectively been a C-only affair. The pending work extends it to Rust code compiled into the kernel — a move that may sound incremental, but closes a gap maintainers have repeatedly raised.</p>
+<p><strong>Why runtime checking still matters</strong></p>
+<p>The natural objection to this story is obvious: Rust is marketed on the premise that its ownership and borrowing rules, traits, and enforced synchronization primitives make data races a compile-time impossibility in safe code. If the compiler already forbids them, why run a sanitizer?</p>
+<p>The answer is that kernel Rust is not all safe code. Rust's safety guarantees hold only within the boundaries the type system can see. Inside <code>unsafe</code> blocks — where raw pointers are dereferenced, memory is managed by hand, or code crosses the foreign-function interface into the kernel's C core — those guarantees are the programmer's responsibility, not the compiler's. A race introduced in that territory compiles cleanly and ships silently, which is precisely the failure mode a sanitizer exists to catch.</p>
+<p>In other words, KCSAN is not a fix for a flaw in Rust, nor evidence that Rust is unsafe. It is a second line of defence: dynamic instrumentation complementing the static guarantees the borrow checker provides, rather than replacing them.</p>
+<p><strong>The real news: tooling parity</strong></p>
+<p>The more significant framing is one of parity. A recurring question in kernel Rust discussions has been whether Rust components receive the same suite of sanitizers, tracers, and debugging aids that C code takes for granted. With KCSAN support landing, the answer moves closer to yes — a step toward treating kernel Rust as a first-class citizen rather than a supported-but-exceptional case.</p>
+<p>That matters for adoption. Developers evaluating whether to write new kernel subsystems in Rust are as interested in the surrounding tooling as in the language itself. A language that ships with strong static guarantees but a thin dynamic-analysis ecosystem invites caution; closing that gap removes a practical objection.</p>
+<p><strong>Caveats worth noting</strong></p>
+<p>KCSAN is not a comprehensive guarantee. It is a sampling-based tool: it observes instrumented accesses during a particular run and will not surface every race, particularly those requiring timing or conditions a given test workload never exercises. It also adds instrumentation overhead to the kernel builds where it is enabled, which is why it remains a debugging and testing aid rather than a default production configuration.</p>
+<p>Nor does its arrival reduce the need for careful review of <code>unsafe</code> code. Static analysis and human scrutiny of unsafe blocks remain the primary protections; KCSAN adds observational coverage where those cannot reach.</p>
+<p>Linux 7.5 — the version number Phoronix attributes to this work — will carry the change forward. For the open-source community, the takeaway is straightforward: the Rust-in-kernel experiment is maturing into the same tooling standards the rest of the kernel already enjoys, and the language's safety story is being reinforced rather than contradicted by runtime checking.</p>
+<p><em>Source: Phoronix, "Linux 7.5 KCSAN To Help Detect Data Races In The Rust Kernel Code".</em></p>
+<hr>
+<p>據 Phoronix 報道，Rust 在 Linux 內核中的應用即將獲得一項其 C 語言對應版本長期以來已享有的安全保障：Kernel Concurrency Sanitizer（KCSAN）將會偵測內核 Rust 代碼中的數據競態（data race），該媒體報導了這項將在 Linux 7.5 推出的變更。</p>
+<p>KCSAN 是內核的動態數據競態偵測工具，以 watchpoint 為基礎，會為記憶體存取插入偵測代碼（instrumentation），並標記違反內核鎖定規則的並發讀寫配對。迄今為止，這種插樁實際上僅限於 C 語言。目前正在進行的工作將其擴展至編譯進內核的 Rust 代碼——此舉聽上去或許只是漸進式改進，但填補了內核維護者多次提出的缺口。</p>
+<p><strong>為何執行時檢查仍然重要</strong></p>
+<p>對此報導最自然的質疑顯而易見：Rust 的宣傳基於這樣一個前提——其所有權（ownership）與借用（borrowing）規則、trait，以及強制的同步原語，使數據競態在 safe code 中於編譯階段即不可能出現。既然編譯器已禁止數據競態，為何還要執行 sanitizer？</p>
+<p>答案是：內核 Rust 並非全部都是 safe code。Rust 的安全性保證僅在類型系統可見的範圍內成立。在 <code>unsafe</code> 區塊之內——即解引用原始指標（raw pointer）、手工管理記憶體，或代碼透過 foreign-function interface 跨入內核 C 核心之處——這些保證是程式員的責任，而非編譯器的責任。在該範圍內引入的競態可以順利編譯並悄然發佈，而這正是 sanitizer 存在的意義所在。</p>
+<p>換言之，KCSAN 並非針對 Rust 缺陷的補救，也不代表 Rust 不安全。它是第二道防線：以動態插樁補充 borrow checker 提供的靜態保證，而非取而代之。</p>
+<p><strong>真正的意義在於工具鏈對等</strong></p>
+<p>更具意義的角度是工具鏈的對等性。內核 Rust 討論中一個反覆出現的問題是：Rust 元件是否能獲得 C 代碼視為理所當然的全套 sanitizer、tracer 及偵錯輔助工具。隨著 KCSAN 支援正式加入，答案正趨向肯定——這是將內核 Rust 視為一等公民（first-class citizen），而非「受支援但屬例外」情況的一步。</p>
+<p>這對採用率至關重要。正在評估是否以 Rust 編寫新內核子系統的開發者，關注的不只是語言本身，還有周邊的工具生態。一種附帶強大靜態保證、但動態分析生態薄弱的語言，難免令人卻步；彌補此缺口便消除了一項實際阻力。</p>
+<p><strong>值得注意的限制</strong></p>
+<p>KCSAN 並非全面保證。它是一種基於取樣的工具：會觀察特定執行過程中已插樁的存取，但無法找出所有競態，尤其是那些需要特定時序、或涉及給定測試工作負載從未觸發的條件的競態。此外，它在啟用的內核建置中會增加插樁開銷，因此它仍屬偵錯與測試輔助工具，而非預設的生產設定。</p>
+<p>它的引入也不會降低審查 <code>unsafe</code> 代碼的必要性。靜態分析及對 unsafe 區塊的人工審核仍是首要防護手段；KCSAN 僅在這些手段無法觸及之處補充觀察覆蓋。</p>
+<p>Linux 7.5——Phoronix 為此項工作標註的版本號——將延續這一變更。對開源社群而言，結論十分直接：Rust 進入內核的實驗正逐漸成熟，接軌內核其餘部分早已享有的同一套工具標準；而執行時檢查強化了而非否定這門語言的安全性敘事。</p>
+<p><em>來源：Phoronix，"Linux 7.5 KCSAN To Help Detect Data Races In The Rust Kernel Code"。</em></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-KCSAN-Rust" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
