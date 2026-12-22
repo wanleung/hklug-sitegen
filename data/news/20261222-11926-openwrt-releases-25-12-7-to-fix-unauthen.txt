@@ -1,0 +1,52 @@
+Date: 2026-12-22 12:05:00
+Author: HKLUG Team
+Title: OpenWrt Releases 25.12.7 to Fix Unauthenticated Root Access Flaw in Default Web Server
+Content:
+<p>```</p>
+<p><strong>If you run OpenWrt, upgrade to 25.12.7 now.</strong> The project has shipped a maintenance release fixing a critical flaw that allows anyone able to reach a router's web interface to execute commands as root without authenticating — a hole the project describes as having existed for roughly 13 years.</p>
+<h4>What the flaw allows</h4>
+<p>The vulnerability sits in <strong>uhttpd</strong>, the lightweight web server that OpenWrt enables by default alongside <strong>LuCI</strong>, the browser-based management interface most users interact with. It is important to keep the two distinct: uhttpd is the server process handling requests, while LuCI is the application layered on top of it. The flaw is in the server, and it removes the login step entirely — any request that reaches uhttpd can be turned into root-level command execution.</p>
+<p>That combination — unauthenticated, root, and present in a default-on component — is what makes this advisory worth acting on rather than filing away.</p>
+<h4>Where the exposure actually lies</h4>
+<p>The headline risk is not over the public internet. OpenWrt's default firewall blocks external access to the web server, so an unpatched router sitting behind standard rules is not directly reachable by random scanners. That nuance matters: "remote" here means remote from the local network, not remote from anywhere.</p>
+<p>An attacker who is already inside your LAN can reach uhttpd. Guest Wi-Fi clients, a compromised IoT device, or malware on a family laptop all qualify. In a flat, poorly segmented home or small-office network, that is a meaningful path to full control of the router — and therefore of DNS, traffic inspection, and everything downstream of it.</p>
+<p>Port-forwarding rules that deliberately expose LuCI or uhttpd to the WAN deserve a second look for exactly this reason. Practical hardening steps include moving router management onto a dedicated management VLAN and auditing which services are listening and on which interfaces. If you never admin your router from the guest network, the firewall rules should reflect that.</p>
+<h4>Why the age of the bug matters</h4>
+<p>The project's own framing of the flaw as 13 years old points to a deployment problem more than a patching problem. OpenWrt devices are frequently flashed once and then left untouched for years. A defect this old in a component that ships enabled by default implies a very large installed base may never receive the fix — not because the patch is unavailable, but because nobody returns to the device.</p>
+<p>That makes this a story about inventory as much as software. If you are responsible for a fleet of access points, VPN gateways, or small-office routers running OpenWrt, version checking is the first task.</p>
+<h4>What to do next</h4>
+<ol>
+<li><strong>Check your version.</strong> LuCI's status page or an SSH <code>ubus call system board</code> will confirm it.</li>
+<li><strong>Upgrade to 25.12.7</strong> if you are on a branch that includes it.</li>
+<li><strong>Review firewall and port-forward rules</strong> for any exposure of the web interface beyond your management network.</li>
+<li><strong>Segment guests and IoT</strong> so a compromised client cannot reach router management services.</li>
+</ol>
+<p>Readers on older stable branches should confirm with the project whether equivalent fixes have landed there; the source material does not specify.</p>
+<h4>Relevance to Hong Kong networks</h4>
+<p>OpenWrt is a common sight in Hong Kong beyond the hobbyist bench: prosumer access points, small-office gateways, and home routers reflashed for better control. A root-level flaw in the management plane of those devices is worth ten minutes of version checking this week.</p>
+<p><strong>Source:</strong> <a href="https://thehackernews.com/2026/12/openwrt-patches-13-year-old-router-web.html">The Hacker News</a></p>
+<hr>
+<p>```</p>
+<p><strong>如果你正在使用 OpenWrt，請立即升級至 25.12.7。</strong> 該項目已發布維護版本，修補一個嚴重漏洞——任何能夠連接到路由器 Web 介面的人，均可在未經身份驗證的情況下以 root 權限執行指令。項目方表示，此漏洞已存在約 13 年。</p>
+<h4>漏洞可造成甚麼後果</h4>
+<p>漏洞位於 <strong>uhttpd</strong>，即 OpenWrt 預設啟用的輕量級 Web 伺服器，而 <strong>LuCI</strong>——大多數用戶實際使用的瀏覽器管理介面——則運行於其上。兩者必須加以區分：uhttpd 是處理請求的伺服器進程，而 LuCI 是疊加其上的應用程式。漏洞出現在伺服器本身，它完全繞過了登入步驟——任何到達 uhttpd 的請求，都可以被轉化為 root 層級的指令執行。</p>
+<p>未經驗證、具 root 權限、且存在於預設啟用的元件中——正是這三者結合，使此公告值得即時處理，而非僅存檔備查。</p>
+<h4>真正的風險範圍</h4>
+<p>標題所指的風險並非來自公開互聯網。OpenWrt 的預設防火牆已封鎖外部對 Web 伺服器的訪問，因此一部仍在標準規則保護下、尚未修補的路由器，並不能被隨意的掃描器直接觸及。這一點至關重要：此處的「遠端」是指可從本地網絡以外遠端連接，而非可從任何地方連接。</p>
+<p>已經進入你 LAN 內的攻擊者則可以接觸 uhttpd。訪客 Wi-Fi 客戶端、被入侵的 IoT 設備，或家庭筆記本電腦上的惡意軟件，均屬此列。在缺乏有效分段的扁平式家庭或小型辦公室網絡中，這是一條通往完全控制路由器的現實路徑——進而控制 DNS、流量檢測，以及其下游的一切。</p>
+<p>刻意將 LuCI 或 uhttpd 通過埠位轉發（port forwarding）暴露至 WAN 的規則，正因上述理由值得重新檢視。實務上的加固措施包括將路由器管理流量移至專用的管理 VLAN，並審計哪些服務正在監聽、監聽於哪個介面。如果你從不在訪客網絡管理路由器，防火牆規則就應當反映這一點。</p>
+<h4>漏洞存活 13 年為何重要</h4>
+<p>項目方自行將此漏洞定性為存在 13 年，這指向的是部署問題而非單純的補丁問題。OpenWrt 設備往往只刷寫一次便擱置多年。一個預設啟用元件中存在如此久遠的缺陷，意味著可能有極龐大的已安裝基數永遠不會收到修復——並非補丁不存在，而是無人再回到該設備。</p>
+<p>因此，這既是軟件故事，也是資產清點故事。如果你負責管理一批運行 OpenWrt 的 access point、VPN 閘道或小型辦公室路由器，版本檢查就是首要任務。</p>
+<h4>接下來應做的事</h4>
+<ol>
+<li><strong>檢查你的版本。</strong> LuCI 的狀態頁或透過 SSH 執行 <code>ubus call system board</code> 即可確認。</li>
+<li><strong>升級至 25.12.7</strong>，前提是你所在的版本分支包含此版本。</li>
+<li><strong>檢視防火牆及埠位轉發規則</strong>，確認 Web 介面沒有暴露至管理網絡以外。</li>
+<li><strong>分隔訪客及 IoT 設備</strong>，使已被入侵的客戶端無法接觸路由器管理服務。</li>
+</ol>
+<p>使用較舊穩定分支的讀者，應向項目方確認同等修復是否已回移至該分支；原始資料並未明確說明。</p>
+<h4>與香港網絡的關聯</h4>
+<p>在香港，OpenWrt 遠不止出現在業餘愛好者的工作台上：prosumer 級 access point、小型辦公室閘道，以及為了更佳控制而重新刷寫的家庭路由器，均可見其蹤影。這些設備管理面上的 root 層級漏洞，值得你本週花十分鐘檢查版本。</p>
+<p><strong>來源：</strong> <a href="https://thehackernews.com/2026/12/openwrt-patches-13-year-old-router-web.html">The Hacker News</a></p>
+<p><a href="https://thehackernews.com/2026/12/openwrt-patches-13-year-old-router-web.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
