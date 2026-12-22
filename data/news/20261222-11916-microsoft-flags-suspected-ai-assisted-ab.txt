@@ -1,0 +1,42 @@
+Date: 2026-12-22 08:04:00
+Author: HKLUG Team
+Title: Microsoft Flags Suspected AI-Assisted Abuse of Ivanti Service Principal Credentials in Entra ID
+Content:
+<p>Microsoft has disclosed a campaign it tracks as Storm-3429, in which attackers obtained and reused application credentials tied to Ivanti-related service principals created under Microsoft Entra ID tenants. The company said the activity has been observed since mid-December and is <strong>suspected</strong> to have involved AI assistance — a qualifier Microsoft has attached to the AI link, which remains unconfirmed.</p>
+<p>According to The Hacker News, which reported the disclosure on 22 December, the operation centered on unauthorized access to and use of application credentials configured to access resources inside Entra ID tenants. Nothing in the disclosed details points to a specific Ivanti CVE — the emphasis is on abuse of legitimate identity objects rather than an exploited product flaw.</p>
+<p><strong>How the attack works</strong></p>
+<p>In Entra ID, service principals are the identity representation of applications — including integrations that connect to Ivanti appliances or other enterprise tooling. When such an integration is created, it is granted credentials (client secrets or certificates) that let it authenticate and act, sometimes with delegated permissions to read or write data.</p>
+<p>Attackers who obtain those credentials can impersonate the application itself. Because the activity flows through a trusted service principal rather than a user account, it can be harder to distinguish from routine machine-to-machine traffic. Compromised application credentials also outlive ordinary remediation: rotating a user password does nothing for a stolen client secret or certificate, and the permissions attached to the principal persist until an administrator reviews them.</p>
+<p><strong>Why it matters</strong></p>
+<p>The campaign is best read as identity-layer abuse rather than a classic appliance exploit. Organizations that have patched their Ivanti systems may still be exposed if integration credentials created under their Entra ID tenant were left with broad permissions, long-lived secrets, or stale consent grants. For any enterprise — including Hong Kong organizations running Ivanti appliances alongside Entra ID integrations — the practical lesson is generic: the perimeter is no longer only the appliance.</p>
+<p><strong>The AI caveat</strong></p>
+<p>Microsoft's framing matters. The company described AI involvement as suspected, not established. If confirmed at scale, AI assistance would plausibly lower the cost of enumerating tenants, crafting consent-based access paths, and operating across many targets in parallel — a defender-side signal to expect volume and speed rather than a single bespoke intrusion. Treat the attribution as provisional until Microsoft publishes firmer evidence.</p>
+<p><strong>Defender checklist</strong></p>
+<ul>
+<li>Inventory every service principal and OAuth/consent grant in your Entra ID tenant; remove integrations that are no longer in use.</li>
+<li>Review application credentials for Ivanti-related integrations specifically: rotate client secrets and certificates where exposure is plausible, and shorten their lifetimes.</li>
+<li>Audit permissions granted to service principals; replace broad scopes with least-privilege roles.</li>
+<li>Monitor Entra ID sign-in and audit logs for anomalous use of application credentials — unusual hours, unexpected geographies, or access patterns inconsistent with the integration's normal job.</li>
+<li>Keep Ivanti appliance patching current as baseline hygiene, while recognizing that patching alone does not address credential abuse.</li>
+</ul>
+<p>Microsoft's full advisory and The Hacker News' coverage of the Storm-3429 disclosure provide the primary references for this story. Until the suspected AI link is confirmed, defenders should plan for a campaign that is sustained and automated in practice, whatever its tooling turns out to be.</p>
+<hr>
+<p>Microsoft 披露了一項代號為 Storm-3429 的攻擊活動，攻擊者在活動中取得並重用與 Microsoft Entra ID 租戶下建立的 Ivanti 相關 service principal（服務主體）所關聯的應用程式憑證。該公司表示，此活動自 12 月中旬起已被觀察到，並<strong>懷疑</strong>涉及 AI 協助——這正是 Microsoft 為這項尚未證實的 AI 關聯所附加的限定用語。</p>
+<p>據 The Hacker News 於 12 月 22 日報道此次披露，該行動的核心是未經授權存取及使用配置用於存取 Entra ID 租戶內資源的應用程式憑證。已披露的詳情中並無任何內容指向特定的 Ivanti CVE，重點在於濫用合法的身分物件（identity objects），而非利用產品漏洞。</p>
+<p><strong>攻擊如何運作</strong></p>
+<p>在 Entra ID 中，service principal 是應用程式的身分代表——包括連接至 Ivanti 設備或其他企業工具的整合項。此類整合建立時會獲發憑證（client secret 或憑證書 certificates），使其能夠進行身分驗證及執行操作，有時更會獲授予委派權限以讀取或寫入資料。</p>
+<p>取得這些憑證的攻擊者可以冒充應用程式本身。由於此活動透過受信任的 service principal 而非用戶帳戶流動，因此更難以與日常的機器對機器（machine-to-machine）流量區分。被入侵的應用程式憑證亦比一般補救措施更持久：輪換用戶密碼對被竊取的 client secret 或憑證書毫無作用，而附加於該主體的權限會一直存在，直至管理員重新檢視為止。</p>
+<p><strong>為何重要</strong></p>
+<p>此活動最恰當的解讀是身分層面的濫用，而非傳統的設備漏洞利用。已為 Ivanti 系統安裝補丁的機構，若其 Entra ID 租戶下建立的整合憑證仍保留廣泛權限、長期有效的 client secret，或已失效的 consent 授予，仍可能面臨暴露風險。對任何企業而言——包括同時運行 Ivanti 設備及 Entra ID 整合的香港機構——實際教訓是普遍適用的：邊界防線已不再只是設備本身。</p>
+<p><strong>AI 的限定說明</strong></p>
+<p>Microsoft 的措辭至關重要。該公司形容 AI 參與是「懷疑」而非「已確認」。若在大規模層面獲得證實，AI 協助很可能會降低以下工作的成本：枚舉租戶、建構基於 consent 的存取途徑，以及同時在多個目標上展開行動——這對防禦方而言是一個信號，應預期攻擊會以數量與速度取勝，而非單一的度身訂造式入侵。在 Microsoft 公布更確鑿的證據之前，應將此歸因視為暫定結論。</p>
+<p><strong>防禦者清單</strong></p>
+<ul>
+<li>盤點 Entra ID 租戶內的每一個 service principal 及 OAuth/consent 授予；移除不再使用的整合項。</li>
+<li>尤其檢視 Ivanti 相關整合的應用程式憑證：在存在暴露可能之處輪換 client secret 及憑證書，並縮短其有效期。</li>
+<li>審計授予 service principal 的權限；以最小權限（least-privilege）角色取代廣泛範圍。</li>
+<li>監察 Entra ID 登入及審計日誌中有關應用程式憑證的異常使用——非一般時段、意外的地理位置，或與該整合正常職責不符的存取模式。</li>
+<li>持續為 Ivanti 設備安裝補丁作為基本防護，同時須明白僅靠補丁並不能解決憑證濫用問題。</li>
+</ul>
+<p>Microsoft 的完整安全公告及 The Hacker News 對 Storm-3429 披露的報道，提供了本文的主要參考資料。在該懷疑的 AI 關聯獲得證實之前，防禦方應按實際上持續且自動化的攻擊活動來制定應對計劃，無論其最終採用的工具為何。</p>
+<p><a href="https://thehackernews.com/2026/12/microsoft-links-ivanti-credential-abuse.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
