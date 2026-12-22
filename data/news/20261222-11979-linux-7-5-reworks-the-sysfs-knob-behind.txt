@@ -1,0 +1,54 @@
+Date: 2026-12-22 22:36:00
+Author: HKLUG Team
+Title: Linux 7.5 Reworks the Sysfs Knob Behind Laptop Fan Noise, Heat and Battery Life
+Content:
+<p>The single sysfs file Linux laptop users have long written to in order to trade fan noise, palm-rest heat and battery life for raw performance is being reworked in the 7.5 kernel cycle, according to a Phoronix report dated 22 December.</p>
+<h4>What the interface actually does</h4>
+<p>For several years the kernel has exposed the ACPI Platform Profile interface on capable laptops and desktops, letting the operating system and user-space move between firmware-managed power, thermal, and fan operating modes — trading off lowest energy use, cool or quiet operation, balanced behaviour, and maximum raw performance depending on the hardware.</p>
+<p>It is exposed through sysfs as a raw, root-level knob: broadly readable by any user, writable only by root. On most machines you will find it at <code>/sys/firmware/acpi/platform_profile</code>, with the acceptable values listed in the adjacent <code>platform_profile_choices</code> file. What makes the interface distinctive is its immediacy — a single write produces an audible, thermal result without waiting on any negotiation.</p>
+<h4>Why the rework matters</h4>
+<p>That immediacy cuts both ways. Because one write produces one visible result, the interface's shortcomings are equally easy to notice. Linux laptop users have reported profiles that do not survive suspend and resume, and situations where firmware appears to override what user-space requested, leaving the machine quieter or louder, cooler or warmer, than intended.</p>
+<p>A 7.5 overhaul matters because this one file sits underneath much of what people actually experience on a laptop: how loud it gets under load, how hot the palm rest becomes, how long the battery lasts, and whether sustained performance is available when it counts. The changes are still working their way through the kernel tree, and the semantics of individual profiles may shift — readers should treat existing value-to-behaviour assumptions as provisional until the rework settles.</p>
+<p>The most actionable warning is for anything that hard-codes assumptions about <code>/sys/firmware/acpi/platform_profile</code>: tuning utilities, vendor control panels, distribution power daemons and custom scripts should all be re-tested against 7.5 once it arrives. A reworked handler is exactly the kind of change that quietly breaks a script which has worked for years.</p>
+<h4>When it reaches your machine</h4>
+<p>Linux 7.5 is not yet in stable distribution kernels. The changes are expected to land with the 7.5 release itself and reach Fedora, Ubuntu, Arch, and other packaged kernels only after the usual upstream-to-stable cycle — which for many readers is months away, not days. Until then, day-to-day behaviour on installed systems is unchanged.</p>
+<p>For the full account of what the overhaul covers, see <a href="https://www.phoronix.com/news/Linux-7.5-Platform-Profile">the Phoronix report</a> and follow the linked kernel commits.</p>
+<hr />
+<h5>Sidebar: Check your current platform profile</h5>
+<pre><code class="language-bash"># What mode is the machine in now? (readable by any user)
+cat /sys/firmware/acpi/platform_profile
+
+# What modes does this hardware accept?
+cat /sys/firmware/acpi/platform_profile_choices
+</code></pre>
+<p>Typical choices include values such as <code>low-power</code>, <code>balanced</code>, and <code>performance</code>; some firmware also offers a <code>quiet</code> option, and the available set varies by machine.</p>
+<p>To switch (requires root):</p>
+<pre><code class="language-bash">sudo sh -c 'echo performance &gt; /sys/firmware/acpi/platform_profile'
+</code></pre>
+<p>Check <code>dmesg</code> and your firmware documentation if a write is rejected — not every laptop exposes every mode, and some firmware ignores the request.</p>
+<hr>
+<p>Linux 筆記本用戶一直用來在風扇噪音、掌托熱力與電池續航之間換取極致性能的單一 sysfs 檔案，即將在 7.5 kernel 週期中被改寫——Phoronix 在 12 月 22 日的報道如是說。</p>
+<h4>這個介面實際上有何作用</h4>
+<p>多年以來，kernel 一直為具備條件的筆記本及桌上型電腦提供 ACPI Platform Profile 介面，讓作業系統及 user-space 在韌體管理的電源、熱力及風扇運作模式之間切換——按硬件而定，在耗電最低、涼快或安靜運作、均衡表現及極致性能之間作出取捨。</p>
+<p>它透過 sysfs 以一個原始的 root 層級開關形式提供：廣泛供任何用戶讀取，但只有 root 可寫入。多數機器上你會在 <code>/sys/firmware/acpi/platform_profile</code> 找到它，可接受的值則列於相鄰的 <code>platform_profile_choices</code> 檔案。這個介面的特色在於其即時性——寫入一次，不經任何協商，立即產生可聽見的聲音及溫度變化。</p>
+<h4>為何改寫如此重要</h4>
+<p>即時性是一把雙刃劍。正因為一次寫入就產生一次可見結果，介面的缺陷同樣容易察覺。已有 Linux 筆記本用戶回報，某些 profile 在休眠與喚醒後會消失，以及韌體似乎覆蓋 user-space 請求的情況——機器變得比預期更吵或更安靜、更熱或更涼。</p>
+<p>7.5 的改寫之所以重要，是因為這個單一檔案支撐著用戶在筆記本上真正在乎的許多體驗：高負載時有多吵、掌托有多熱、電池能撐多久，以及關鍵時刻能否維持持續性能。相關改動仍在 kernel tree 中推進，各 profile 的語義可能轉變——讀者應把既有的「值對應行為」視為暫時性，直到改寫塵埃落定。</p>
+<p>最實用的警告是：任何硬編碼假設 <code>/sys/firmware/acpi/platform_profile</code> 行為的工具——調校工具、廠商控制面板、發行版電源常駐程式（daemon），以及自訂 script——都應在 7.5 到來後重新測試。被改寫的 handler 正是那種會令運作多年的 script 悄悄失效的變更。</p>
+<h4>何時會到達你的電腦</h4>
+<p>Linux 7.5 尚未進入穩定發行版 kernel。改動預計隨 7.5 正式版本落地，之後才會經由慣常的 upstream-to-stable 週期抵達 Fedora、Ubuntu、Arch 等套件化 kernel——對許多讀者而言那是數月之後，不是數天之內。在那之前，已安裝系統的日常行為維持不變。</p>
+<p>關於此次改寫的完整範圍，請參閱 <a href="https://www.phoronix.com/news/Linux-7.5-Platform-Profile">Phoronix 報道</a>及其中連結的 kernel commits。</p>
+<hr />
+<h5>側欄：查看你目前的 platform profile</h5>
+<pre><code class="language-bash"># 機器目前處於甚麼模式？（任何用戶均可讀取）
+cat /sys/firmware/acpi/platform_profile
+
+# 這硬件接受哪些模式？
+cat /sys/firmware/acpi/platform_profile_choices
+</code></pre>
+<p>常見選項包括 <code>low-power</code>、<code>balanced</code> 與 <code>performance</code> 等值；部分韌體亦提供 <code>quiet</code> 選項，可選集合因機器而異。</p>
+<p>切換模式（需要 root）：</p>
+<pre><code class="language-bash">sudo sh -c 'echo performance &gt; /sys/firmware/acpi/platform_profile'
+</code></pre>
+<p>若寫入被拒絕，請檢查 <code>dmesg</code> 與韌體文件——並非每部筆記本都提供所有模式，部分韌體會忽略請求。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Platform-Profile" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
