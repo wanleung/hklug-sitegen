@@ -1,0 +1,44 @@
+Date: 2026-12-22 20:03:00
+Author: HKLUG Team
+Title: Demon Cookies Kit Strips Microsoft 365 Session Tokens, MFA and All
+Content:
+<p>Security researchers have disclosed a previously unreported adversary-in-the-middle (AitM) phishing kit, dubbed <strong>Demon Cookies</strong>, that captures live Microsoft 365 session tokens and defeats multi-factor authentication at the point of login.</p>
+<p>The discovery comes from threat intelligence firm ZeroBEC, which identified an active phishing campaign on 11 December 2026 using a fraudulent Adobe Sign request as its lure.</p>
+<h4>How the kit works</h4>
+<p>Unlike credential-harvesting pages that simply copy usernames and passwords, AitM kits act as a transparent relay between the victim and the genuine identity provider. The attacker proxies the real login flow, captures the session cookie issued after successful authentication — including the MFA prompt — and replays it from their own machine.</p>
+<p>The result is that MFA, widely treated as the primary defence against account takeover, never gets a chance to matter. The attacker never needs the second factor; they inherit the authenticated session itself. For Microsoft 365 tenants, where a valid session token grants access to mail, files, Teams and connected SaaS applications, the impact of a single stolen cookie can be substantial.</p>
+<p>The Adobe Sign branding in the December 11 campaign is best treated as incidental rather than meaningful: lures rotate constantly, and the underlying mechanism does not depend on which brand is imitated this week.</p>
+<h4>Why this matters for enterprise defenders</h4>
+<p>Adversary-in-the-middle phishing is not new — coverage of Evilginx and its derivatives established the pattern years ago. The significance of Demon Cookies lies in its arrival as a fresh, actively used kit in a landscape where many organisations still assume MFA alone closes the door.</p>
+<p>That assumption is now demonstrably wrong for phishing that bypasses the interactive login entirely. Defenders should evaluate their Microsoft 365 posture at the session layer, not just the credential layer.</p>
+<h4>Hardening checklist</h4>
+<ol>
+<li><strong>Bind sessions to device and location signals.</strong> Use conditional access policies that tie session validity to managed devices, compliant hardware, or expected network context, so a replayed cookie from an unfamiliar endpoint is rejected.</li>
+<li><strong>Shorten session lifetimes</strong> and require re-authentication for sensitive actions such as mailbox-rule creation, admin role changes or OAuth consent grants.</li>
+<li><strong>Deploy phishing-resistant MFA.</strong> FIDO2/WebAuthn passkeys are the single most effective structural mitigation here: because authentication is cryptographically bound to the origin, an AitM relay cannot substitute the legitimate domain and the attack fails at the protocol level rather than relying on user vigilance.</li>
+<li><strong>Monitor for impossible or anomalous travel</strong> — simultaneous sessions from geographically inconsistent locations are a classic signal of token replay.</li>
+<li><strong>Watch for follow-on behaviour:</strong> unexpected inbox-forwarding rules, new delegated access, unfamiliar consent grants to third-party apps, or MFA method changes.</li>
+</ol>
+<p>Administrators should not wait for published indicators of compromise before acting; session-level controls are enforceable today through existing Microsoft 365 conditional access tooling.</p>
+<p>For IT teams in Hong Kong and elsewhere running Microsoft 365 as standard infrastructure, the practical takeaway is straightforward: treat MFA as necessary but insufficient, and verify that your tenant's session controls would actually stop a replayed token from a device you have never seen.</p>
+<hr>
+<p>安全研究人員披露一款此前未見於公開報導的敵對中間人（Adversary-in-the-Middle，AitM）釣魚工具包，代號 <strong>Demon Cookies</strong>，它能擷取有效的 Microsoft 365 工作階段權杖，令多重驗證（MFA）在登入一刻形同虛設。</p>
+<p>該發現來自威脅情報公司 ZeroBEC，識別出一場於 2026 年 12 月 11 日發起的活躍釣魚攻擊活動，以偽冒 Adobe Sign 的要求作為誘餌。</p>
+<h4>工具包運作原理</h4>
+<p>與單純抄錄用戶名稱與密碼的憑證收割頁面不同，AitM 工具包在受害者與真正的身份提供者之間充當透明中繼站。攻擊者代理真實的登入流程，擷取驗證成功後簽發的工作階段 Cookie（包括 MFA 提示環節），再從自己的機器上重放。</p>
+<p>結果是，MFA——被普遍視為防範帳戶接管的首要防線——根本沒有機會發揮作用。攻擊者不需要第二個因素；他們直接繼承了已驗證的工作階段本身。對 Microsoft 365 租戶而言，一枚有效的工作階段權杖即可取用郵件、檔案、Teams 及已連接的 SaaS 應用程式，單一被竊 Cookie 所造成的影響可相當可觀。</p>
+<p>12 月 11 日活動中的 Adobe Sign 品牌應視為隨機而非別有用心：誘餌不斷輪換，底層機制並不取決於當週模仿哪個品牌。</p>
+<h4>為何企業防禦者須重視</h4>
+<p>敵對中間人釣魚並非新事物——多年前對 Evilginx 及其衍生工具的報道已確立此模式。Demon Cookies 的意義，在於它作為一個新近推出且正被實際運用的工具包登場，而許多機構仍然假設單靠 MFA 就能關上大門。</p>
+<p>對於完全繞過互動式登入的釣魚攻擊，這個假設已明顯不成立。防禦者應在工作階段層面——而不只是憑證層面——評估自身的 Microsoft 365 防護態勢。</p>
+<h4>加固檢查清單</h4>
+<ol>
+<li><strong>將工作階段綁定至裝置與位置信號。</strong> 使用條件式存取原則，把工作階段有效期繫結至受管裝置、合規硬件或預期的網絡環境，使來自陌生端點的重放 Cookie 被拒絕。</li>
+<li><strong>縮短工作階段有效期</strong>，並對建立信箱規則、變更管理員角色或授予 OAuth 同意等敏感操作要求重新驗證。</li>
+<li><strong>部署抗釣魚的 MFA。</strong> FIDO2/WebAuthn 通行密匙是最有效的結構性緩解措施：驗證以密碼學方式綁定至來源網域，AitM 中繼無法替換合法網域，攻擊會在協議層面直接失敗，而非依賴用戶警覺性。</li>
+<li><strong>監測不可能旅行或異常移動</strong>——來自地理上互相矛盾位置的同時工作階段，是權杖重放的典型信號。</li>
+<li><strong>留意後續行為：</strong>突如其來的收件匣轉寄規則、新增的委派存取權、第三方應用程式取得陌生的同意授權，或 MFA 驗證方式遭到變更。</li>
+</ol>
+<p>管理員不應等待公開的入侵指標（IoC）才行動；工作階段層面的控制如今即可透過現有的 Microsoft 365 條件式存取工具落實。</p>
+<p>對香港及其他地區將 Microsoft 365 規為標準基礎設施的 IT 團隊而言，實際結論直截了當：視 MFA 為必要但不充分，並確認租戶的工作階段控制真的能攔截來自你從未見過裝置的重放權杖。</p>
+<p><a href="https://thehackernews.com/2026/12/new-demon-cookies-phishing-kit-enables.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
