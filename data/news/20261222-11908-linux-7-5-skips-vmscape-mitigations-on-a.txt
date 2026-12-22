@@ -1,0 +1,40 @@
+Date: 2026-12-22 02:23:00
+Author: HKLUG Team
+Title: Linux 7.5 Skips VMScape Mitigations on AMD Zen 6 After Patch Confirms Non-Impact
+Content:
+<p>Linux 7.5 has merged a change confirming that AMD's new Zen 6 processors are not affected by the VMScape speculative-execution vulnerability, meaning the kernel will no longer apply mitigation overhead to those chips. The patch landed during the 7.5 merge window, according to Phoronix, which reported the merge on 22 December.</p>
+<p>The practical upshot for operators is straightforward: when Linux 7.5 ships, Zen 6-based Ryzen and EPYC systems will run without a mitigation layer that would otherwise cost performance while providing no actual protection — and no configuration change will be required to get that result.</p>
+<h4>What the patch does</h4>
+<p>VMScape mitigations exist to blunt a speculative-execution attack class affecting earlier AMD silicon. On affected processors, the kernel's mitigations impose measurable overhead on workloads, particularly in virtualised and high-throughput environments. The newly merged patch establishes that Zen 6 falls outside the affected range, so the kernel's mitigation machinery no longer activates those countermeasures on the new parts.</p>
+<p>That is the essence of the change: rather than letting every Zen 6 deployment carry an unnecessary tax, the kernel now recognises the new generation as unaffected and skips the work entirely.</p>
+<h4>Why it matters</h4>
+<p>For datacentre and infrastructure teams running AMD EPYC, this is a small but real performance recovery at a layer that is pure overhead on unaffected silicon. VMScape mitigations do not improve security on hardware that was never vulnerable — they only burn cycles. Removing them closes some of the gap between Zen 6's theoretical throughput and what workloads actually see in production, which is a useful datapoint for capacity planning and procurement conversations where headline benchmark numbers can otherwise be eroded by mitigation overhead.</p>
+<p>The story also illustrates a broader shift in how the kernel handles CPU security defences. Mitigation logic has historically leaned on broad, family-level checks — conservative assumptions applied across whole processor lines. Linux is increasingly moving toward model- and stepping-level precision, deciding at finer granularity which chips actually need which countermeasures. That is a double-edged development. On the upside, unaffected systems get faster without anyone having to disable protections by hand. On the downside, a machine that is misclassified could silently run without a mitigation it genuinely needs, so the accuracy of that identification logic becomes part of the security story.</p>
+<p>For older AMD parts and for Intel systems, nothing changes with this patch: existing mitigations stay in place where they are warranted.</p>
+<h4>Practical takeaways</h4>
+<ul>
+<li><strong>Zen 6 users:</strong> expect the VMScape mitigation overhead to disappear once 7.5 lands — no kernel parameters or config edits needed.</li>
+<li><strong>Pre-Zen 6 AMD and Intel operators:</strong> no change in behaviour; protections remain as configured.</li>
+<li><strong>Buyers and capacity planners:</strong> a fresh data point on Zen 6 real-world efficiency, since one known source of background overhead is now gone at the kernel level.</li>
+</ul>
+<p>The change is a reminder that security mitigations are a cost as well as a safeguard, and that the health of a platform's defence-in-depth depends on keeping those costs aligned with actual risk.</p>
+<p><em>Source: Phoronix, <a href="https://www.phoronix.com/news/Linux-7.5-No-Zen-6-VMScape">Linux 7.5 Merges Change To Confirm AMD Zen 6 CPUs Not Affected By VMScape</a>.</em></p>
+<hr>
+<p>Linux 7.5 已合入一項變更，確認 AMD 新一代 Zen 6 處理器不受 VMScape 推測執行漏洞影響，意味著內核將不再為這些晶片施加緩解措施的額外負擔。據 Phoronix 報導，該補丁在 7.5 合併窗口期間進入，相關合併消息於 12 月 22 日刊出。</p>
+<p>對系統管理者而言，實際效果相當直接：Linux 7.5 發布後，基於 Zen 6 的 Ryzen 及 EPYC 系統將在沒有多餘緩解層的情況下運行——該層面既會拖累效能，又不能提供任何實際保護——而且毋須修改任何配置即可獲得此結果。</p>
+<h4>補丁的作用</h4>
+<p>VMScape 緩解措施的設立，是為了削弱一類影響舊款 AMD 晶片的推測執行攻擊。在受影響的處理器上，內核的緩解機制會對工作負載施加可量化的效能損耗，在虛擬化及高吞吐量環境中尤為明顯。新合入的補丁確認 Zen 6 不在受影響範圍之內，因此內核的緩解機制不再對新一代晶片啟動這些對策。</p>
+<p>這正是該變更的核心：與其讓每一套 Zen 6 部署都背負不必要的效能稅項，內核現在會將新一代識別為不受影響，並完全跳過相關處理。</p>
+<h4>為何重要</h4>
+<p>對於運行 AMD EPYC 的數據中心及基礎設施團隊來說，這是層層疊加的純粹效能損耗中一次雖小但實在的效能回升——該層面對不受影響的晶片而言毫無作用。VMScape 緩解措施不會提升從未存在漏洞的硬件的安全性，只會白白消耗運算週期。移除這些措施，可收窄 Zen 6 理論吞吐量與實際生產環境中工作負載表現之間的部分差距，對於容量規劃及採購談判而言是有用的數據點——在這些場景下，標稱基準測試數字往往會被緩解措施的效能開銷所侵蝕。</p>
+<p>這件事亦反映出內核處理 CPU 安全防禦方式的一個更廣泛轉變。緩解邏輯歷來傾向依賴寬泛的、處理器家族層級的檢查——即對整個處理器系列套用保守假設。Linux 正日益轉向型號及 stepping 層級的精細度，以更細粒度判斷哪些晶片真正需要哪些對策。這是一項有利有弊的發展。好的一面是，不受影響的系統無需任何人手動關閉防護即可提速；壞的一面是，被錯誤分類的機器可能在毫無察覺的情況下，欠缺其確實需要的緩解措施，因此該識別邏輯的準確性本身也成為安全議題的一部分。</p>
+<p>對於舊款 AMD 晶片及 Intel 系統，此補丁不帶來任何改變：現有緩解措施在有需要的地方維持不變。</p>
+<h4>實用要點</h4>
+<ul>
+<li><strong>Zen 6 用戶：</strong> 7.5 推出後，VMScape 緩解措施的效能開銷預料會消失——毋須調整任何內核參數或配置檔案。</li>
+<li><strong>Zen 6 之前的 AMD 及 Intel 系統管理者：</strong> 運作行為沒有變化；防護維持既有配置。</li>
+<li><strong>採購方及容量規劃人員：</strong> 關於 Zen 6 真實能效的新數據點——一個已知的背景效能開銷來源現已在內核層面被移除。</li>
+</ul>
+<p>這項變更提醒我們，安全緩解措施既是一項保障，也是一項成本；平台縱深防禦的健康程度，取決於能否讓這些成本與實際風險保持一致。</p>
+<p><em>資料來源：Phoronix，<a href="https://www.phoronix.com/news/Linux-7.5-No-Zen-6-VMScape">Linux 7.5 Merges Change To Confirm AMD Zen 6 CPUs Not Affected By VMScape</a>。</em></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-No-Zen-6-VMScape" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
