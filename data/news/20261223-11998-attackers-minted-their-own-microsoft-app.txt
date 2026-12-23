@@ -1,0 +1,52 @@
+Date: 2026-12-23 10:03:00
+Author: HKLUG Team
+Title: Attackers Minted Their Own Microsoft App Secrets in Ivanti Breach — and Rotation Wasn't Enough
+Content:
+<h3>Attackers Minted Their Own Microsoft App Secrets in Ivanti Breach — and Rotation Wasn't Enough</h3>
+<p>Rotating the stolen credentials was not enough to lock intruders out. Microsoft disclosed that attackers who reached customers' Microsoft environments using credentials stolen from Ivanti's cloud service desk went on to register client secrets of their own — the credentials apps use to authenticate — for other applications inside those tenants, then used those attacker-created secrets to sign in, according to a report from The Hacker News.</p>
+<p>That is the core lesson of the incident: an eviction plan built only around the credential that was originally compromised can leave a second door wide open. The stolen secret was the entry point, not the persistence mechanism. Once the intruders had a foothold in the Entra ID tenant, they minted their own long-lived secrets under applications they controlled — assets that look entirely legitimate in the directory and are untouched by any rotation of the original Ivanti-related credential.</p>
+<p>Microsoft's investigation hinged on correlation rather than the credential itself. The company matched key IDs recorded during later successful sign-ins against the client secrets present in the directory, tying the sessions back to secrets the attackers had created after gaining access. The detection signal, in other words, was lifecycle: which secrets appeared in the tenant, when, and which of them were subsequently used to authenticate.</p>
+<p>For administrators, that reframes part of the incident-response checklist. Auditing what an attacker <em>stole</em> is standard practice; this case shows that auditing what an attacker <em>added</em> matters just as much, and that the two audits can produce completely different answers.</p>
+<h4>What Microsoft 365 administrators should check</h4>
+<p>The general guidance below applies to any tenant that may have been exposed to a compromised third-party service desk or integration, including organisations running Ivanti cloud service desk alongside their identity infrastructure, wherever they are based:</p>
+<ol>
+<li>
+<p><strong>Review app registrations you didn't create.</strong> In the Microsoft Entra admin center (entra.microsoft.com), go to <strong>Identity → Applications → App registrations</strong> and look for entries with recent creation dates, unfamiliar display names, or owners you don't recognise. Note any <strong>client secret</strong> added under <strong>Certificates &amp; secrets</strong> with an expiry far in the future.</p>
+</li>
+<li>
+<p><strong>Check enterprise applications and audit logs for unauthorised changes.</strong> In <strong>Identity → Enterprise applications</strong>, filter by recently created or added items and review which accounts or groups have gained access. Then, under <strong>Identity → Monitoring → Audit logs</strong>, look for application and service principal additions, credential updates, and consent grants performed outside change windows.</p>
+</li>
+<li>
+<p><strong>Correlate sign-in telemetry with secret creation.</strong> In <strong>Identity → Monitoring → Sign-in logs</strong>, inspect successful sign-ins made with certificate or secret credentials. Match the key IDs and credential details against the creation dates of the corresponding client secrets — a secret created shortly before a session from an unusual location or IP range warrants immediate attention.</p>
+</li>
+<li>
+<p><strong>Rotate beyond the originally compromised credential.</strong> Delete attacker-created client secrets and certificates, remove unauthorised app registrations and service principals, and only then rotate legitimate integration credentials.</p>
+</li>
+</ol>
+<p>The incident is a reminder that in cloud identity environments, the directory itself is the adversary's staging ground. Rotation remains necessary, but it is not sufficient — the audit has to cover what was added, not only what was taken.</p>
+<p>Source: <a href="https://thehackernews.com/2026/12/hackers-behind-ivanti-breach-signed-in.html">The Hacker News</a></p>
+<hr>
+<h3>攻擊者在 Ivanti 漏洞事件中自行鑄造 Microsoft 應用程式密碼 — 單靠輪換並不足夠</h3>
+<p>根據 The Hacker News 報道，Microsoft 披露，攻擊者利用從 Ivanti 雲端服務台竊取的憑證進入客戶的 Microsoft 環境後，接著在這些租戶內為其他應用程式自行註冊用戶端密碼（client secrets）— 即應用程式用作身份驗證的憑證 — 再使用這些由攻擊者自行建立的密碼登入。換言之，僅僅輪換被盜的憑證，並不足以將入侵者徹底逐出系統。</p>
+<p>這正是是次事件的核心教訓：如果驅逐計劃只圍繞最初被入侵的那個憑證來制定，就等於為入侵者敞開了第二道大門。被盜的密碼只是入口，而非持久機制。入侵者一旦在 Entra ID 租戶站穩腳跟，便會在自己控制的應用程式之下鑄造長效密碼 — 這些資產在 directory 中看起來完全合法，而且不受任何針對原有 Ivanti 相關憑證的輪換操作影響。</p>
+<p>Microsoft 的調查並非依賴憑證本身，而是依靠關聯分析。該公司將後續成功登入時記錄的 key ID，與 directory 中現存的用戶端密碼作比對，從而把相關 session 追溯至攻擊者在取得訪問權限後自行建立的密碼。換言之，偵測的關鍵訊號是生命週期：哪些密碼在何時出現在租戶之中，以及其後有哪些密碼被用作身份驗證。</p>
+<p>對於管理員而言，這意味著事件應變清單中的部分內容需要重新審視。審核攻擊者「偷走了甚麼」是標準做法；是次案例顯示，審核攻擊者「新增了甚麼」同樣重要，而且兩者可能得出完全不同的答案。</p>
+<h4>Microsoft 365 管理員應檢查的事項</h4>
+<p>以下一般指引適用於所有可能接觸過被入侵第三方服務台或整合服務的租戶，包括在任何地區使用 Ivanti 雲端服務台配合其身份基礎設施運作的機構：</p>
+<ol>
+<li>
+<p><strong>檢查非您建立的應用程式註冊。</strong> 在 Microsoft Entra 管理中心（entra.microsoft.com），前往 <strong>Identity → Applications → App registrations</strong>，留意建立日期近期、顯示名稱陌生，或擁有者身份不明的項目。特別注意在 <strong>Certificates &amp; secrets</strong> 下新增、且到期日設於遙遠未來的<strong>用戶端密碼（client secret）</strong>。</p>
+</li>
+<li>
+<p><strong>檢查企業應用程式及 Audit logs，留意未經授權的改動。</strong> 在 <strong>Identity → Enterprise applications</strong>，以最近建立或新增的項目作篩選，審核哪些帳戶或群組取得了訪問權限。然後前往 <strong>Identity → Monitoring → Audit logs</strong>，尋找在變更時段以外進行的應用程式及 service principal 新增、憑證更新及同意授權（consent grant）操作。</p>
+</li>
+<li>
+<p><strong>將登入遙測資料與密碼建立記錄作關聯分析。</strong> 在 <strong>Identity → Monitoring → Sign-in logs</strong>，檢視以憑證或密碼作身份驗證的成功登入記錄。將 key ID 及憑證詳情與相應用戶端密碼的建立日期作比對 — 如果某個密碼在來自不尋常位置或 IP 範圍的 session 開始前不久才建立，便需立即跟進。</p>
+</li>
+<li>
+<p><strong>輪換範圍應超越最初被入侵的憑證。</strong> 刪除攻擊者建立的用戶端密碼及證書，移除未經授權的應用程式註冊及 service principals，然後才輪換合法的整合服務憑證。</p>
+</li>
+</ol>
+<p>是次事件提醒我們，在雲端身份環境中，directory 本身已成為對手的佈置基地。輪換仍然必要，但並不充分 — 審核必須涵蓋被新增的內容，而不只是被取走的內容。</p>
+<p>資料來源：<a href="https://thehackernews.com/2026/12/hackers-behind-ivanti-breach-signed-in.html">The Hacker News</a></p>
+<p><a href="https://thehackernews.com/2026/12/hackers-behind-ivanti-breach-signed-in.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
