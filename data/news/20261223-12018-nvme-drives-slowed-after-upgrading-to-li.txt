@@ -1,0 +1,42 @@
+Date: 2026-12-23 13:23:00
+Author: HKLUG Team
+Title: NVMe Drives Slowed After Upgrading to Linux 7.3 or 7.4? An IOMMU Regression Is the Likely Culprit
+Content:
+<p>```</p>
+<p>A sudden NVMe slowdown after moving to Linux 7.3 or 7.4 is most likely rooted in the IOMMU layer — not in your drive, your filesystem, or the block layer. Phoronix reports that a core IOMMU patch addressing the regression is queued for Linux 7.5, and is marked for backporting to the 7.3 and 7.4 stable branches in the coming days.</p>
+<h4>What happened</h4>
+<p>Among the IOMMU driver updates queued for 7.5 is a core patch covering an NVMe throughput drop that has existed since 7.3, according to Phoronix. The regression surfaces specifically in non-strict IOMMU mode, which helps explain why it lingered through much of the 7.3 and 7.4 cycle: strict mode is unaffected, while non-strict is the setting most desktop and server deployments actually run.</p>
+<p>The fix sits in the IOMMU layer itself rather than in any individual NVMe driver. That distinction matters for diagnosis — the slowdown traces back to DMA mapping handling introduced in 7.3, so in principle it can hit any NVMe device, not just a particular vendor's hardware. Because the IOMMU governs how devices perform direct memory access, changes here feed straight into storage performance, a reminder that throughput now depends on memory-management internals as well as on driver code.</p>
+<h4>Why it slipped through</h4>
+<p>The bug's narrow conditions cut both ways. Restricting the regression to non-strict mode kept strict-mode systems and much of the CI matrix clean, but non-strict is the common configuration, so the real-world blast radius is wide. Users on rolling-release distributions such as Arch, Fedora rawhide, and openSUSE Tumbleweed were most exposed during the 7.3/7.4 window, since they picked up the regression first and had no stable-branch safety net.</p>
+<p>As general kernel background — separate from Phoronix's reporting on the regression itself — non-strict mode is popular precisely because it offers broader device compatibility and lower overhead. The very property that makes it attractive is what left most systems carrying the full impact.</p>
+<h4>What to do if you're affected</h4>
+<ul>
+<li><strong>Check your kernel version.</strong> Systems running 7.3 or 7.4 in non-strict IOMMU mode are the at-risk profile. If you're unsure of your mode, confirm it via kernel parameters or <code>dmesg</code>.</li>
+<li><strong>Watch for the backport.</strong> The fix targets 7.5 and is marked for stable-branch backporting in the coming days, not yet shipped — so verify the commit has actually landed in your distribution's kernel package before assuming the problem is solved.</li>
+<li><strong>Treat strict mode as a diagnostic, not a fix.</strong> Switching to strict IOMMU mode can confirm whether the regression is responsible, but it changes device-assignment and passthrough behaviour and isn't a recommended production workaround.</li>
+<li><strong>Re-benchmark after updating.</strong> Once the patched kernel is installed, re-run your storage tests to confirm throughput has returned to pre-7.3 levels.</li>
+</ul>
+<h4>Perspective</h4>
+<p>For sysadmins, the practical consequence is a shift in troubleshooting order. A storage slowdown no longer points exclusively at disks, filesystems, or the block layer: when the IOMMU sits upstream in the DMA path, memory-management internals become part of the storage performance picture, and capacity plans built on pre-7.3 benchmark numbers may be measuring a regression rather than genuine headroom.</p>
+<p>The same shift applies to rollout planning. IOMMU regressions were long confined to virtualisation and PCI passthrough discussions; they now reach mainstream storage paths, which argues for putting performance validation into ordinary kernel upgrade checklists rather than leaving it to virtualisation teams. For rolling-release users, the stable-branch backport process remains the real safeguard — and tracking whether those backports arrive on schedule is what separates a brief dip from an indefinite throughput tax.</p>
+<hr>
+<p>```</p>
+<p>升級至 Linux 7.3 或 7.4 後 NVMe 突然減速，問題根源很可能在 IOMMU 層——與硬碟、檔案系統或 block layer 無關。Phoronix 報道，一項針對此回歸問題的核心 IOMMU patch 已排隊等候納入 Linux 7.5，並已標記於未來數日內 backport 至 7.3 和 7.4 穩定分支。</p>
+<h4>事件經過</h4>
+<p>據 Phoronix 報道，排隊等候納入 7.5 的 IOMMU 驅動更新中，包含一項核心 patch，針對自 7.3 起一直存在的 NVMe throughput 下跌問題。該回歸問題特別在 non-strict IOMMU mode 下浮現，這亦解釋了為何問題在 7.3 及 7.4 整個周期大部分時間內持續存在：strict mode 不受影響，而 non-strict 正是大多數桌面及伺服器部署實際採用的設定。</p>
+<p>修復位於 IOMMU 層本身，而非任何個別 NVMe 驅動。這一區別對診斷相當重要——減速問題源自 7.3 引入的 DMA mapping 處理，因此原則上任何 NVMe 裝置都會受影響，不限於特定廠商的硬件。由於 IOMMU 管控裝置進行 direct memory access 的方式，此處的改動會直接影響存儲性能，提醒我們 throughput 不僅取決於驅動代碼，亦取決於 memory-management 內部機制。</p>
+<h4>為何得以漏網</h4>
+<p>此缺陷的觸發條件較為狹窄，影響有正反兩面。將回歸問題限制於 non-strict mode，令 strict-mode 系統及大部分 CI matrix 測試保持正常，但 non-strict 恰恰是普遍配置，因此實際影響範圍甚廣。使用 rolling-release 發行版的用戶，例如 Arch、Fedora rawhide 及 openSUSE Tumbleweed，在 7.3/7.4 期間最受影響，因為他們最先引入此回歸問題，且沒有穩定分支作為安全保障。</p>
+<p>作為一般的 kernel 背景知識——與 Phoronix 就此回歸問題的報道分開——non-strict mode 之所以流行，正是因為它提供更廣泛的裝置兼容性及更低開銷。而令它受歡迎的特性，恰恰令大多數系統承受了問題的全部衝擊。</p>
+<h4>受影響時的處理方法</h4>
+<ul>
+<li><strong>檢查你的 kernel 版本。</strong> 以 non-strict IOMMU mode 運行 7.3 或 7.4 的系統屬於高風險組合。如不確定目前模式，可透過 kernel parameters 或 <code>dmesg</code> 確認。</li>
+<li><strong>留意 backport 進度。</strong> 修復針對 7.5，並已標記於未來數日內 backport 至穩定分支，但尚未正式發布——因此在斷定問題已解決之前，請先確認該 commit 是否確實已包含在你所用發行版的 kernel package 中。</li>
+<li><strong>將 strict mode 視為診斷工具，而非解決方案。</strong> 切換至 strict IOMMU mode 可以確認回歸問題是否為元凶，但此模式會改變裝置指派及 passthrough 行為，並非建議的生產環境應變方法。</li>
+<li><strong>更新後重新進行基準測試。</strong> 安裝 patched kernel 後，重新執行存儲測試，確認 throughput 已回復至 7.3 之前的水平。</li>
+</ul>
+<h4>意見與啟示</h4>
+<p>對系統管理員而言，實際影響在於除錯先後次序的轉變。存儲減速不再必然指向磁碟、檔案系統或 block layer：當 IOMMU 位於 DMA 路徑的上游位置時，memory-management 內部機制亦成為存儲性能的一環，而建基於 7.3 之前基準數據的容量規劃，可能量度的是回歸問題而非真正的性能餘裕。</p>
+<p>同樣的轉變亦適用於升級部署規劃。IOMMU 回歸問題過去一直局限於 virtualisation 及 PCI passthrough 相關討論；如今已觸及主流存儲路徑，這意味著應將性能驗證納入常規 kernel 升級檢查清單，而非交由 virtualisation 團隊處理。對 rolling-release 用戶而言，穩定分支的 backport 流程仍是真正的保障——而追蹤這些 backport 是否準時到位，正是短暫性能下跌與長期 throughput 損耗的分野所在。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-IOMMU" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
