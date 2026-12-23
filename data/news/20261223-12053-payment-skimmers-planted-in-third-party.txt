@@ -1,0 +1,50 @@
+Date: 2026-12-23 19:24:00
+Author: HKLUG Team
+Title: Payment skimmers planted in third-party scripts on DigiCert and Barnes & Noble sites
+Content:
+<p>Attackers planted payment-card skimmers in third-party scripts loaded by the DigiCert and Barnes &amp; Noble websites, capturing card details entered at DigiCert's checkout page, according to BleepingComputer.</p>
+<p>No server was broken into and no employee credentials were stolen. The compromise worked instead by poisoning a piece of third-party JavaScript that the sites already loaded: once it reached the browser, the code ran with the same privileges as the page itself and read card numbers as shoppers typed them into the checkout form.</p>
+<p><strong>Core operations untouched</strong></p>
+<p>DigiCert moved quickly to confirm the intrusion was limited to its public web properties. The certificate authority's core infrastructure — certificate issuance, domain validation and code signing — was not affected. That distinction is the one PKI readers will look for first, but it offers only partial comfort. The checkout page carries the same brand as the certificate products it sells, and in the PKI business trust itself is the product.</p>
+<p><strong>Why script injection is hard to catch</strong></p>
+<p>The attack vector was a client-side script injection. Third-party components — analytics tags, chat widgets, consent managers, CDN-hosted libraries — run inside the page with full first-party privileges. When an upstream provider is compromised, or when a malicious script is slipped into a tag management container, the poisoned code spreads instantly to every site that loads it.</p>
+<p>Because nothing crosses the network perimeter and nothing trips a server-side detection rule, conventional monitoring has nothing to flag. The attacker needs only a victim's browser session and a view of the checkout form.</p>
+<p><strong>Why these targets</strong></p>
+<p>Barnes &amp; Noble, among the largest booksellers in the United States, is a high-traffic retail target handling a large volume of card-not-present transactions. DigiCert occupies a different but equally sensitive position: it is one of the root certificate authorities that browsers and operating systems trust implicitly. An attack on a CA's storefront does not weaken the cryptographic trust chain, but it does erode the reputational trust that sits on top of it.</p>
+<p>The pairing underlines a point the security community has repeated for years without the message fully landing: strength in one domain does not immunise an organisation against compromise in another. Defeating none of the defences around DigiCert's issuance infrastructure was necessary — the attackers simply went where the cards were.</p>
+<p><strong>Practical defences</strong></p>
+<p>Defenders already know the countermeasures. The gap, as is often the case, is execution rather than knowledge. Organisations handling payment flows should treat the following as baseline hygiene:</p>
+<ul>
+<li><strong>Maintain a live script inventory</strong> on every page that renders a payment form, including tags added through tag managers and marketing platforms.</li>
+<li><strong>Enforce a strict Content Security Policy</strong> using nonces or hashes rather than broad domains, so that injected inline or dynamically loaded scripts fail to execute.</li>
+<li><strong>Apply Subresource Integrity</strong> checks to CDN-hosted libraries to ensure the file served matches the expected hash.</li>
+<li><strong>Monitor for unexpected outbound connections</strong> from checkout pages — a request to an unfamiliar domain during a payment session is a strong skimmer indicator.</li>
+<li><strong>Review tag hygiene regularly</strong>, revoking access for vendors and tags no longer in use.</li>
+<li><strong>Scope payment flows</strong> so that a compromise in a peripheral component cannot reach the card-entry form — for example, by isolating the payment step into its own tightly controlled origin.</li>
+</ul>
+<p><strong>The wider lesson</strong></p>
+<p>As BleepingComputer's report describes, the campaign targeted card data entered by customers on the affected pages. For e-commerce and PKI teams alike, the incident is a reminder that the blast radius of a supply-chain compromise is not confined to the codebase being defended. Third-party code runs with first-party privilege, and the checkout page is as much a part of the attack surface as any backend service. Knowing that is one thing; keeping the inventory, the CSP and the outbound monitoring running without lapses is another.</p>
+<hr>
+<p>據 BleepingComputer 報導，攻擊者在 DigiCert 及 Barnes &amp; Noble 網站載入的第三方腳本中植入付款卡盜取器，擷取使用者在 DigiCert 結帳頁面輸入的信用卡資料。</p>
+<p>事件中沒有服務器被入侵，亦沒有員工憑證被竊取。入侵手法是透過污染網站本身已載入的第三方 JavaScript：該程式碼一旦到達瀏覽器，便會以與網頁本身相同的權限執行，並在顧客於結帳表格輸入資料時讀取卡號。</p>
+<p><strong>核心運作未受影響</strong></p>
+<p>DigiCert 迅速確認入侵僅限於其公開網站。這家認證機構的核心基礎設施——證書簽發、域名驗證及代碼簽署——並未受影響。這項區分是 PKI 讀者首先會留意之處，但只能提供部分安心。結帳頁面與其銷售的證書產品使用同一品牌，而在 PKI 業務中，信任本身就是產品。</p>
+<p><strong>為何腳本注入難以察覺</strong></p>
+<p>這次的攻擊向量屬於客戶端腳本注入。第三方元件——分析追蹤碼、聊天小工具、同意管理器、CDN 託管的函式庫——均以完整第一方權限在網頁內運行。當上游供應商被入侵，或惡意腳本被偷塞入標籤管理容器時，受污染的程式碼便會即時傳播至每一個載入它的網站。</p>
+<p>由於沒有任何東西穿越網絡邊界，亦沒有觸發任何服務器端偵測規則，傳統監控手段無從標示異常。攻擊者只需要受害者的瀏覽器會話，以及結帳表格的視圖。</p>
+<p><strong>為何選中這些目標</strong></p>
+<p>Barnes &amp; Noble 是美國最大的書商之一，屬高流量零售目標，處理大量無卡交易（card-not-present transactions）。DigiCert 則佔據另一個同樣敏感的位置：它是瀏覽器及操作系統默認信任的根認證機構之一。針對 CA 前台的攻擊雖不會削弱密碼學信任鏈，但會侵蝕建立於其上的聲譽信任。</p>
+<p>這組目標組合凸顯了一點——安全社群多年來反覆強調，但信息始終未完全深入人心：某個領域的強大，並不能令組織免疫於另一個領域的失守。攻擊者無需攻破 DigiCert 簽發基礎設施的任何一道防線——他們只是前往卡號所在之處。</p>
+<p><strong>實務防禦措施</strong></p>
+<p>防禦者早已知悉對應的防範手段。問題一如往常，不在知識而在執行。處理付款流程的機構應將以下各項視為基本衛生：</p>
+<ul>
+<li><strong>維護即時腳本清單</strong>，涵蓋每一個顯示付款表格的頁面，包括透過標籤管理器及營銷平台加入的追蹤碼。</li>
+<li><strong>嚴格執行 Content Security Policy</strong>，使用 nonce 或雜湊值而非寬泛的域名白名單，令注入的內聯或動態載入腳本無法執行。</li>
+<li><strong>對 CDN 託管的函式庫套用 Subresource Integrity 檢查</strong>，確保所提供的檔案與預期雜湊值相符。</li>
+<li><strong>監察結帳頁面的異常對外連線</strong>——付款會話期間向陌生域名發出請求，是盜取器的強烈指標。</li>
+<li><strong>定期檢視標籤衛生</strong>，撤銷已不再使用的供應商及標籤的存取權限。</li>
+<li><strong>劃定付款流程範圍</strong>，令周邊元件的失守無法觸及輸入卡號的表格——例如，將付款步驟隔離至一個獨立且嚴密控制的 origin。</li>
+</ul>
+<p><strong>更深層的教訓</strong></p>
+<p>如 BleepingComputer 的報導所述，這次攻擊針對的是客戶在受影響頁面上輸入的卡資料。對電子商務及 PKI 團隊而言，此事提醒大家：供應鏈失守的影響範圍並不局限於正在防護的代碼庫。第三方程式碼以第一方權限運行，而結帳頁面與任何後端服務一樣，都是攻擊面的一部分。知道這一點是一回事；令清單、CSP 及對外監察持續運作、不出紕漏，則是另一回事。</p>
+<p><a href="https://www.bleepingcomputer.com/news/security/digicert-barnes-and-noble-sites-compromised-to-steal-credit-cards/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
