@@ -1,0 +1,34 @@
+Date: 2026-12-23 13:33:00
+Author: HKLUG Team
+Title: Linux 7.5 Merge Window Brings PCI Device Continuity to Live Kernel Updates
+Content:
+<h3>Linux 7.5 merge window brings PCI device continuity to live kernel updates</h3>
+<p>The Linux 7.5 merge window has delivered a significant step toward genuinely zero-downtime kernel patching: PCI and PCIe device state can now be preserved across a live kernel update, according to Phoronix. The capability rides alongside updates to the Kernel HandOver (KHO) and Live Update Orchestrator (LUO) frameworks — the Google-led stack that uses kexec to swap in a new kernel without rebooting the machine.</p>
+<h4>Why PCI continuity matters</h4>
+<p>Live kernel updating has long promised to let operators patch running systems without the ritual of scheduling a maintenance window and rebooting every host. But for the administrators who would benefit most — those running virtualisation clusters and GPU-passthrough workloads — a persistent gap remained. Even with LUO keeping the system alive, a kernel update could still tear down PCI and PCIe devices mid-flight.</p>
+<p>That teardown is where the pain lands. In a virtualisation host, a device teardown doesn't just interrupt the host: it can knock out the guest virtual machines riding on those devices. A live update that leaves VMs down has largely traded one form of disruption for another, undercutting the whole point of avoiding a reboot.</p>
+<p>With device state now surviving the update boundary, guest VMs can keep running while the kernel underneath them is replaced. For operators of long-lived virtualisation hosts in managed datacentres — the natural audience for this work — that closes what has been one of the last major objections to adopting live kernel updates in production.</p>
+<h4>How KHO and LUO fit together</h4>
+<p>At an operational level, the two frameworks play complementary roles. KHO is the handover mechanism: it carries selected state from the old kernel across a kexec jump into the new one, rather than starting from a cold boot. LUO sits above it as the orchestrator, coordinating which workloads and resources are migrated across the transition.</p>
+<p>Earlier cycles established the machinery for keeping systems and their broader state alive through an update. The 7.5 merge window extends that continuity down to the PCI/PCIe device layer — the hardware-level plumbing that underpins everything from network cards to accelerators passed through to virtual machines.</p>
+<h4>Merge-window caveats</h4>
+<p>As with all merge-window material, coverage and fixes will land incrementally through the -rc cycle before the kernel is declared final. Drivers and device types will be brought along as the subsystems are stabilised, and the LUO stack will continue to mature across subsequent releases. Administrators eyeing the feature for production should treat 7.5 as the point where the capability arrives, not the point where it is fully battle-tested.</p>
+<p>The work also underscores a broader direction in kernel development: Google's live-update project is steadily closing the gap between "can be done in a lab" and "can be done on a running production host." Each merge window has removed another reason to reach for the reboot button.</p>
+<p>For Hong Kong's IT professionals managing dense virtualisation and GPU-passthrough estates, PCI continuity is a development worth tracking as it stabilises — the practical questions over the next few cycles are how quickly driver coverage broadens and how smoothly the update path behaves under real production load.</p>
+<p><em>Source: Phoronix — <a href="https://www.phoronix.com/news/Linux-7.5-LUO">Linux Live Update Orchestrator Now Supports Preserving PCI Devices Across Kernel Updates</a></em></p>
+<hr>
+<h3>Linux 7.5 合併視窗引入 PCI 裝置延續性，支援即時內核更新</h3>
+<p>據 Phoronix 報導，Linux 7.5 合併視窗帶來重大進展，朝真正零停機的內核修補邁進一步：PCI 及 PCIe 裝置的狀態現可在即時內核更新期間得以保留。此功能與 Kernel HandOver（KHO）及 Live Update Orchestrator（LUO）框架的更新同步推出——這套由 Google 主導的技術堆疊以 kexec 在不重啟機器的情況下換入新內核。</p>
+<h4>PCI 延續性何以重要</h4>
+<p>即時內核更新一直承諾讓營運人員無須安排維護時段、逐台重啟主機，便能修補運行中的系統。但對最能受惠的管理員——即負責虛擬化叢集及 GPU 直通工作負載者——而言，長期存在一道缺口。即使 LUO 能令系統持續運作，內核更新仍可能中途拆卸 PCI 及 PCIe 裝置。</p>
+<p>痛點正在於此。在虛擬化主機上，裝置拆卸不只令主機中斷運作，更可能令搭載於這些裝置上的訪客虛擬機同時癱瘓。若一次即時更新令虛擬機停擺，不過是把一種中斷換成另一種，避開重啟的意義也就大打折扣。</p>
+<p>如今裝置狀態可跨越更新邊界予以保留，訪客虛擬機便能在底層內核被更換期間繼續運行。對於受管數據中心內長期運作的虛擬化主機營運人員——正是這項工作的目標用戶——這填補了過去阻止其在生產環境採用即時內核更新的其中一個主要反對理由。</p>
+<h4>KHO 與 LUO 如何配合</h4>
+<p>在操作層面，兩個框架各司其職、互補配合。KHO 是交接機制：它把選定的狀態由舊內核經 kexec 跳轉帶入新內核，而非由冷啟動重新開始。LUO 則居於其上作為編排器，協調哪些工作負載及資源需要在轉換過程中遷移。</p>
+<p>早前的開發週期已建立起讓系統及其整體狀態在更新期間持續運作的機制。7.5 合併視窗把這種延續性下伸至 PCI/PCIe 裝置層——即由網絡卡、以至直通予虛擬機的加速器等一切硬件的底層管道。</p>
+<h4>合併視窗的注意事項</h4>
+<p>一如所有合併視窗內容，相關涵蓋範圍及修正會在 -rc 週期內逐步納入，內核才會宣告最終版本。驅動程式及裝置類型會隨各子系統穩定後相繼加入，LUO 堆疊亦會在後續版本中持續成熟。計劃把此功能應用於生產環境的管理員，應把 7.5 視為功能登場的起點，而非已經過充分實戰考驗的時點。</p>
+<p>這項工作亦突顯了內核開發的一個更廣泛方向：Google 的即時更新項目正逐步縮小「實驗室中可行」與「在運行中的生產主機上可行」之間的差距。每一個合併視窗，都再消除一個改用重啟按鈕的理由。</p>
+<p>對於香港管理高密度虛擬化及 GPU 直通環境的 IT 專業人士而言，PCI 延續性是一項值得在穩定過程中持續留意的發展——未來數個週期的實際問題，在於驅動程式涵蓋面擴展的速度，以及更新途徑在真實生產負載下的運作是否順暢。</p>
+<p><em>資料來源：Phoronix — <a href="https://www.phoronix.com/news/Linux-7.5-LUO">Linux Live Update Orchestrator Now Supports Preserving PCI Devices Across Kernel Updates</a></em></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-LUO" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
