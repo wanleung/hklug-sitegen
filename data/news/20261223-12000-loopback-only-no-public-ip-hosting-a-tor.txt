@@ -1,0 +1,84 @@
+Date: 2026-12-23 09:24:00
+Author: HKLUG Team
+Title: Loopback-Only, No Public IP: Hosting a Tor Onion Service with Nginx on Fedora Linux
+Content:
+<h3>Loopback-Only, No Public IP: Hosting a Tor Onion Service with Nginx on Fedora Linux</h3>
+<p>Fedora Magazine has published a tutorial on hosting a Tor onion service with Nginx on Fedora Linux. The configuration is minimal: a <code>.onion</code> address — 56 characters before the suffix — served by an Nginx instance that listens only on loopback, with the plumbing kept intentionally short.</p>
+<p>That means no public IP, no domain registrar, and no disclosure of the machine's physical location. The core of the approach is a loopback-only architecture: Nginx binds to 127.0.0.1, so the host is never directly addressable from the outside, and inbound traffic is carried by Tor. That inverts the conventional "expose first, harden later" playbook — there is no exposure surface to reduce in the first place. One caveat to note early: the generated <code>.onion</code> address resolves only in Tor Browser, and ordinary browsers cannot open it directly.</p>
+<p>The tutorial's setup rests on two long-running daemons — Tor and Nginx — and two config files, making it a self-hosting project that can be finished over a weekend. The walkthrough below follows its outline; where your installation differs, defer to the original tutorial and the <code>tor</code> package shipped with your Fedora release.</p>
+<h4>Installation</h4>
+<pre><code class="language-bash">sudo dnf install tor nginx
+</code></pre>
+<p>Edit <code>/etc/tor/torrc</code> and add a hidden-service definition. Two directives carry the configuration: <code>HiddenServiceDir</code> names a service directory — typically something like <code>/var/lib/tor/onion_service/</code> — that must be owned by Tor's service account with permissions that block other users, and <code>HiddenServicePort</code> forwards external port 80 to a local loopback port:</p>
+<pre><code>HiddenServiceDir /var/lib/tor/onion_service/
+HiddenServicePort 80 127.0.0.1:8080
+</code></pre>
+<p><code>HiddenServiceDir</code> stores the private key and the generated onion address; <code>HiddenServicePort</code> maps the public-facing port 80 to loopback port 8080 on the local machine. Service account names and default paths vary between Fedora releases, so check the settings shipped with your installed <code>tor</code> package. Once configured, start the services:</p>
+<pre><code class="language-bash">sudo systemctl enable --now tor
+sudo systemctl enable --now nginx
+</code></pre>
+<p>Tor writes the generated onion address to a <code>hostname</code> file inside the service directory:</p>
+<pre><code class="language-bash">sudo cat /var/lib/tor/onion_service/hostname
+</code></pre>
+<h4>Nginx configuration</h4>
+<p>Create a server block that listens on loopback only:</p>
+<pre><code class="language-nginx">server {
+    listen 127.0.0.1:8080;
+    server_name _;
+    root /var/www/onion;
+    index index.html;
+}
+</code></pre>
+<p>Place the site files in <code>/var/www/onion</code>, reload Nginx, and the site is reachable by browsing the <code>.onion</code> address in Tor Browser.</p>
+<h4>Editor's note: the trade-offs to understand</h4>
+<p>The following points are this publication's editorial commentary, not part of the original tutorial. This architecture delivers <strong>privacy about the host's network position and exposure surface</strong> — it is not a cure-all, and operators should be clear about its limits:</p>
+<ul>
+<li><strong>Back up the private key.</strong> If the key in <code>HiddenServiceDir</code> is lost, the onion address is permanently gone.</li>
+<li><strong>Tor Browser only.</strong> Ordinary browsers cannot resolve <code>.onion</code> domain names.</li>
+<li><strong>No standard trust certificates.</strong> Onion services do not use CA-issued certificates, so the address bar will not show the familiar padlock.</li>
+<li><strong>No high-availability guarantee.</strong> Stability depends on the Tor network itself.</li>
+<li><strong>The operator is not hidden.</strong> This setup protects the website's network location, not the publisher's identity; anonymous publication still requires additional operational-security measures.</li>
+</ul>
+<p>For the self-hosting and open-source community, the tutorial's value lies in turning an abstract privacy discussion into executable steps: no domain registrar, no hosting provider, and no physical-location disclosure — one of the few approaches that sidesteps the traditional publishing chain entirely. In environments where operators would rather not expose their hosts at all, this "eliminate the exposure surface before talking about hardening" mindset is worth considering even for those running conventional web servers.</p>
+<p><strong>Source:</strong> <a href="https://fedoramagazine.org/hosting-a-tor-onion-service-with-nginx-on-fedora-linux/">Fedora Magazine — Hosting a Tor onion service with Nginx on Fedora Linux</a></p>
+<hr>
+<h3>只監聽回環介面，不需公開 IP：在 Fedora Linux 上用 Nginx 架設 Tor 洋蔥服務</h3>
+<p>Fedora Magazine 發佈了一份關於在 Fedora Linux 上以 Nginx 架設 Tor 洋蔥服務的教程。具體配置如下：一個 <code>.onion</code> 地址——後綴之前共 56 個字元——由只監聽回環的 Nginx 實例伺服，整個基建工程刻意精簡。</p>
+<p>換言之，不需公開 IP、不需網域名稱註冊商，亦不需披露機器的實體位置。此方法的核心是回環專用架構：Nginx 綁定 127.0.0.1，主機永遠不會從外部被直接尋址，對內流量則由 Tor 承載。這顛覆了傳統「先暴露、再加固」的做法——根本沒有暴露面需要縮減。有一點須及早留意：產生的 <code>.onion</code> 地址只有 Tor Browser 才能解析，一般瀏覽器無法直接開啟。</p>
+<p>教程的配置建立在兩個常駐 daemon——Tor 與 Nginx——以及兩個設定檔之上，是一個週末便可完成的自架項目。以下的步驟依循原教程的大綱；若你的安裝環境有所差異，請以原教程及你的 Fedora 版本所附的 <code>tor</code> 套件設定為準。</p>
+<h4>安裝</h4>
+<pre><code class="language-bash">sudo dnf install tor nginx
+</code></pre>
+<p>編輯 <code>/etc/tor/torrc</code>，加入隱藏服務定義。兩個指令承載整個配置：<code>HiddenServiceDir</code> 指定服務目錄——通常是 <code>/var/lib/tor/onion_service/</code> 一類的路徑——必須由 Tor 服務帳號擁有，並設定權限以阻止其他用戶存取；<code>HiddenServicePort</code> 則將外部的 80 埠轉送至本機回環埠：</p>
+<pre><code>HiddenServiceDir /var/lib/tor/onion_service/
+HiddenServicePort 80 127.0.0.1:8080
+</code></pre>
+<p><code>HiddenServiceDir</code> 儲存私鑰及產生的洋蔥地址；<code>HiddenServicePort</code> 則將對外的 80 埠對應至本機回環的 8080 埠。服務帳號名稱及預設路徑隨 Fedora 版本而異，請查閱已安裝 <code>tor</code> 套件所附的設定。設定完成後，啟動服務：</p>
+<pre><code class="language-bash">sudo systemctl enable --now tor
+sudo systemctl enable --now nginx
+</code></pre>
+<p>Tor 會把產生的洋蔥地址寫入服務目錄內的 <code>hostname</code> 檔案：</p>
+<pre><code class="language-bash">sudo cat /var/lib/tor/onion_service/hostname
+</code></pre>
+<h4>Nginx 設定</h4>
+<p>建立一個只監聽回環的 server block：</p>
+<pre><code class="language-nginx">server {
+    listen 127.0.0.1:8080;
+    server_name _;
+    root /var/www/onion;
+    index index.html;
+}
+</code></pre>
+<p>將網站檔案放入 <code>/var/www/onion</code>，重新載入 Nginx 後，透過 Tor Browser 瀏覽該 <code>.onion</code> 地址即可存取網站。</p>
+<h4>編者按：必須理解的取捨</h4>
+<p>以下各點屬本刊編輯意見，並非原教程內容。這套架構提供的是<strong>關於主機網絡位置及暴露面的私隱</strong>——它並非萬能方案，操作者應清楚其限制：</p>
+<ul>
+<li><strong>務必備份私鑰。</strong> 若 <code>HiddenServiceDir</code> 內的私鑰遺失，洋蔥地址即永久失效。</li>
+<li><strong>只限 Tor Browser。</strong> 一般瀏覽器無法解析 <code>.onion</code> 網域名稱。</li>
+<li><strong>沒有標準信任憑證。</strong> 洋蔥服務不使用 CA 簽發的憑證，地址列不會顯示熟悉的鎖頭標記。</li>
+<li><strong>沒有高可用性保證。</strong> 穩定性取決於 Tor 網絡本身。</li>
+<li><strong>操作者不會被隱藏。</strong> 此設定保護的是網站的網絡位置，而非發佈者的身份；匿名發佈仍需配合其他操作保安措施。</li>
+</ul>
+<p>對自我託管（self-hosting）及開源社群而言，這份教程的價值在於將抽象的私隱討論轉化為可執行的步驟：不需網域名稱註冊商、不需託管供應商、不需披露實體位置——是少數完全繞開傳統發佈鏈條的方法之一。在操作者完全不想暴露主機的環境中，這種「先消除暴露面、再談加固」的思路，即使對管理傳統 Web 伺服器的人員同樣值得參考。</p>
+<p><strong>資料來源：</strong> <a href="https://fedoramagazine.org/hosting-a-tor-onion-service-with-nginx-on-fedora-linux/">Fedora Magazine — Hosting a Tor onion service with Nginx on Fedora Linux</a></p>
+<p><a href="https://fedoramagazine.org/hosting-a-tor-onion-service-with-nginx-on-fedora-linux/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
