@@ -1,0 +1,39 @@
+Date: 2026-12-23 19:25:00
+Author: HKLUG Team
+Title: Linux 7.5 Starts Building Foundations for In-Kernel QUIC, WiFi 8 Still Years From Shipping
+Content:
+<p>```</p>
+<h3>Linux 7.5 Starts Building Foundations for In-Kernel QUIC, WiFi 8 Still Years From Shipping</h3>
+<p>The networking subsystem merge window for the in-development Linux 7.5 kernel has collected a batch of wired and wireless changes. The most closely watched are the initial kernel infrastructure for QUIC and the early groundwork toward the next-generation WiFi 8 standard. As Phoronix reports, these changes are groundwork rather than complete features that can be enabled today — a distinction that matters more than the headline suggests.</p>
+<h4>What the merge actually changes: a timeline, not an action</h4>
+<p><em>The following is analysis, not part of the Phoronix report.</em></p>
+<p>The most important judgement at this stage is that the merge changes a <strong>schedule</strong>, not an <strong>operation</strong>. In-kernel QUIC is not yet mature enough to replace user-space implementations, and WiFi 8 has not reached the point where access points or drivers need replacing. In other words, nothing here justifies adjusting architecture, procurement or migration plans now; what warrants revision is the expectation for upgrade windows over the next 12 to 24 months.</p>
+<h4>Kernel QUIC vs. user-space protocol stacks: the trade-offs</h4>
+<p>Today's QUIC ecosystem runs almost entirely in user space — whether Rust-based quinn, Cloudflare's quiche, or solutions such as lsquic and nghttp3, all integrate with applications as libraries or standalone processes. That route iterates quickly, can be upgraded independently, and stays tightly coupled to application logic. The cost is that each process maintains its own encryption and congestion-control state with no sharing across processes, and data is copied multiple times between user space and the kernel.</p>
+<p>The potential payoff of kernel-side QUIC targets exactly these pain points: the TCP/UDP stack and QUIC state could be managed centrally in the kernel, reducing data copies, and allowing existing netfilter, tc and monitoring toolchains to see QUIC traffic directly — for teams that need host-level rate limiting, observability or policy enforcement, that may matter more than a throughput gain.</p>
+<p>The costs are equally clear. Kernel code iterates far more slowly than user space, and a bug in a congestion-control or crypto implementation affects the entire host rather than a single service. A clear boundary is also still needed between kernel QUIC and application-layer semantics such as HTTP/3 integration. Because 7.5 merges only initial infrastructure, APIs and behaviour may change substantially in later releases — <strong>coupling applications to any "kernel QUIC" interface now would be premature</strong>.</p>
+<h4>Release timeline: from merge window to distribution kernels</h4>
+<p>As is customary, features that land in the merge window typically ship in the official release about two months later; only then do distributions fold them into their own kernels. For Ubuntu LTS and the RHEL family, going from mainline release to an available enterprise kernel usually takes several more months or longer. Even if the 7.5 QUIC groundwork advances smoothly, then, <strong>reaching production environments via distribution kernels remains a matter of years</strong>. For teams on LTS kernels, that gap conveniently provides a safe observation period.</p>
+<h4>WiFi 8: groundwork only</h4>
+<p>The report also notes that more WiFi 8 preparation has landed in the tree. These changes are <strong>early preparation ahead of future hardware and driver work</strong>, not usable WiFi 8 support. The correct response for wireless planning is to keep tracking standards progress rather than expect existing equipment to gain capability through a software update.</p>
+<h4>The takeaway</h4>
+<p>Linux 7.5 has laid early tracks for both QUIC and WiFi 8, but for infrastructure teams this is news about <strong>future timing</strong>, not a signal to act now. The practical follow-up is to keep watching how the in-kernel QUIC API evolves in post-7.5 merges, and to record "in-kernel QUIC reaching target distributions" on the long-term technical radar rather than in quarterly plans.</p>
+<p>Source: Phoronix (https://www.phoronix.com/news/Linux-7.5-Networking)</p>
+<hr>
+<h3>Linux 7.5 開始為核心內建 QUIC 打地基，WiFi 8 距離正式推出仍有數年之遙</h3>
+<p>開發中的 Linux 7.5 核心，其網絡子系統合併窗口已收錄一批有線及無線改動。當中最受關注的，是 QUIC 的初步核心基礎設施，以及邁向下一代 WiFi 8 標準的早期籌備工作。據 Phoronix 報道，這些改動屬地基性質，而非現階段即可啟用的完整功能——此分別比標題所示更為重要。</p>
+<h4>是次合併實際改變了什麼：時間表，而非行動</h4>
+<p><em>以下為分析部分，不屬 Phoronix 報道內容。</em></p>
+<p>現階段最重要的判斷是，是次合併改變的是<strong>時間表</strong>，而非<strong>操作</strong>。核心內建 QUIC 尚未成熟到可以取代用戶態（user space）實現，WiFi 8 亦未到需要更換接入點或驅動的程度。換言之，此舉並不構成即時調整架構、採購或遷移計劃的理由；真正需要修訂的，是對未來 12 至 24 個月升級窗口的預期。</p>
+<h4>核心 QUIC 對比用戶態協議棧：取捨所在</h4>
+<p>現時的 QUIC 生態系統幾乎完全運行於用戶態——無論是以 Rust 編寫的 quinn、Cloudflare 的 quiche，抑或 lsquic、nghttp3 等方案，均以函式庫或獨立進程的形式與應用整合。此路線迭代迅速、可獨立升級，並與應用邏輯緊密結合。代價則是每個進程各自維持加密及擁塞控制狀態，進程之間無法共享，且數據在用戶態與核心之間多次複製。</p>
+<p>核心態 QUIC 的潛在收益正針對這些痛點：TCP/UDP 棧與 QUIC 狀態可統一於核心管理，減少數據複製，並讓現有的 netfilter、tc 及監控工具鏈直接看到 QUIC 流量——對於需要在主機層面進行速率限制、可觀測性（observability）或策略執行的團隊而言，這可能比吞吐量提升更為實際。</p>
+<p>代價同樣明顯。核心代碼的迭代速度遠慢於用戶態，擁塞控制或加密實現中的一個 bug，影響的是整個主機而非單一服務。核心 QUIC 與應用層語義（如 HTTP/3 整合）之間亦仍需清晰界線。由於 7.5 只合入初步基礎設施，API 及行為在後續版本仍可能大幅變動——<strong>現階段將應用耦合至任何「核心 QUIC」介面均屬過早</strong>。</p>
+<h4>發佈時間表：由合併窗口到發行版核心</h4>
+<p>按慣例，於合併窗口落地的功能通常在約兩個月後隨正式版本發佈；其後各發行版才將其納入自家核心。以 Ubuntu LTS 及 RHEL 系列為例，由主線發佈到企業核心可用，通常還需數月甚至更長時間。即使 7.5 的 QUIC 地基推進順利，<strong>經發行版核心進入生產環境仍是以年計算的事</strong>。對於依賴 LTS 核心的團隊，這段間隙恰好提供了一個安全的觀察期。</p>
+<h4>WiFi 8：僅屬地基</h4>
+<p>報道同時指出，更多 WiFi 8 準備工作已進入代碼樹。這些改動是<strong>後續硬件及驅動工作展開前的早期準備</strong>，而非可用的 WiFi 8 支持。無線網絡規劃的正確應對方式，是持續追蹤標準進展，而非預期現有設備透過軟件更新獲得該能力。</p>
+<h4>總結</h4>
+<p>Linux 7.5 為 QUIC 及 WiFi 8 鋪下了早期軌道，但對基礎設施團隊而言，這是一則關於<strong>未來時機</strong>的消息，而非即時行動的信號。實際的後續跟進是持續觀察核心 QUIC API 在 7.5 之後合併中的演變，並將「核心 QUIC 進入目標發行版」列入長期技術雷達，而非季度計劃之內。</p>
+<p>來源：Phoronix（https://www.phoronix.com/news/Linux-7.5-Networking）</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Networking" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
