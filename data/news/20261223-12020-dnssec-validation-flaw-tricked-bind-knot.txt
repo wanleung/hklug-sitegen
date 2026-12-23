@@ -1,0 +1,36 @@
+Date: 2026-12-23 14:37:00
+Author: HKLUG Team
+Title: DNSSEC Validation Flaw Tricked BIND, Knot and PowerDNS Into Vouching For Fake Addresses
+Content:
+<p>A flaw in DNSSEC validation allowed three of the most widely deployed recursive resolvers — BIND, Knot Resolver and PowerDNS Recursor — to return forged addresses for names that do not exist while flagging those answers as authenticated, The Hacker News reported on 23 December.</p>
+<p>The practical consequence is a direct inversion of what DNSSEC is supposed to guarantee. Rather than helping operators detect tampering, the vulnerable validation path let attackers manufacture answers that carried the Authenticated Data (AD) bit, meaning downstream systems and administrators had no signal that the record was fabricated. In effect, a fake answer could look more trustworthy than an honest, unsigned response.</p>
+<p><strong>Low barrier to exploitation</strong></p>
+<p>According to the report, the attacker did not need to intercept traffic, compromise the victim resolver, or obtain signing keys for the zone being spoofed. The only requirement was a DNSSEC-signed domain under the attacker's own control.</p>
+<p>With that in hand, an attacker could induce a vulnerable resolver to serve forged answers for nonexistent names in the parent zone above their domain — a zone they do not own and whose names, by definition, have no legitimate records to check against. The resolver then vouched for data it should have rejected.</p>
+<p>That combination matters: the attack is cheap to stand up, requires no privileged position on the network, and abuses a trust mechanism operators specifically enabled to raise their security posture. Organisations that deployed DNSSEC believing forged responses would be caught are, on affected resolvers, exposed to precisely the outcome the technology was meant to prevent.</p>
+<p><strong>Why resolver-side patching deserves attention</strong></p>
+<p>The blast radius extends well past a single machine. A recursive resolver is shared infrastructure: one vulnerable instance can distribute forged-but-authenticated answers across an entire office network, a carrier's subscriber base, or a cloud region. Every client configured to trust that resolver's AD bit inherits the problem without any local misconfiguration of its own.</p>
+<p>That is why resolver patching arguably warrants the same urgency as edge and endpoint patching, even though resolvers rarely appear on asset inventories with the same prominence as firewalls or web servers. A single unpatched recursive server can quietly undermine name resolution security for thousands of downstream users who never saw a vulnerability notice.</p>
+<p>Fixes for the flaw are expected from the affected projects; The Hacker News' report does not confirm shipped patches, so operators should verify release notes directly from the BIND, Knot and PowerDNS maintainers rather than assume remediation is available.</p>
+<p><strong>Interim mitigations for operators</strong></p>
+<p>Until patched resolvers are deployed, administrators running BIND, Knot Resolver or PowerDNS Recursor can take a few defensive steps. Temporarily disabling DNSSEC validation removes the false sense of authentication but also forfeits tamper detection entirely — a trade-off to weigh carefully. Reviewing AD-bit handling in downstream applications and monitoring resolver logs for unexpected authenticated answers for nonexistent names are lower-impact ways to detect likely exploitation while a fix is pending.</p>
+<p>Recursive resolvers such as BIND are common fixtures in enterprise and ISP networks, so the immediate task for operators is straightforward: identify which recursive resolvers are in service, determine whether they are affected, and prioritise them for updates alongside other critical infrastructure.</p>
+<p>The broader lesson for the DNS community is that validation logic is only as trustworthy as its edge cases. A flaw affecting three independent implementations suggests the problem lay in shared assumptions about how parent-zone names should be handled — a reminder that security-critical protocols deserve adversarial scrutiny even when they are designed specifically to provide it.</p>
+<p>Source: The Hacker News, 23 December 2026.</p>
+<hr>
+<p>DNSSEC 驗證機制中的一項漏洞，令三款部署最廣泛的遞歸 resolver——BIND、Knot Resolver 及 PowerDNS Recursor——為根本不存在的名稱回傳偽造地址，同時卻將這些答案標記為已驗證，據 The Hacker News 於 12 月 23 日報道。</p>
+<p>實際後果正好顛倒了 DNSSEC 本應保障的原則。這條存有漏洞的驗證路徑不但未能協助管理員偵測篡改，反而讓攻擊者可以製造帶有已驗證數據（Authenticated Data，AD）位元的答案，令下遊系統及管理人員毫無跡象察覺該記錄屬偽造。換言之，一個虛假答案有機會比誠實、未經簽署的回應更顯可信。</p>
+<p><strong>利用門檻極低</strong></p>
+<p>據報道，攻擊者毋須截取流量、入侵受害 resolver，亦毋須取得被偽造 zone 的簽署金鑰。唯一條件是擁有一個由自己控制、經 DNSSEC 簽署的網域。</p>
+<p>有了這一點，攻擊者便可以誘使存有漏洞的 resolver，為其網域之上父 zone 中根本不存在的名稱提供偽造答案——該 zone 並非其所有，其名稱按定義亦沒有任何合法記錄可供核對。resolver 於是為本應拒絕的數據背書。</p>
+<p>這個組合非同小可：攻擊成本低、毋須在網絡上佔據特權位置，而且濫用的正是管理員特意啟用以提升安全水平的信任機制。部署了 DNSSEC 並以為虛假回應會被攔截的機構，在受影響的 resolver 上，正面臨該技術原本力圖避免的後果。</p>
+<p><strong>為何 resolver 端的修補同樣值得重視</strong></p>
+<p>影響範圍遠不止於單一機器。遞歸 resolver 屬於共享基礎設施：一個受漏洞影響的實例，足以將偽造但標示為已驗證的答案分發到整個辦公室網絡、電訊商的用戶群或雲端區域。任何被設定為信任該 resolver AD 位元的用戶端，即使本身沒有任何設定錯誤，也會承繼這問題。</p>
+<p>這正是為何 resolver 的修補可謂應與邊界設備及端點修補同等緊急——儘管 resolver 在資產清單上鮮少如防火牆或網絡伺服器般受重視。一部未經修補的遞歸伺服器，可以悄悄削弱數以千計下游用戶的名稱解析安全，而這些用戶從未見過任何漏洞通告。</p>
+<p>受影響的項目預計會發布相關漏洞的修復；The Hacker News 的報道並未確認補丁是否已推出，因此管理員應直接查閱 BIND、Knot 及 PowerDNS 維護者發布的版本說明，而非假設已有補救方案可用。</p>
+<p><strong>管理員的臨時緩解措施</strong></p>
+<p>在已修補的 resolver 部署之前，運行 BIND、Knot Resolver 或 PowerDNS Recursor 的管理員可以採取數項防禦措施。暫時停用 DNSSEC 驗證可以消除虛假的已驗證假象，但同時亦會完全放棄防篡改偵測——這取捨需仔細衡量。檢視下游應用程式對 AD 位元的處理方式，以及監察 resolver 日誌中有關不存在名稱的異常已驗證答案，則是影響較小的偵測手段，可在修補完成前識別可能已被利用的情況。</p>
+<p>BIND 等遞歸 resolver 是企業及 ISP 網絡的常見配置，因此管理員的首要任務相當明確：找出正在運作的遞歸 resolver、判斷它們是否受影響，並與其他關鍵基礎設施一併優先安排更新。</p>
+<p>對 DNS 社群更廣泛的啟示是：驗證邏輯是否可信，取決於其邊界情況的處理。一項漏洞同時影響三套獨立實現，顯示問題根源在於有關父 zone 名稱處理方式的共通假設——提醒我們，即使安全關鍵協議的設計初衷正是為了提供保障，仍需以對抗性視角加以審視。</p>
+<p>資料來源：The Hacker News，2026 年 12 月 23 日。</p>
+<p><a href="https://thehackernews.com/2026/12/dnssec-flaw-let-attackers-trick-major.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
