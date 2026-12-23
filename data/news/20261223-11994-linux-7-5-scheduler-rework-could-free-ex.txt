@@ -1,0 +1,42 @@
+Date: 2026-12-23 05:23:00
+Author: HKLUG Team
+Title: Linux 7.5 Scheduler Rework Could Free Extra Performance on AMD EPYC Fleets
+Content:
+<h4>Better cache locality on already-deployed hardware could mean free capacity — if your workload fits</h4>
+<p>The scheduler updates destined for Linux 7.5 were merged during the kernel's holiday merge window, according to Phoronix, and for operators running AMD EPYC servers with Cache Aware Scheduling enabled, the changes may squeeze additional performance out of hardware that is already paid for.</p>
+<p>The practical hook is economic rather than technical. Cache Aware Scheduling is, in plain terms, a kernel policy that tries to keep threads running on the same CPU core or cache domain where they already have warm data, instead of bouncing them across the machine. The less a workload's threads are shuffled between cores — particularly across chiplet boundaries or sockets — the less time is wasted re-fetching data that has fallen out of cache. On a densely packed EPYC server, that locality translates directly into usable throughput from silicon already sitting in the rack, with no capital outlay, no rack expansion, and no change to the power budget. For capacity planners, that is the difference between buying your next increment of compute and extracting it from what you own.</p>
+<p>The mechanism matters here. AMD's EPYC topology is built from multiple chiplets, and moving a thread between cores that sit on different CCDs — or on different sockets in a dual-socket box — carries a heavier latency penalty than a migration within a single core complex. A scheduler that understands that topology can, in principle, avoid the most expensive kinds of traffic and let workloads stay where their memory access patterns are cheapest.</p>
+<h5>Conditionality is the catch</h5>
+<p>Phoronix's framing is deliberately conditional: this <em>may</em> deliver additional performance, not that it will. Several caveats keep the claim honest:</p>
+<ul>
+<li><strong>You need Cache Aware Scheduling enabled.</strong> Deployments running default scheduler settings may see little or nothing.</li>
+<li><strong>It is workload-dependent.</strong> Benefits accrue to workloads whose access patterns the policy can actually exploit — multi-threaded, cache-sensitive server work. Desktop users and lightly threaded services are unlikely to notice.</li>
+<li><strong>There are no third-party numbers yet.</strong> The code has just been merged; any figure circulating now is a projection, not a measurement.</li>
+<li><strong>Merge window is not stable kernel.</strong> Linux 7.5 still has to pass through its stabilisation cycle, and the scheduler work could be tuned or partially reverted before it ships.</li>
+</ul>
+<h5>Distribution lag comes next</h5>
+<p>Even after a stable release lands, distribution kernels arrive on their own schedules. Ubuntu, RHEL, SLES, and the major derivatives will carry this work — if at all — only after their own rebase cycles, which for enterprise distributions typically lag mainline by months or longer.</p>
+<h5>What operators should do now</h5>
+<p>There is nothing to deploy today, but there is work to track. Capacity planners and kernel teams running EPYC fleets should watch which distributions eventually carry the 7.5 scheduler changes, and plan to benchmark against their own workload profile rather than relying on anyone else's figures. Treat this as a milestone to follow, not a patch to roll out.</p>
+<p>For operators of data centre capacity — a category that includes deployments in Hong Kong — the appeal is straightforward: performance gains that arrive as a software update, with no refresh cycle attached. The scale of those gains remains to be seen once real benchmarks land.</p>
+<p>Source: <a href="https://www.phoronix.com/news/Linux-7.5-Scheduler-Win">Phoronix — AMD EPYC Squeezing More Performance With Linux 7.5 Scheduler Update</a></p>
+<hr>
+<h4>已部署硬件的快取親和性改善，或可帶來額外容量——前提是你的工作負載配合</h4>
+<p>據 Phoronix 報道，預定納入 Linux 7.5 的排程器更新已在核心的假日 merge window 期間合併。對於已啟用 Cache Aware Scheduling 的 AMD EPYC 伺服器營運商而言，這些改動或許能從已付款的硬件中再榨取額外效能。</p>
+<p>這項賣點的實際吸引力在於經濟層面，而非技術層面。簡單來說，Cache Aware Scheduling 是一項核心策略，嘗試讓執行緒留在原本的 CPU core 或 cache domain 上執行，因為該處已有「熱」數據，而不是把它們在機器內到處搬動。工作負載的執行緒在 core 之間被調動得越少——尤其跨越 chiplet 邊界或 socket——浪費在重新抓取已跌出快取的數據的時間就越少。在一台密集部署的 EPYC 伺服器上，這種親和性可直接轉化為機架上現有晶片的可用吞吐量，無需資本開支、無需擴充機架，亦無需變更電力預算。對容量規劃人員來說，這就是「購買下一份算力」與「從現有設備中榨取算力」之間的分別。</p>
+<p>這裡的運作機制值得留意。AMD 的 EPYC 拓撲由多個 chiplet 構成，把執行緒從位於不同 CCD 的 core 之間搬動——或者在雙路伺服器中跨越不同 socket——所付出的延遲代價，遠高於在同一個 core complex 內遷移。一個理解這種拓撲結構的排程器，理論上可以避開代價最高的數據流動，讓工作負載停留在其記憶體存取模式成本最低的位置。</p>
+<h5>有條件生效才是關鍵</h5>
+<p>Phoronix 的說法刻意留有條件：這<em>可能</em>帶來額外效能，而非必然如此。以下幾點讓該項講法保持誠實：</p>
+<ul>
+<li><strong>必須啟用 Cache Aware Scheduling。</strong> 採用預設排程器設定的部署，可能看不到任何改善。</li>
+<li><strong>視乎工作負載而定。</strong> 受惠的是策略能夠真正利用其存取模式的工作負載——即多執行緒、對快取敏感的伺服器工作。桌面用戶及執行緒數量少的服務，很可能察覺不到差異。</li>
+<li><strong>目前尚無第三方數據。</strong> 相關代碼剛剛合併；現在流傳的任何數字都只是推算，而非實測結果。</li>
+<li><strong>Merge window 並非穩定版核心。</strong> Linux 7.5 仍須經過穩定化週期，排程器的改動在正式發佈前可能被調校或部分回退。</li>
+</ul>
+<h5>接下來是發行版的時間差</h5>
+<p>即使穩定版本推出，各發行版核心仍會按自己的時間表跟進。Ubuntu、RHEL、SLES 及主要衍生版本——若真的會採納這項改動——也要等完成各自的 rebase 週期之後，而企業級發行版通常會落後主線（mainline）數月甚至更長時間。</p>
+<h5>營運商目前應做的事</h5>
+<p>今天沒有任何東西需要部署，但有事項需要跟進。營運 EPYC 機群的容量規劃人員及核心團隊，應留意哪些發行版最終會納入 7.5 的排程器改動，並計劃以自身的負載模式進行基準測試，而非依賴他人的數據。應把它視為一個值得跟進的里程碑，而不是一項可以立即推出的補丁。</p>
+<p>對於數據中心容量的營運商——香港的部署亦屬此類——吸引力顯而易見：效能提升以軟件更新的形式到來，不附帶硬件更新週期。至於提升幅度有多大，則有待真實基準測試出爐後方可知曉。</p>
+<p>來源：<a href="https://www.phoronix.com/news/Linux-7.5-Scheduler-Win">Phoronix — AMD EPYC Squeezing More Performance With Linux 7.5 Scheduler Update</a></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Scheduler-Win" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
