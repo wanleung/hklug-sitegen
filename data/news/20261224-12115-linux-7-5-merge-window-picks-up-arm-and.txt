@@ -1,0 +1,40 @@
+Date: 2026-12-24 19:23:00
+Author: HKLUG Team
+Title: Linux 7.5 Merge Window Picks Up ARM and ARM64 Checksum Speed-Ups
+Content:
+<p>New ARM and ARM64 CRC (cyclic redundancy check) performance optimizations have been merged for the Linux 7.5 merge window, according to Phoronix, which reported the update as part of its coverage of incoming kernel changes.</p>
+<p>The outlet's description of the changes is brief — it confirms that CRC-related work targeting ARM and ARM64 code paths is going into 7.5, without enumerating the specific functions, instruction sequences, or before-and-after benchmark figures involved. This article therefore explains the significance of such changes rather than speculating about technical details that the available source does not provide; readers wanting commit-level detail should watch the LKML merge threads and the final 7.5 changelog as the cycle progresses.</p>
+<h4>Why checksum speed matters</h4>
+<p>CRC is one of the kernel's highest-leverage primitives. It sits directly on the hot path of two subsystems that define host performance:</p>
+<ul>
+<li><strong>Networking.</strong> Per-packet integrity checking, checksum offload handling, and software fallback paths all depend on CRC routines. Any cycle saved per packet compounds across millions of packets, showing up as lower CPU utilisation and higher achievable throughput — particularly on high-pps, small-packet workloads where softirq processing is already the bottleneck.</li>
+<li><strong>Storage.</strong> Filesystem journal and data integrity features (ext4, btrfs), software RAID, and device-mapper integrity targets all lean on CRC32C in particular. Slower checksums translate directly into lower IOPS and higher write amplification cost at the CPU level.</li>
+</ul>
+<p>Because CRC appears in both paths, an architecture-level improvement propagates across every workload on the host rather than benefiting a single application. That is why an apparently minor merge-window item warrants attention from operators, not just kernel developers.</p>
+<h4>Why ARM specifically</h4>
+<p>ARMv8-A and later cores expose optional CRC32 and CRC32C hardware instruction extensions. When the kernel routes the relevant code paths through those instructions, checksum work moves off the general-purpose ALU and into dedicated silicon — but only if the kernel's per-architecture code actually selects those fast paths, applies them in the right contexts, and avoids overheads (such as misaligned handling or excessive call boundaries) that erode the hardware's advantage.</p>
+<p>Recurring optimizations like the ones merged for 7.5 are precisely that ongoing tuning work: turning a capability that exists in the silicon into throughput that appears in production. ARM hardware features are only as good as the kernel code that exploits them, and results are kernel-version dependent.</p>
+<h4>What it means for operators</h4>
+<p>The practical takeaway for anyone running Graviton-, Ampere-, or Apple Silicon-based instances is straightforward: these gains arrive through a routine kernel upgrade, with no application changes, recompilation, or configuration work required. Incremental improvements to checksum paths compound across networking and storage simultaneously.</p>
+<p>There is also a methodological point worth flagging: when benchmarking or selecting ARM64 hosts for qualification testing, pin and record the kernel version alongside instance size and disk tier. Two otherwise identical ARM64 machines can post measurably different network and storage figures purely from differences in kernel vintage — and CRC paths are exactly the kind of code that changes between releases.</p>
+<p>As always with merge-window reporting, the final contents of Linux 7.5 will be confirmed as the cycle moves toward release. Phoronix's item is the starting point here; the merge commits themselves will settle what, precisely, changed.</p>
+<p><em>Source: Phoronix, "New ARM/ARM64 CRC Optimizations Merged For Linux 7.5".</em></p>
+<hr>
+<p>據 Phoronix 報導，全新的 ARM 及 ARM64 CRC（循環冗餘檢查）效能優化已合併至 Linux 7.5 的合併視窗，該媒體將此更新列為內核變更追蹤報道的一部分。</p>
+<p>該媒體對此項變更的描述相當簡短——僅確認針對 ARM 及 ARM64 代碼路徑的 CRC 相關工作將納入 7.5 版本，但並未逐一列出具體涉及的函數、指令序列，或優化前後的基準測試數據。因此，本文著重說明此類變更的意義，而非猜測現有資料未提供的技術細節；希望取得 commit 級別詳情的讀者，可留意 LKML 的 merge 討論串，以及隨開發週期推進而出現的 7.5 最終 changelog。</p>
+<h4>為何校驗和速度至關重要</h4>
+<p>CRC 是內核中影響力最高的基礎操作之一。它直接處於決定主機效能的兩大子系統的關鍵路徑上：</p>
+<ul>
+<li><strong>網絡。</strong> 每個封包的完整性檢查、checksum offload 處理以及軟件回退路徑，全都依賴 CRC 例程。每個封包節省的時鐘週期，會在數以百萬計的封包中不斷累積，最終體現為更低的 CPU 使用率及更高的可達吞吐量——尤其在高 pps（每秒封包數）、小封包的工作負載中，softirq 處理本身已是瓶頸所在。</li>
+<li><strong>存儲。</strong> 文件系統 journal 及數據完整性功能（ext4、btrfs）、軟件 RAID 以及 device-mapper 完整性目標，尤其依賴 CRC32C。較慢的校驗和會直接轉化為 CPU 層面上更低的 IOPS 及更高的寫入放大成本。</li>
+</ul>
+<p>由於 CRC 同時出現在上述兩條路徑，架構層面的改善會傳遞至主機上的每一項工作負載，而非只惠及單一應用程式。正因如此，一個看似微不足道的合併視窗項目，值得系統維護人員而不只是內核開發者關注。</p>
+<h4>為何特別是 ARM</h4>
+<p>ARMv8-A 及更新的處理器核心提供可選的 CRC32 及 CRC32C 硬件指令擴展。當內核將相關代碼路徑導向這些指令時，校驗和運算便會從通用 ALU 轉移至專用硬件之上——但前提是內核的各架構代碼確實選取了這些快速路徑、在正確的語境中應用它們，並避免侵蝕硬件優勢的額外開銷（例如非對齊處理或過多的函數調用邊界）。</p>
+<p>像此次為 7.5 合併的這類反覆優化，正是持續調校的工作：將晶片中已存在的能力，轉化為生產環境中可見的吞吐量。ARM 硬件特性的價值取決於利用它的內核代碼，且成果與內核版本息息相關。</p>
+<h4>對系統維護人員的意義</h4>
+<p>對於任何運行 Graviton、Ampere 或 Apple Silicon 基礎實例的人來說，實際結論十分簡單明瞭：這些收益透過例行的內核升級即可獲得，無需改動應用程式、重新編譯或進行配置工作。校驗和路徑的逐步改善，會同時在網絡和存儲兩方面累積效益。</p>
+<p>另有一點方法論值得注意：在對 ARM64 主機進行基準測試或選型評估時，應將內核版本與實例規格及磁碟層級一併記錄。兩台其他方面完全相同的 ARM64 機器，僅因內核版本差異，便可能在網絡及存儲數據上呈現可量度的差異——而 CRC 路徑恰恰是每次版本發佈間會發生變化的那類代碼。</p>
+<p>一如所有關於合併視窗的報道，Linux 7.5 的最終內容仍須待開發週期接近發佈時才會確認。Phoronix 的報道只是起點；最終究竟有何改動，將由 merge commits 本身來定案。</p>
+<p><em>資料來源：Phoronix，〈New ARM/ARM64 CRC Optimizations Merged For Linux 7.5〉。</em></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-CRC" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
