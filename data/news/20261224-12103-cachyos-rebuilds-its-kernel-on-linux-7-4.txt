@@ -1,0 +1,38 @@
+Date: 2026-12-24 18:52:00
+Author: HKLUG Team
+Title: CachyOS Rebuilds Its Kernel on Linux 7.4, With Benchmark Results Going Both Ways
+Content:
+<h3>CachyOS Rebuilds Its Kernel on Linux 7.4, With Benchmark Results Going Both Ways</h3>
+<p>CachyOS, the Arch Linux derivative known for its tuned package set and optimised kernel builds, has shipped a new kernel based on Linux 7.4 — and independent benchmarks suggest the update is a mixed bag rather than a straight-line speedup.</p>
+<p>According to a review published by Phoronix, the new CachyOS kernel combines a rebase against the latest upstream Linux release with several distribution-specific changes: a regenerated AutoFDO profile, the addition of MGLRU-FG patches, EEVDF scheduler optimisations, and other tweaks to the project's kernel configuration. Comparing the distribution's performance month over month, the outlet found that some tests improved while others regressed — an outcome the project itself has been open about publishing.</p>
+<h4>What actually changed</h4>
+<p>Three technical changes carry most of the weight in this release, and each maps to a scenario ordinary desktop users will recognise.</p>
+<p><strong>AutoFDO profile.</strong> Automatic Feedback-Directed Optimisation uses runtime profiling data to guide how the compiler arranges code branches. The profile tells the compiler which paths are executed frequently so it can lay them out for better cache and branch-prediction behaviour. Gains from this technique concentrate in branch-heavy code — compilation, application logic, and similar workloads — and are effectively invisible in code paths the profile under-represents, which is one reason regressions can appear alongside improvements.</p>
+<p><strong>MGLRU-FG patches.</strong> These extend the upstream Multi-Gen LRU page-reclaim mechanism, which decides how the kernel evicts memory pages under pressure. The patches are most relevant when memory is genuinely contended — for example, a browser, a game, and a background build competing for the same RAM — rather than in idle, single-task use.</p>
+<p><strong>EEVDF optimisations.</strong> The scheduler changes affect how the kernel balances competing tasks, with the largest visible effect on latency-sensitive and interactive responsiveness rather than on raw throughput numbers.</p>
+<h4>Reading the results</h4>
+<p>For anyone weighing an upgrade at year's end, the benchmark picture is best treated as directional rather than definitive. Combining an upstream kernel rebase with a freshly regenerated compiler profile will inevitably shift performance in both directions; a profile-guided build can slow down paths the profiling run didn't exercise much. Aggregate scores on a single hardware configuration also say nothing about battery life, server throughput, or memory-pressure behaviour — all scenarios where these particular changes are likely to matter more.</p>
+<p>Notably, publishing month-over-month comparisons including regressions is commendable transparency for a downstream project carrying a custom patch stack. It gives users something many stock distributions don't offer: measurable evidence of how tuning decisions actually land.</p>
+<h4>Upgrade guidance</h4>
+<p><strong>Existing CachyOS users</strong> should take the update. Upstream currency — newer hardware support and security fixes — generally outweighs narrow benchmark regressions on one test suite. As with any kernel change, keep a known-good entry in the bootloader so a rollback is one reboot away.</p>
+<p><strong>Desktop Linux users shopping for a distribution</strong> should not treat this release as a reason to switch. CachyOS's value proposition lies in its tuned packages, preconfigured schedulers, and kernel configuration as a whole; a single kernel version's mixed results neither proves nor disproves it.</p>
+<p><strong>Server operators</strong> face a different calculus: if a workload is stable and security-patched, waiting for the next point release to observe how the AutoFDO profile and MGLRU-FG patches behave under sustained load is a reasonable posture. In either camp, this is best understood as an incremental tuning release rather than a generational leap — but for a downstream distribution, incremental and honest is a workable place to end the year.</p>
+<p><em>Source: Phoronix, "CachyOS Ending 2026 With Some Performance Improvements, Some Regressions."</em></p>
+<hr>
+<h3>CachyOS 基於 Linux 7.4 重建核心，基準測試結果好壞參半</h3>
+<p>CachyOS 是 Arch Linux 的衍生發行版，以經過調校的軟件套件及最佳化核心編譯見稱，現已推出基於 Linux 7.4 的新核心——獨立基準測試顯示，這次更新的結果好壞參半，並非單純的全面提速。</p>
+<p>根據 Phoronix 發表的評測，新版 CachyOS 核心結合了對最新上游 Linux 版本的 rebase，以及多項發行版專屬改動：重新生成的 AutoFDO profile、加入 MGLRU-FG patches、EEVDF 排程器最佳化，以及對項目核心配置的其他調整。該媒體逐月比較發行版的效能表現後發現，部分測試有所改善，另一些則出現退步——項目本身對此一直持開放態度，願意公開發布相關結果。</p>
+<h4>實際改動了什麼</h4>
+<p>今次版本有三項技術改動佔了主要比重，而且每一項都對應一般桌面用戶熟悉的場景。</p>
+<p><strong>AutoFDO profile。</strong> 自動回饋導向最佳化（Automatic Feedback-Directed Optimisation）利用執行時期的 profiling 數據，引導編譯器如何安排代碼分支。Profile 告訴編譯器哪些路徑執行頻繁，使其能據此佈局，以獲得更佳的 cache 及分支預測表現。此技術的收益集中於分支密集的代碼——編譯、應用邏輯及類似工作負載——而在 profile 覆蓋不足的代碼路徑中幾乎不可見，這正是退步可能與改善同時出現的原因之一。</p>
+<p><strong>MGLRU-FG patches。</strong> 這些 patches 擴展了上游的 Multi-Gen LRU 頁面回收機制，該機制決定核心在記憶體壓力下如何逐出記憶體頁。相關 patches 最能發揮作用的時機是記憶體真正出現爭用——例如瀏覽器、遊戲及背景編譯同時爭奪同一記憶體——而非閒置的單一任務使用情況。</p>
+<p><strong>EEVDF 最佳化。</strong> 排程器的改動影響核心如何平衡競爭中的任務，其最大可見效果體現在延遲敏感及互動反應速度上，而非單純的吞吐量數字。</p>
+<h4>如何解讀測試結果</h4>
+<p>對於年末考慮升級的用戶而言，基準測試結果最好視為方向性指標，而非定論。將上游核心 rebase 與新生成的編譯 profile 結合，無可避免地會令效能向兩個方向變動；profile 引導的編譯可能令 profiling 運行中較少觸及的路徑變慢。此外，單一硬件配置的綜合分數，對於電池續航力、伺服器吞吐量或記憶體壓力下的表現完全沒有說明——而在這些場景中，本次改動很可能更為關鍵。</p>
+<p>值得注意的是，一個攜帶自訂 patch 組合的下游項目，願意逐月發布包含退步在內的比較結果，是值得稱許的透明做法。它為用戶提供了許多原廠發行版所沒有的東西：可量度的證據，說明調校決策實際上帶來了甚麼效果。</p>
+<h4>升級建議</h4>
+<p><strong>現有 CachyOS 用戶</strong>應該接受是次更新。上游的時效性——更新的硬件支援及保安修補——一般而言比某一套件中窄幅的基準測試退步更為重要。與任何核心改動一樣，請在 bootloader 保留一個已知良好的啟動項目，以便一次重啟即可回滾。</p>
+<p><strong>正在挑選發行版的桌面 Linux 用戶</strong>不應將這次發布當作轉換的理由。CachyOS 的價值主張在於其調校過的軟件包、預設的排程器以及整體核心配置；單一核心版本的好壞參半結果，既不能證明亦不能否定這一點。</p>
+<p><strong>伺服器營運者</strong>面對的是另一套計算：如果工作負載穩定且已套用保安修補，等待下一個 point release，觀察 AutoFDO profile 及 MGLRU-FG patches 在持續負載下的表現，是合理的做法。無論屬於哪個陣營，今次最好理解為一次漸進式的調校更新，而非跨代跳躍——但對一個下游發行版而言，漸進而誠實，已是為一年畫上句號的可行位置。</p>
+<p><em>來源：Phoronix，〈CachyOS Ending 2026 With Some Performance Improvements, Some Regressions〉</em></p>
+<p><a href="https://www.phoronix.com/review/cachyos-december-2026" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
