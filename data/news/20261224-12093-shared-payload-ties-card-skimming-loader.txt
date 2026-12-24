@@ -1,0 +1,53 @@
+Date: 2026-12-24 15:32:00
+Author: HKLUG Team
+Title: Shared Payload Ties Card-Skimming Loaders Across 300+ Payment Pages in Eight Countries
+Content:
+<p>```</p>
+<p>A card-skimming campaign first detected last month on dozens of U.S. newspaper checkout pages is one node of a far larger operation: more than 300 payment pages across eight countries, according to Guardio Labs research shared with The Hacker News.</p>
+<p>Those newspaper checkouts were not an isolated cluster. Guardio Labs has since traced them to a single, coordinated deployment. The affected pages span parking-fine portals, utility billing systems, tax services, and social-security sites, among other payment-facing services. The full list of the eight countries and the complete sector breakdown have not been disclosed.</p>
+<h5>The shared payload matters more than the page count</h5>
+<p>The figure is striking, but the architecture is the part defenders should focus on. The loaders planted on these pages are thin — they exist mainly to pull a second-stage payload from shared infrastructure. Two consequences follow.</p>
+<p>First, per-site cleanup does not close the incident. An operator can repoint or update the centrally served payload and re-engage every page in the campaign without touching each site individually. Removing a visible script from one checkout page leaves the underlying access path intact.</p>
+<p>Second, detection built around static signatures or the presence of a skimmer in the DOM will miss loaders that sit dormant or fetch their payload only on demand. Any page that pulls the shared second-stage resource should be treated as potentially compromised even when nothing suspicious is visible at load time.</p>
+<h5>Open questions</h5>
+<p>Several material details remain unresolved. The initial access vector has not been established — it could be compromised administrative credentials, a vulnerable third-party script, or a wider supply-chain component. It is also unclear how many affected pages are still live versus remediated, what indicators of compromise Guardio Labs has published, whether victims were notified, and how the affected portals have responded. No attribution to a threat group has been made.</p>
+<p>All scope figures in this article — the 300-plus pages and the eight countries — are Guardio Labs' current estimate, pending its full write-up.</p>
+<h5>What payment-page operators should check now</h5>
+<p>Guardio Labs shared its findings exclusively with The Hacker News, so no IOC list is available to defenders yet. Until that lands, the practical work falls to operators of payment-facing properties:</p>
+<ul>
+<li><strong>Content Security Policy:</strong> enforce a policy restricting script sources to an explicit allowlist and disallowing <code>data:</code> and unexpected third-party origins — verify it is enforced, not merely reported.</li>
+<li><strong>Subresource Integrity:</strong> confirm every third-party script on checkout pages carries a valid SRI hash, and automate hash rotation so teams are not tempted to disable checks.</li>
+<li><strong>Runtime DOM monitoring:</strong> alert on injected <code>&lt;script&gt;</code> nodes, new form fields, and unexpected event listeners added after page load — the classic skimmer behaviour.</li>
+<li><strong>Template integrity and admin logs:</strong> diff payment-page templates against known-good baselines, and review admin access logs for unexplained template or plugin changes.</li>
+<li><strong>Third-party script inventory:</strong> maintain a current list of every script tag on payment pages, with a named owner and a review cadence.</li>
+<li><strong>Egress logging:</strong> flag client-side requests to unfamiliar domains, particularly domains registered recently or served with short-lived certificates.</li>
+</ul>
+<h5>A general exposure class</h5>
+<p>Reporting to date identifies none of the eight affected countries and makes no claim about Hong Kong or wider APAC payment and e-government portals. For regional operators, the class-of-exposure point still applies: any portal that renders payment forms server-side or embeds third-party scripts faces the same Magecart-style injection risk, and a shared-payload campaign of this shape could scale into a market unnoticed if detection is limited to signature checks.</p>
+<p>The broader lesson is structural. Payment-page security depends on continuous controls — enforced CSP, hash-rotated SRI, runtime monitoring, template integrity — rather than incident-by-incident cleanup. With no IOCs, no attribution, and no confirmed entry point published yet, that checklist is the most actionable thing operators have.</p>
+<p>A follow-up on Guardio Labs' full write-up may supply the missing country list, sector breakdown, IOC set, and live-versus-remediated counts.</p>
+<hr>
+<p>一個上月首次在數十個美國報章結帳頁面偵測到的竊卡活動，只是一場規模龐大的行動中的一個節點：根據 Guardio Labs 提供予 The Hacker News 的研究，涉及八個國家共300多個付款頁面。</p>
+<p>那些報章結帳頁面並非孤立的個案。Guardio Labs 其後將其追溯至一次單一、協調的部署。受影響的頁面涵蓋停車罰款入口網站、公用事業收費系統、稅務服務及社會保障網站等面向付款的服務。八個國家的完整名單及各行業的分佈細節尚未公布。</p>
+<h5>共用負載比頁面數目更關鍵</h5>
+<p>該數字固然驚人，但防禦者應關注的是架構。植入這些頁面的裝載程式十分輕量——其存在目的主要是從共用基礎設施抓取第二階段負載。由此產生兩個後果。</p>
+<p>首先，逐站清理並不能終結事件。營運者只需重新指向或更新由中央傳送的負載，即可重新啟動行動中所有頁面，無須逐一處理各站點。從一個結帳頁面移除可見的 script，底層的存取路徑依然存在。</p>
+<p>其次，基於靜態特徵碼或 DOM 中存在竊取程式來建立的偵測，會漏掉處於休眠狀態、或僅在有需要時才抓取負載的裝載程式。任何抓取共用第二階段資源的頁面，即使載入時看不到可疑跡象，也應視為可能已遭入侵。</p>
+<h5>未解問題</h5>
+<p>若干關鍵細節仍未厘清。初始入侵途徑尚未確認——可能是被盜用的管理員憑據、有漏洞的第三方 script，或是更廣泛的供應鏈組件。目前亦不清楚仍有多少受影響頁面在線上運作、多少已完成補救，Guardio Labs 已公布哪些入侵指標（IOC），受害者是否獲通知，以及受影響入口網站的應對方式。尚未有任何組織被歸因於某威脅團體。</p>
+<p>本文所有範圍數字——300多個頁面及八個國家——均為 Guardio Labs 的現階段估計，有待其完整報告發布。</p>
+<h5>付款頁面營運者現階段應檢查的事項</h5>
+<p>Guardio Labs 獨家將研究結果提供予 The Hacker News，因此防禦者目前仍未取得 IOC 清單。在名單公布之前，實際工作落在面向付款資產的營運者身上：</p>
+<ul>
+<li><strong>Content Security Policy：</strong>強制執行政策，將 script 來源限制於明確的允許清單，並禁止 <code>data:</code> 及非預期的第三方 origin——須核實政策已實際強制執行，而非僅作報告。</li>
+<li><strong>Subresource Integrity：</strong>確認結帳頁面上每個第三方 script 均附有有效的 SRI hash，並自動化 hash 輪換，避免團隊因麻煩而關閉檢查。</li>
+<li><strong>執行期 DOM 監控：</strong>對注入的 <code>&lt;script&gt;</code> 節點、新增表單欄位，以及頁面載入後加入的非預期 event listener 發出警報——這是竊取程式的典型行為。</li>
+<li><strong>範本完整性及管理員日誌：</strong>將付款頁面範本與已知良好的基準進行差異比對，並覆核管理員存取日誌，查找無法解釋的範本或 plugin 更改。</li>
+<li><strong>第三方 script 清單：</strong>維護付款頁面上所有 script 標籤的最新清單，指明負責人及覆核週期。</li>
+<li><strong>對外連線日誌：</strong>標記來自陌生域名的用戶端請求，尤其是近期註冊或採用短效期憑證的域名。</li>
+</ul>
+<h5>一類普遍的暴露風險</h5>
+<p>目前的報導未指認八個受影響國家中任何一國，亦未就香港或更廣泛的亞太區付款及電子政府入口網站作出任何聲稱。對區域營運者而言，「暴露類別」的觀點依然適用：任何以伺服器端渲染付款表單、或嵌入第三方 script 的入口網站，面臨同樣的 Magecart 式注入風險；若偵測僅限於特徵碼比對，此類共用負載行動的攻擊模式可能悄然擴展至整個市場而不被察覺。</p>
+<p>更廣泛的教訓在於結構層面。付款頁面安全依賴持續性的控制措施——強制執行的 CSP、輪換 hash 的 SRI、執行期監控、範本完整性——而非逐案清理。在 IOC、歸因及已確認的入侵點均尚未公布的情況下，這份清單是營運者目前最具可操作性的依據。</p>
+<p>Guardio Labs 的完整後續報告或可補充缺失的國家名單、行業分佈、IOC 集合，以及線上與已補救頁面的數目。</p>
+<p><a href="https://thehackernews.com/2026/12/hackers-plant-card-skimming-loaders-on.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
