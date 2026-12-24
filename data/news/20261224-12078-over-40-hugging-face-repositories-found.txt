@@ -1,0 +1,42 @@
+Date: 2026-12-24 12:03:00
+Author: HKLUG Team
+Title: Over 40 Hugging Face Repositories Found Rehearsing Attacks on AI Model Infrastructure
+Content:
+<p>Security researchers have uncovered a coordinated campaign that uses Hugging Face repositories as a staging ground for developing ways to attack AI model infrastructure, The Hacker News reported on 24 December. According to JFrog's research, more than 40 repositories — all following a systematic naming pattern — were set up to carry malicious pickle payloads, deliberately crafted model files, malformed SafeTensors objects, and reconnaissance probes against AI tooling.</p>
+<p>No victim or threat actor has been named in the disclosure, and the repositories appear to function as a test bed rather than evidence of a live compromise. The systematic naming across the set suggests deliberate organisation rather than opportunistic abuse: these were not stray uploads, but a curated library of techniques.</p>
+<p><strong>Why the SafeTensors detail matters most</strong></p>
+<p>The headline-grabbing element is the pickle payloads — Python's serialisation format is a well-known code-execution vector, and loading an untrusted pickle can run arbitrary code on the machine doing the loading. That risk is old news to most developers. The more telling detail is the presence of malformed SafeTensors objects.</p>
+<p>SafeTensors was adopted by much of the community precisely to close the pickle gap: it is a non-executable format designed for safe tensor storage. The discovery that attackers are crafting malformed inputs against it indicates they are probing the newer, nominally safe format — not merely recycling the known weakness. For teams that migrated to SafeTensors and considered the pickle problem solved, that is a signal worth attention: parser-level bugs in a "safe" format can still be reachable before any validation completes. The malformed objects are a signal of reconnaissance, not a disclosed parser bug — but the distinction does not make the probing any less worth watching.</p>
+<p><strong>What this means for teams consuming public models</strong></p>
+<p>The practical posture for any organisation pulling models from public hubs is straightforward:</p>
+<ul>
+<li><strong>Treat model files as untrusted code.</strong> A repository on a reputable hub is not an assurance of safety. Provenance matters: check the publisher, the commit history, and whether the artefact matches what upstream actually shipped.</li>
+<li><strong>Prefer SafeTensors, but do not treat it as a silver bullet.</strong> Continue using it over pickle where possible, while assuming its parser can have bugs — the JFrog findings are a case in point.</li>
+<li><strong>Hash-pin and verify artefacts.</strong> Pin specific revisions and verify checksums rather than pulling "latest".</li>
+<li><strong>Scan before CI pulls.</strong> Include repository history in scanning, not just the current tree; a clean-looking HEAD can sit on top of earlier malicious commits.</li>
+<li><strong>Isolate model loading from credentials.</strong> Load models in a sandboxed, least-privilege environment, so that a successful exploit cannot reach tokens, keys, or production systems.</li>
+<li><strong>Know the difference between pickle risks and SafeTensors risks.</strong> The two formats fail differently, and defences tuned only for one will not catch the other.</li>
+</ul>
+<p><strong>The bigger picture</strong></p>
+<p>This story is not a breach notification — it is a window into preparation. The attackers behind these repositories appear to be assembling and testing a catalogue of techniques against the AI supply chain, the same supply chain that most teams now treat as a routine upstream dependency. Model hubs have become the package registries of the AI stack, and they are beginning to attract the same pre-positioning behaviour that package registries have seen for years.</p>
+<p>JFrog's analysis remains ongoing, and details on which specific AI pipelines were targeted, or any eventual attribution, may follow. In the meantime, the disclosure is a prompt for anyone with an automated model-ingestion pipeline to review what it pulls, where it runs it, and what that process can reach.</p>
+<hr>
+<p>據 The Hacker News 於12月24日報道，安全研究人員揭露了一項有組織的行動，利用 Hugging Face 倉庫作為開發攻擊 AI 模型基礎設施手法的根據地。根據 JFrog 的研究，超過40個倉庫——全部遵循統一的命名模式——被建立起來，用以放置惡意 pickle payload、刻意構造的模型檔案、格式異常的 SafeTensors 物件，以及針對 AI 工具的偵察探測。</p>
+<p>是次披露並未指名任何受害者或威脅行為者，而相關倉庫看來只是用作測試平台，並非實際入侵的證據。整組倉庫呈現系統性的命名規則，顯示這是刻意組織而非機會性濫用：這些並非零散上傳，而是一套經整理的技術庫。</p>
+<p><strong>為何 SafeTensors 相關細節最為關鍵</strong></p>
+<p>最受矚目的是 pickle payload——Python 的序列化格式是眾所周知的程式碼執行途徑，載入不受信任的 pickle 可以在載入機器上執行任意程式碼。對大多數開發者而言，此風險早已不是新聞。更具指標意義的細節，是格式異常的 SafeTensors 物件的出現。</p>
+<p>SafeTensors 之所以被社群廣泛採用，正是為了填補 pickle 的漏洞：它是一種不可執行的格式，專為安全儲存 tensor 而設計。攻擊者正針對此格式構造異常輸入，顯示他們正在探測這個較新的、名義上安全的格式——而不只是重複利用已知弱點。對於已遷移至 SafeTensors 並認為 pickle 問題已獲解決的團隊而言，這是一個值得關注的信號：在「安全」格式中的 parser 層面漏洞，仍可能在任何驗證完成之前被觸及。這些異常物件是偵察活動的信號，而非已披露的 parser 漏洞——但這一區別並不會令這種探測減少值得監察的程度。</p>
+<p><strong>這對使用公開模型的團隊意味著什麼</strong></p>
+<p>任何從公開 hub 拉取模型的機構，實際應對姿態相當直接：</p>
+<ul>
+<li><strong>將模型檔案視為不受信任的程式碼。</strong> 位於知名 hub 上的倉庫並不等同安全保證。來源追溯十分重要：查核發布者、commit 歷史，以及該 artefact 是否與上游實際發布的內容一致。</li>
+<li><strong>優先使用 SafeTensors，但不要視為萬靈丹。</strong> 在可行情況下繼續以 SafeTensors 取代 pickle，同時假設其 parser 同樣可能存在漏洞——JFrog 的發現正是例證。</li>
+<li><strong>以 hash 鎖定並驗證 artefact。</strong> 鎖定特定 revision 並核對 checksum，而非直接拉取「latest」。</li>
+<li><strong>在 CI 拉取前進行掃描。</strong> 掃描範圍應包括倉庫歷史，而非僅限目前的 tree；看似乾淨的 HEAD 可能疊加在早前的惡意 commit 之上。</li>
+<li><strong>將模型載入與憑證隔離。</strong> 在 sandbox、最小權限環境中載入模型，使成功的 exploit 無法接觸 token、key 或生產系統。</li>
+<li><strong>了解 pickle 風險與 SafeTensors 風險的分別。</strong> 兩種格式的失效方式不同，只針對其中一種調校的防禦措施無法攔截另一種。</li>
+</ul>
+<p><strong>大圖景</strong></p>
+<p>這則報道並非入侵通報，而是讓我們得以一窺攻擊者的準備工作。這些倉庫背後的攻擊者，正逐步建立並測試一套針對 AI 供應鏈的攻擊手法目錄，而這條供應鏈正是目前大多數團隊視為例行上游依賴的一環。Model hub 已成為 AI 技術堆疊的 package registry，並開始吸引同樣的預先佈置行為——這種行為在 package registry 上已屢見不鮮。</p>
+<p>JFrog 的分析仍在進行中，關於具體針對哪些 AI pipeline，或任何最終歸屬的細節，可能稍後公布。與此同時，是次披露對任何擁有自動化模型匯入 pipeline 的人都是一個提示：審視它拉取甚麼、在哪裡運行，以及該流程可以接觸到甚麼。</p>
+<p><a href="https://thehackernews.com/2026/12/researchers-uncover-40-hugging-face.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
