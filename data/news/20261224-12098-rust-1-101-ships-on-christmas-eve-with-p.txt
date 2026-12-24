@@ -1,0 +1,50 @@
+Date: 2026-12-24 15:23:00
+Author: HKLUG Team
+Title: Rust 1.101 Ships on Christmas Eve With Per-Function Optimization Control
+Content:
+<p>Rust 1.101 arrived as the language's new stable release on Christmas Eve, bringing support for tuning optimisation on a per-function basis rather than only across an entire crate.</p>
+<h4>What actually changed</h4>
+<p>Until now, the <code>opt-level</code> setting in <code>Cargo.toml</code> was effectively all-or-nothing for a crate: you chose a level for every compilation unit in it. Developers who needed one hot path compiled aggressively and one cold path compiled for size had few clean options — split the crate, push work through build-script indirection, or accept a blunt compromise.</p>
+<p>Rust 1.101 adds an <code>#[optimize(...)]</code> attribute that takes one of three directives:</p>
+<pre><code class="language-rust">#[optimize(size)]
+fn serialise_header(buf: &amp;mut [u8]) { /* ... */ }
+
+#[optimize(speed)]
+fn checksum_block(block: &amp;[u8]) -&gt; u32 { /* ... */ }
+
+#[optimize(none)]
+fn dump_state_for_log(state: &amp;State) { /* ... */ }
+</code></pre>
+<p>The syntax will feel familiar to anyone who has worked with GCC or Clang's <code>__attribute__((optimize(...)))</code>, which has offered comparable per-function control for years. Rust's version is layered on top of the crate-wide <code>opt-level</code> rather than replacing it, so the attribute steers the compiler's choices for that specific function within the broader profile you have already set.</p>
+<h4>Who this matters for</h4>
+<p>Two audiences benefit most immediately. The first is size-constrained targets — embedded firmware and WebAssembly builds, where a single aggressively inlined or vectorised helper can push an image past a partition boundary. The second is debugging: marking a function <code>#[optimize(none)]</code> keeps it legible under a debugger without forcing you to drop the whole crate to <code>-O0</code> and wait on every rebuild.</p>
+<p>For engineers working across both worlds, the practical gain is that optimisation stops being a crate-shaped decision and starts being a code-shaped one.</p>
+<h4>The caveat</h4>
+<p>This is a directional hint, not a guarantee. The compiler retains full authority over inlining, loop unrolling, and vectorisation, and may override your annotation. Treat the attribute as an input to your tuning process — profiling still decides what actually ships.</p>
+<p>Before adopting it in a build pipeline, confirm from the official release notes whether <code>#[optimize(...)]</code> is stable, nightly-only, or gated behind a feature flag; that determines whether the snippets above will compile on your toolchain today.</p>
+<hr />
+<p><em>Sources: Phoronix, <a href="https://www.phoronix.com/news/Rust-1.101">Rust 1.101 release coverage</a>, and the official Rust 1.101 release notes. Note: Phoronix's report initially referred to the release as "1.01" before switching to 1.101; readers should confirm version numbers and attribute syntax against the official release notes rather than any single third-party write-up.</em></p>
+<hr>
+<p>Rust 1.101 於聖誕前夕作為該語言的新穩定版本正式發佈，帶來了逐函式調校最佳化的能力，而非僅以整個 crate 為單位設定。</p>
+<h4>實際改變了什麼</h4>
+<p>在此之前，<code>Cargo.toml</code> 中的 <code>opt-level</code> 設定對一個 crate 實際上是非黑即白：你為其內所有編譯單元選擇同一個等級。如果開發者需要某條熱門路徑激進編譯、另一條冷門路徑以體積為先，可選的乾淨方案寥寥無幾——拆分 crate、透過 build script 間接處理工作，或者接受一個粗劣的折衷方案。</p>
+<p>Rust 1.101 加入了 <code>#[optimize(...)]</code> 屬性，接受以下三種指令之一：</p>
+<pre><code class="language-rust">#[optimize(size)]
+fn serialise_header(buf: &amp;mut [u8]) { /* ... */ }
+
+#[optimize(speed)]
+fn checksum_block(block: &amp;[u8]) -&gt; u32 { /* ... */ }
+
+#[optimize(none)]
+fn dump_state_for_log(state: &amp;State) { /* ... */ }
+</code></pre>
+<p>對任何接觸過 GCC 或 Clang <code>__attribute__((optimize(...)))</code> 的人來說，這套語法都會感到熟悉——該語法多年來已提供相近的逐函式控制。Rust 的版本是建立於整體 crate <code>opt-level</code> 之上，而非取而代之，因此該屬性是在你已設定的整體配置之內，引導編譯器就該特定函式作出選擇。</p>
+<h4>對誰最重要</h4>
+<p>有兩類使用者可即時受惠。第一類是體積受限的目標——嵌入式韌體及 WebAssembly build，當中一條被激進內聯或向量化的 helper 就足以令映像檔超出分區邊界。第二類是除錯：把函式標記為 <code>#[optimize(none)]</code> 可令其在除錯器下保持可讀，同時無需把整個 crate 降至 <code>-O0</code> 並等候每次重新編譯。</p>
+<p>對同時兼顧兩個世界的工程師而言，實際收益在於最佳化不再是一個「crate 形狀」的決定，而變成一個「程式碼形狀」的決定。</p>
+<h4>注意事項</h4>
+<p>這是指向性的提示，並非保證。編譯器保留對內聯、迴圈展開及向量化的完全控制權，可能會覆蓋你的標註。應把該屬性視為調校流程的其中一項輸入——最終仍是 profiling 決定真正發佈的內容。</p>
+<p>在採納到 build pipeline 之前，請先從官方發佈說明確認 <code>#[optimize(...)]</code> 屬於穩定版、僅限 nightly，還是受 feature flag 門控；這決定了上述程式碼片段今日能否在你的工具鏈上編譯。</p>
+<hr />
+<p><em>資料來源：Phoronix、<a href="https://www.phoronix.com/news/Rust-1.101">Rust 1.101 發佈報導</a>，以及官方 Rust 1.101 發佈說明。註：Phoronix 的報導最初把該版本稱為「1.01」，其後才改為 1.101；讀者應對照官方發佈說明核實版本號及屬性語法，不應只依賴任何單一第三方文章。</em></p>
+<p><a href="https://www.phoronix.com/news/Rust-1.101" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
