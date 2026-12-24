@@ -1,0 +1,99 @@
+Date: 2026-12-24 07:24:00
+Author: HKLUG Team
+Title: 微軟示警未修復 SMB Signing 缺陷：AES-GMAC 偽造可讓攻擊者接管受害者檔案權限
+Content:
+<h3>微軟示警未修復 SMB Signing 缺陷：AES-GMAC 偽造可讓攻擊者接管受害者檔案權限</h3>
+<p>微軟已就 Windows 11 與 Windows Server 中一項<strong>尚未修復</strong>的 SMB signing 缺陷發出警告。三點事實決定處理優先次序：目前<strong>沒有補丁可用</strong>、發動攻擊<strong>不需要在伺服器上擁有任何帳戶</strong>、一旦得手，攻擊者可讀取、修改或刪除<strong>受害已登入使用者能存取的全部檔案</strong>。相關內容由 The Hacker News 報導。</p>
+<blockquote>
+<p><strong>編輯註記</strong>：以下「管理員可以做的五件事」屬本刊編輯建議，並非 Microsoft 或 MSRC 的官方指引。</p>
+</blockquote>
+<h4>SMB Signing 本來要保障什麼</h4>
+<p>SMB signing 是 Windows 檔案分享協定的完整性機制：每則 SMB 訊息在傳輸時加上數碼簽章，接收端驗證後才接受，目的是防止流量在傳輸途中被竄改。在多數企業的 hardening baseline 中，「SMB signing enforced」通常被勾選為已完成項目。</p>
+<p>問題在於：<strong>enforcement（強制啟用）不等於 signing 正確（signing 正確性）</strong>。這項缺陷正是落在後者。</p>
+<h4>攻擊路徑（白話版）</h4>
+<p>用一句話說明：<strong>簽章本身被繞過了，但伺服器仍然「相信」這些訊息。</strong></p>
+<ol>
+<li>攻擊者能夠攔截一段<strong>以 AES-GMAC 演算法簽署</strong>的 SMB session。</li>
+<li>攻擊者不需要密碼、不需要暴力破解、不需要釣魚——<strong>完全不需要在伺服器上擁有帳戶</strong>。</li>
+<li>攻擊者偽造 session 內的流量訊息，使其看起來像是合法簽署過的內容。</li>
+<li>伺服器驗證通過後照單全收，攻擊者遂<strong>繼承受害者的權限</strong>，對檔案執行讀取、修改或刪除。</li>
+</ol>
+<p>換句話說，一項本應用來防止篡改的 integrity control，在特定條件下可能被轉成權限接管。目前沒有公開的 CVE 編號，具體受影響範圍仍以 Microsoft 後續公告為準。</p>
+<h4>管理員可以做的五件事（在補丁推出之前）</h4>
+<p>Microsoft 尚未公布修補時間表，目前的補償性控制只能靠偵測與分隔，建議依序處理：</p>
+<ol>
+<li><strong>核實 signing enforcement 狀態</strong>：逐一確認 Windows 檔案伺服器與用戶端的 SMB signing 設定，而不是假設 baseline 仍生效。</li>
+<li><strong>盤點 AES-GMAC 使用情況</strong>：找出哪些主機、哪些連線以 AES-GMAC 協商簽署，這正是缺陷觸發的條件；優先隔離或降級相關組合。</li>
+<li><strong>收緊 SMB 網路路徑</strong>：限制不必要的 SMB 連通性，尤其是通往檔案伺服器的路徑。</li>
+<li><strong>監控異常行為</strong>：微軟尚未公布已知的 compromise indicator，最實際的早期預警是觀察 SMB peer 身分異動與非慣常的檔案操作。</li>
+<li><strong>追蹤 MSRC 發佈管道</strong>：一旦 Microsoft 公布補丁或更新指引（包括 CVE 編號），立即納入變更管理流程。</li>
+</ol>
+<h4>結語</h4>
+<p>這則故事對 Windows 環境管理者的核心啟示只有一個：<strong>重新驗證你的「signing enforced」基線，而不是假設它仍然可靠</strong>。建議定期覆核 SMB signing 相關組態，並持續監控 MSRC 的後續公告。對香港的 Windows estate 管理員而言，這屬於普遍性的防護提醒——目前沒有任何本地監管機構就此發佈特定要求。
+```</p>
+<h4>```yaml</h4>
+<p>title: "Microsoft Warns of Unpatched SMB Signing Flaw: AES-GMAC Forgery Lets Attackers Take Over the Victim's File Access"
+date: 2026-12-24T07:24:00
+author: HKLUG Team
+source_url: https://thehackernews.com/2026/12/microsoft-warns-of-unpatched-smb-flaw.html
+tags: [SMB, Windows, Vulnerability, SMB-signing, AES-GMAC]
+lang: en</p>
+<hr />
+<h3>Microsoft Warns of Unpatched SMB Signing Flaw: AES-GMAC Forgery Lets Attackers Take Over the Victim's File Access</h3>
+<p>Microsoft has issued a warning about an <strong>unpatched</strong> SMB signing flaw affecting Windows 11 and Windows Server. Three facts determine the order in which to handle this: <strong>no patch is available yet</strong>, the attack <strong>requires no account on the server</strong>, and once successful, an attacker can read, modify, or delete <strong>every file the signed-in victim can access</strong>. The report was published by The Hacker News.</p>
+<blockquote>
+<p><strong>Editorial note:</strong> the "five things admins can do" below are this publication's editorial recommendations, not official guidance from Microsoft or MSRC.</p>
+</blockquote>
+<h4>What SMB Signing Is Supposed to Protect</h4>
+<p>SMB signing is the integrity mechanism behind the Windows file-sharing protocol: every SMB message is digitally signed in transit, and the receiver verifies the signature before accepting the message, preventing traffic from being tampered with en route. In most corporate hardening baselines, "SMB signing enforced" is usually ticked off as done.</p>
+<p>The problem: <strong>enforcement does not mean the signing itself is correct</strong>. This flaw falls squarely into the latter category.</p>
+<h4>The Attack Path, in Plain Terms</h4>
+<p>In one sentence: <strong>the signature is bypassed, but the server still "trusts" the messages.</strong></p>
+<ol>
+<li>The attacker can intercept an SMB session <strong>signed with the AES-GMAC algorithm</strong>.</li>
+<li>The attacker needs no password, no brute force, no phishing — <strong>no account on the server at all</strong>.</li>
+<li>The attacker forges traffic messages within the session so they appear to be legitimately signed.</li>
+<li>The server validates them and accepts them wholesale, allowing the attacker to <strong>inherit the victim's permissions</strong> and read, modify, or delete files.</li>
+</ol>
+<p>Put differently: an integrity control designed to prevent tampering can, under certain conditions, become a permission takeover. No CVE number has been published; the exact scope remains subject to Microsoft's follow-up announcements.</p>
+<h4>Five Things Admins Can Do (Before the Patch Lands)</h4>
+<p>Microsoft has not yet published a patch timeline. Compensating controls for now come down to detection and segmentation — in recommended order:</p>
+<ol>
+<li><strong>Verify signing enforcement status:</strong> check the SMB signing settings on each Windows file server and client individually, rather than assuming the baseline still holds.</li>
+<li><strong>Audit AES-GMAC usage:</strong> identify which hosts and connections negotiate signing with AES-GMAC — the trigger condition for this flaw — and isolate or downgrade those combinations first.</li>
+<li><strong>Tighten SMB network paths:</strong> restrict unnecessary SMB connectivity, especially routes to file servers.</li>
+<li><strong>Monitor for anomalies:</strong> Microsoft has not published known compromise indicators; the most practical early warning is watching for SMB peer identity changes and atypical file operations.</li>
+<li><strong>Track the MSRC release channel:</strong> once Microsoft publishes a patch or updated guidance (including a CVE number), feed it straight into your change-management process.</li>
+</ol>
+<h4>Conclusion</h4>
+<p>The core takeaway for Windows environment managers is this: <strong>re-verify your "signing enforced" baseline instead of assuming it still holds</strong>. Review SMB signing configurations periodically and keep monitoring MSRC announcements. For Hong Kong Windows estate administrators, this is a general hardening reminder — no local regulator has issued specific requirements on this matter to date.</p>
+<hr>
+<h3>微軟示警未修復 SMB Signing 缺陷：AES-GMAC 偽造可讓攻擊者接管受害者檔案權限</h3>
+<p>微軟已就 Windows 11 與 Windows Server 中一項<strong>尚未修復</strong>的 SMB signing 缺陷發出警告。三點事實決定處理優先次序：目前<strong>沒有補丁可用</strong>、發動攻擊<strong>不需要在伺服器上擁有任何帳戶</strong>、一旦得手，攻擊者可讀取、修改或刪除<strong>受害已登入使用者能存取的全部檔案</strong>。相關內容由 The Hacker News 報導。</p>
+<blockquote>
+<p><strong>編輯註記</strong>：以下「管理員可以做的五件事」屬本刊編輯建議，並非 Microsoft 或 MSRC 的官方指引。</p>
+</blockquote>
+<h4>SMB Signing 本來要保障什麼</h4>
+<p>SMB signing 是 Windows 檔案分享協定的完整性機制：每則 SMB 訊息在傳輸時加上數碼簽章，接收端驗證後才接受，目的是防止流量在傳輸途中被竄改。在多數企業的 hardening baseline 中，「SMB signing enforced」通常被勾選為已完成項目。</p>
+<p>問題在於：<strong>enforcement（強制啟用）不等於 signing 正確（signing 正確性）</strong>。這項缺陷正是落在後者。</p>
+<h4>攻擊路徑（白話版）</h4>
+<p>用一句話說明：<strong>簽章本身被繞過了，但伺服器仍然「相信」這些訊息。</strong></p>
+<ol>
+<li>攻擊者能夠攔截一段<strong>以 AES-GMAC 演算法簽署</strong>的 SMB session。</li>
+<li>攻擊者不需要密碼、不需要暴力破解、不需要釣魚——<strong>完全不需要在伺服器上擁有帳戶</strong>。</li>
+<li>攻擊者偽造 session 內的流量訊息，使其看起來像是合法簽署過的內容。</li>
+<li>伺服器驗證通過後照單全收，攻擊者遂<strong>繼承受害者的權限</strong>，對檔案執行讀取、修改或刪除。</li>
+</ol>
+<p>換句話說，一項本應用來防止篡改的 integrity control，在特定條件下可能被轉成權限接管。目前沒有公開的 CVE 編號，具體受影響範圍仍以 Microsoft 後續公告為準。</p>
+<h4>管理員可以做的五件事（在補丁推出之前）</h4>
+<p>Microsoft 尚未公布修補時間表，目前的補償性控制只能靠偵測與分隔，建議依序處理：</p>
+<ol>
+<li><strong>核實 signing enforcement 狀態</strong>：逐一確認 Windows 檔案伺服器與用戶端的 SMB signing 設定，而不是假設 baseline 仍生效。</li>
+<li><strong>盤點 AES-GMAC 使用情況</strong>：找出哪些主機、哪些連線以 AES-GMAC 協商簽署，這正是缺陷觸發的條件；優先隔離或降級相關組合。</li>
+<li><strong>收緊 SMB 網絡路徑</strong>：限制不必要的 SMB 連通性，尤其是通往檔案伺服器的路徑。</li>
+<li><strong>監控異常行為</strong>：微軟尚未公布已知的 compromise indicator，最實際的早期預警是觀察 SMB peer 身分異動與非慣常的檔案操作。</li>
+<li><strong>追蹤 MSRC 發佈渠道</strong>：一旦 Microsoft 公布補丁或更新指引（包括 CVE 編號），立即納入變更管理流程。</li>
+</ol>
+<h4>結語</h4>
+<p>這則報導對 Windows 環境管理者的核心啟示只有一個：<strong>重新驗證你的「signing enforced」基線，而不是假設它仍然可靠</strong>。建議定期覆核 SMB signing 相關組態，並持續監控 MSRC 的後續公告。對香港的 Windows estate 管理員而言，這屬於普遍性的防護提醒——目前沒有任何本地監管機構就此發佈特定要求。</p>
+<p><a href="https://thehackernews.com/2026/12/microsoft-warns-of-unpatched-smb-flaw.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
