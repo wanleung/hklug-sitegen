@@ -1,0 +1,43 @@
+Date: 2026-12-24 18:24:00
+Author: HKLUG Team
+Title: Rust 1.101.0 Released: Per-Function Optimization Annotations, SyncView, and a Cargo Git Fetch Update
+Content:
+<p>The Rust project released stable version 1.101.0 on December 24, 2026. LWN.net's report that day highlighted three notable changes: new annotations for adjusting compiler optimization settings at the level of individual functions, a new <code>SyncView</code> wrapper type for data shared across multiple threads, and an update to how Cargo fetches remote repositories. For teams maintaining Rust projects, these changes are incremental feature additions — but several behavioral details deserve attention when upgrading.</p>
+<h4>Per-function optimization: narrowing the settings to a single function</h4>
+<p>The new annotations introduced in 1.101.0 let developers override compiler optimization settings at the level of a single function, without having to adjust the overall configuration of an entire crate or build profile. In other words, the optimization switch is no longer limited to one coarse knob for the whole build.</p>
+<p>The capability works in two directions. First, in debug builds, key hot paths can be optimized individually to improve runtime performance during development, without needing to switch to a slower release build. Second, when a particular function triggers a known optimizer issue or produces anomalous machine code, that function alone can be dialed down, leaving the rest of the binary unaffected.</p>
+<p>For teams, there is another layer of significance: optimization intent moves from build scripts into the code itself, sitting alongside other compiler hints. This makes "why does this function need (or not need) to be optimized" readable and reviewable information, rather than an opaque parameter buried in CI configuration.</p>
+<h4>SyncView: shared data that becomes readable only after references converge</h4>
+<p>The second update is the <code>SyncView</code> wrapper type added to the standard library, for data sent to multiple threads that only becomes readable once references to it have dwindled to a single remaining one. Put differently, it folds the question of "when is the data open for reading" into the type itself, so callers no longer need to reason about visibility timing separately.</p>
+<p>Background worth understanding: Rust's ownership and borrowing rules already eliminate data races at compile time, but the remaining concurrency bugs are mostly logical — <em>when</em> data becomes visible to other threads. <code>SyncView</code> targets exactly this class of visibility-timing problem, providing first-class support for coordination patterns that projects have historically hand-rolled. Its inclusion in the standard library also signals that the Rust team considers this pattern widespread enough to standardize. Actual API details should be confirmed against the standard library documentation.</p>
+<h4>Cargo: fetching remote repositories via Git's command-line tools</h4>
+<p>The third change concerns the toolchain: Cargo now fetches remote repositories by invoking Git's command-line tools, and honors the user's global Git configuration. For teams that rely on credential helpers, proxies, or specific git config entries, this means settings that previously only took effect during manual git operations will now also influence dependency downloads — if your CI environment's credentials or network settings differ from local machines, this is worth checking first after upgrading.</p>
+<h4>What teams should check when upgrading</h4>
+<ul>
+<li><strong>Upgrade procedure</strong>: run <code>rustup update</code>, recompile, and execute the test suite — this is the standard flow for this release.</li>
+<li><strong>Behavioral risk</strong>: by design, the new per-function optimization annotations are expected to carry through to production builds; before release, review newly added annotations to avoid debug-oriented downgrades accidentally shipping in the release version.</li>
+<li><strong>Benchmarking</strong>: codegen may shift even when tests still pass — run before/after benchmarks on affected functions.</li>
+<li><strong>Cargo behavior differences</strong>: if your CI or build environment depends on specific Git settings, verify that dependency fetching still works after upgrading.</li>
+<li><strong>MSRV evaluation</strong>: if your project pins a minimum supported Rust version, dependencies that adopt new 1.101.0 APIs may raise the MSRV requirement — review your toolchain pinning strategy accordingly.</li>
+</ul>
+<p>For development teams in Hong Kong and beyond, 1.101.0 is worth validating during your next routine upgrade cycle — a good opportunity to check optimization settings and Cargo behavior in passing. Full release notes are available in the official Rust blog's 1.101.0 announcement, and background on each change can be found in LWN.net's December 24 report.</p>
+<hr>
+<p>Rust 專案於 2026 年 12 月 24 日發布穩定版本 1.101.0。LWN.net 當日報導指出三項值得注意的改動：可在單一函式層級調整編譯器最佳化設定的新註解、用於多執行緒共享資料的新包裝型別 <code>SyncView</code>，以及 Cargo 抓取遠端倉庫方式的更新。對正在維護 Rust 專案的團隊而言，這些改動屬功能面的增量更新——但仍有幾個行為層面的細節值得在升級時留意。</p>
+<h4>函式級最佳化：把設定縮小到單一函式</h4>
+<p>1.101.0 引入的新註解，讓開發者可以在單一函式層級覆寫編譯器的最佳化設定，而不必調整整個 crate 或 build profile 的整體配置。換言之，最佳化開關不再只有「整個建置檔共用一個粗粒度旋鈕」的選項。</p>
+<p>這個能力同時涵蓋兩個方向。其一，除錯建置（debug build）中可以把關鍵熱點路徑單獨提高最佳化，改善開發期間的執行效能，而不必切換到較慢的 release 建置。其二，當某個函式觸發最佳化器的已知問題或產生異常機器碼時，可以只把該函式調降，其餘二進位檔不受影響。</p>
+<p>對團隊還有另一層意義：最佳化意圖從建置腳本移到了程式碼本身，與其他編譯器提示並列，讓「這個函式為什麼需要（或不需要）被最佳化」成為可讀、可 review 的資訊，而不是散落在 CI 設定裡的黑箱參數。</p>
+<h4>SyncView：引用收斂後才可讀的共享資料</h4>
+<p>第二項更新是標準函式庫新增的 <code>SyncView</code> 包裝型別，用於送到多個執行緒、但只有在僅餘單一引用時才變得可讀的共享資料。換句話說，它把「資料何時開放讀取」的判斷收進型別本身，呼叫端不必另行推敲可見性時機。</p>
+<p>值得理解的背景是：Rust 的所有權與借用規則已經在編譯期消除資料競爭（data race），但其餘的併發錯誤多半是邏輯層面的——資料「何時」對其他執行緒可見。<code>SyncView</code> 正是針對這類可見性時機問題，為過去各專案自行手寫的協調模式提供一階（first-class）支援；它納入標準函式庫也顯示 Rust 團隊認為此模式已普遍到值得標準化。實際的 API 細節仍以標準函式庫文件為準。</p>
+<h4>Cargo：改用 Git 指令列工具抓取遠端倉庫</h4>
+<p>第三項改動在工具鏈：Cargo 抓取遠端倉庫時改為透過 Git 的指令列工具進行，並會沿用使用者全域的 Git 設定。對於依賴認證 helper、proxy 或特定 git config 項目的團隊，這表示原本只在手動 git 操作中生效的設定，如今也會影響相依套件下載——若 CI 環境的憑證或網路設定與本機不同，升級後值得優先檢查這一項。</p>
+<h4>升級時團隊應該檢查什麼</h4>
+<ul>
+<li><strong>升級方式</strong>：執行 <code>rustup update</code>、重新編譯並執行測試套件——這是本次發布的標準流程。</li>
+<li><strong>行為層面的風險</strong>：依其設計，新的函式級最佳化註解應會延續到正式（production）建置；發布前建議審視新加入的註解，避免除錯用的調降設定意外進入發行版本。</li>
+<li><strong>基準測試</strong>：即使測試仍然通過，程式碼生成（codegen）也可能改變——建議對受影響的函式做升級前後的 benchmark 比對。</li>
+<li><strong>Cargo 行為差異</strong>：若 CI 或建置環境依賴特定 Git 設定，升級後需確認相依套件抓取仍然正常。</li>
+<li><strong>MSRV 評估</strong>：若專案鎖定最低支援 Rust 版本（MSRV），採用 1.101.0 新 API 的相依套件可能提高 MSRV 要求，應一併評估 toolchain 固定策略。</li>
+</ul>
+<p>對香港及各地的開發團隊來說，1.101.0 值得在下次例行升級中順手驗證——正好趁機檢查最佳化設定與 Cargo 行為。完整發布內容可參閱 Rust 官方網誌的 1.101.0 公告，各項改動的背景則見 LWN.net 12 月 24 日的報導。</p>
