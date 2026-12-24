@@ -1,0 +1,34 @@
+Date: 2026-12-24 13:23:00
+Author: HKLUG Team
+Title: Mold 3.1 Brings Its Parallel Linking Engine to macOS and Windows
+Content:
+<p>Mold, the high-performance linker long associated with fast Linux builds, now runs on Apple macOS and Microsoft Windows with the release of version 3.1, according to Phoronix. The cross-platform release marks the first time developers outside the Linux ecosystem can tap the linker's parallel link model without resorting to workarounds, and Phoronix's early testing suggests the results on both new platforms are notable.</p>
+<h4>A linker built for parallelism</h4>
+<p>Mold's pitch has always been straightforward: linking is often the slowest step in a large build, and Mold approaches it by doing as much work in parallel as possible rather than walking the dependency graph serially. That design is what has historically let it beat the stock linkers on Linux across large C and C++ codebases.</p>
+<p>The version 3 line carries an additional wrinkle worth noting. Mold 3 was rewritten in Rust, a change the project has framed around gaining memory safety and stronger concurrency guarantees without giving up the speed that defines the tool. The rewrite is context, not the headline — the practical news is that the same engine now targets two additional operating systems — but it is relevant to anyone weighing the maturity of the tool, because a rewritten core shipping new platform ports in the same release cycle is a notably aggressive cadence.</p>
+<p>The macOS and Windows support is first-iteration. Anyone adopting it should treat it accordingly.</p>
+<h4>What the benchmarks show</h4>
+<p>Phoronix put the new ports through their paces against each platform's default linker, and found link times competitive with — and in some cases ahead of — those defaults, with exact figures varying by workload.</p>
+<p>That variance matters for interpretation. Linkers behave very differently depending on binary size, symbol count, debug information, and how much of the link can actually be overlapped, so a result that looks dramatic on one project may be marginal on another. The benchmarks establish that Mold is genuinely in contention on macOS and Windows, not that it is universally the faster choice.</p>
+<h4>Practical impact for developers</h4>
+<p>For teams running large builds, the value of a faster link step compounds. On Mac-based development, where iteration speed is bounded by the slowest step in the build-and-test loop, seconds trimmed from each link feed directly back into how quickly a developer can validate a change. In CI/CD pipelines, where link time is multiplied across every commit and every runner, the same savings show up as compute minutes and wall-clock time on every pull request.</p>
+<h4>How to try it</h4>
+<p>Developers who want to test the new ports can start by installing Mold 3.1 from the project's release channels or their platform's package manager, then pointing their build system at it. With Clang and GCC, that typically means passing Mold via the linker driver flag, and the project documentation covers the equivalent configuration for CMake, Meson, and Bazel builds. Windows and macOS support is newer than the Linux path, so build-system integration is worth confirming against the upstream docs before wiring it into a pipeline.</p>
+<p>Because both ports are first-iteration, platform quirks and edge cases may still surface. Developers considering the switch should benchmark Mold against their current linker on their own codebase before committing — the Phoronix results are a strong signal, but the codebase actually shipped is the only benchmark that counts.</p>
+<p>Phoronix describes the speed figures on Windows and macOS as particularly striking — a claim that will get more scrutiny as independent users run the linker against their own projects.</p>
+<hr>
+<p>據 Phoronix 報導，高性能連結器 Mold 一向以 Linux 快速建構見稱，隨着 3.1 版發佈，現已可在 Apple macOS 及 Microsoft Windows 上運行。這次跨平台發佈標誌着 Linux 生態以外的開發者首次無需採用權宜之計，即可善用該連結器的並行連結模型，而 Phoronix 的初步測試顯示，兩個新平台上的表現相當亮眼。</p>
+<h4>為並行而生的連結器</h4>
+<p>Mold 的訴求一直相當直接：在大型建構中，連結往往是其中最慢的一環，而 Mold 的做法是盡可能並行處理各項工作，而非以序列方式逐一走訪依賴圖（dependency graph）。正是這種設計，令它歷來在 Linux 上的大型 C 及 C++ 代碼庫中擊敗內建連結器。</p>
+<p>3.x 版本系列有一點額外值得注意之處。Mold 3 是以 Rust 重寫，項目將這一改動定位為在不犧牲該工具賴以成名的速度之下，獲取記憶體安全及更強的並行保證。重寫是背景，並非頭條——實際的消息是同一引擎如今多支援兩個作業系統——但這對任何評估該工具成熟度的人而言都相關，因為核心重寫後在同一發佈週期內即推出新平台移植版，節奏相當積極。</p>
+<p>macOS 及 Windows 支援屬首個版本，採用者應相應審慎看待。</p>
+<h4>基準測試結果</h4>
+<p>Phoronix 將新移植版本與各平台的預設連結器作對比測試，發現連結時間與預設連結器不相伯仲——部分情況下更為領先——確切數字則因工作負載而異。</p>
+<p>這一點對解讀結果至關重要。連結器的表現會隨二進位檔案大小、符號數量、除錯資訊，以及連結過程實際可重疊的程度而有很大差異，因此在某個項目看來驚人的結果，換到另一個項目可能只屬輕微差距。基準測試確立的是 Mold 在 macOS 及 Windows 上確實具備競爭力，而非它在所有情況下都是更快的選擇。</p>
+<h4>對開發者的實際影響</h4>
+<p>對於執行大型建構的團隊，更快的連結步驟帶來的是複合效益。在 Mac 開發環境中，迭代速度取決於建構與測試循環中最慢的一環，每次連結所省下的數秒，直接轉化為開發者驗證變更的速度。在 CI/CD pipeline 中，連結時間會隨每一次 commit 及每一個 runner 成倍放大，同樣的節省便體現為每個 pull request 上的運算分鐘數及實際時間。</p>
+<h4>如何試用</h4>
+<p>想測試新移植版本的開發者，可先從項目的發佈渠道或所用平台的套件管理器安裝 Mold 3.1，再將建構系統指向它。使用 Clang 及 GCC 時，一般做法是以 linker driver 傳遞 Mold 相關旗標，項目文件亦涵蓋 CMake、Meson 及 Bazel 建構的對應配置。Windows 及 macOS 支援較 Linux 路徑為新，在將其接入 pipeline 之前，值得對照上游文件確認建構系統整合方式。</p>
+<p>由於兩個移植版本均屬首個版本，平台特性及邊緣情況仍可能浮現。考慮轉用的開發者，應先在自己的代碼庫上以 Mold 與現用連結器作基準比較，再作決定——Phoronix 的結果是一個強烈信號，但實際交付的代碼庫，才是唯一算數的基準。</p>
+<p>Phoronix 形容 Windows 及 macOS 上的速度數字「格外矚目」——隨着獨立用戶以自己的項目運行該連結器，這一說法將接受更多檢視。</p>
+<p><a href="https://www.phoronix.com/news/Mold-3-1-Linker" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
