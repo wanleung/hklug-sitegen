@@ -1,0 +1,32 @@
+Date: 2026-12-24 03:36:00
+Author: HKLUG Team
+Title: Linux 7.5 Merge Window Adds Option That Puts File and Line Numbers Straight Into Kernel Stack Traces
+Content:
+<p>The first non-memory-management pull requests for the Linux 7.5 kernel landed this week, and among them is a new build option, <code>CONFIG_KALLSYMS_LINEINFO</code>, that embeds source file names and line numbers directly into kernel symbols — so stack traces arrive readable without any extra work from the person reporting the bug, according to Phoronix.</p>
+<h4>The problem it solves</h4>
+<p>Kernel stack traces have long been technically complete but practically awkward. A raw oops typically lists symbolic addresses — function names plus offsets — and little else. To turn those into something a developer can act on, someone has to track down the exact <code>vmlinux</code> binary that produced the running kernel, keep the stripped version alongside it, and then run tooling such as <code>faddr2line</code> or the kernel's <code>decode_stacktrace.sh</code> over the output.</p>
+<p>That workflow works in a well-staffed kernel team. It works poorly in the field. When a bug surfaces on a production server, a cloud instance, or a piece of hardware in a remote rack, the person filing the report is often a sysadmin or SRE who does not have the matching debug symbols on hand — and the maintainer receiving the report frequently has to ask for them, adding a round trip before debugging can even begin.</p>
+<p><code>CONFIG_KALLSYMS_LINEINFO</code> closes that gap at build time. When enabled, the file and line information travels with the symbol table itself, so a stack trace comes out of the kernel already annotated. There is no separate symbol package to juggle, no offline decoding step, and no dependency on the reporter's environment being correctly configured.</p>
+<h4>Why it matters beyond the patch</h4>
+<p>The appeal here is not novelty but friction removal. For anyone running triage on kernel crashes — DevOps engineers, sysadmins, and the maintainers who field bug reports — the option converts a multi-step reconstruction task into a single read of the dmesg output.</p>
+<p>Phoronix notes the overhead is low, which matters for a feature that sits on code paths the kernel touches during faults. The trade-off, stated honestly, is size: carrying line information inflates <code>vmlinux</code>, and distribution packagers or embedded builders who strip aggressively may not want to pay it. The option is therefore optional and expected to ship off by default at release — it is a tool for people who build their own kernels or who value decode-ready traces over a leaner binary, not a blanket change to how Linux ships.</p>
+<p>It is also worth noting that the merge window for 7.5 remains open, so details could shift before the final release.</p>
+<h4>What comes next</h4>
+<p>The non-MM pull set is only the opening act of the 7.5 cycle. More subsystem merges are expected over the coming weeks, and the usual schedule of rc releases will follow until the kernel stabilises.</p>
+<p>For readers who maintain their own build configs, <code>CONFIG_KALLSYMS_LINEINFO</code> is worth evaluating the next time a kernel build is due — particularly for machines where on-site debugging is expensive and a self-explaining crash log saves an hour of symbol archaeology.</p>
+<p>Source: <a href="https://www.phoronix.com/news/Linux-7.5-Non-MM">Phoronix — Linux 7.5 Makes Kernel Stack Traces More Straight-Away Useful With New Option</a></p>
+<hr>
+<p>本週 Linux 7.5 核心首批非記憶體管理（non-MM）的 pull request 已經合併，當中包括一個名為 <code>CONFIG_KALLSYMS_LINEINFO</code> 的新編譯選項——它會將原始檔案名稱及行號直接嵌入核心符號之中，令堆疊追蹤（stack trace）一經輸出便已可讀，報告問題者毋須再作任何額外功夫，據 Phoronix 報導。</p>
+<h4>它解決甚麼問題</h4>
+<p>核心的堆疊追蹤一直以來在技術上雖屬完整，實用上卻相當不便。一份原始的 oops 通常只列出符號位址——函式名稱加偏移量——除此之外幾乎再無其他。若要將這些內容轉化為開發者可以採取行動的資訊，有人必須找出產生現行核心的準確 <code>vmlinux</code> 二進位檔案、同時保留經截除（stripped）的版本，再以 <code>faddr2line</code> 或核心的 <code>decode_stacktrace.sh</code> 等工具處理輸出。</p>
+<p>這套流程在人手充足的核心團隊之內可行，在實際環境中卻難以運作。當漏洞在生產伺服器、雲端實例，或遠端機架上的一件硬件上浮現時，提交報告的往往是系統管理員或 SRE，手上並沒有相應的 debug symbols；而接收報告的維護者通常亦要開口索取，令除錯工作尚未開始便先多了一輪往返。</p>
+<p><code>CONFIG_KALLSYMS_LINEINFO</code> 在編譯階段便填補了這個缺口。啟用之後，檔案及行號資訊會隨符號表一同載入，因此堆疊追蹤從核心輸出時已經附有標註。既不用另行處理獨立的符號套件，毋須離線解碼的步驟，也不依賴報告者的環境是否正確設定。</p>
+<h4>為何這個改動意義超乎補丁本身</h4>
+<p>此選項的吸引力不在於新穎，而在於減少阻力。對於任何處理核心崩潰 triage 的人來說——DevOps 工程師、系統管理員，以及處理 bug 報告的維護者——這個選項把一項需要多個步驟重建的任務，變成閱讀一次 dmesg 輸出便告完成。</p>
+<p>Phoronix 指出其額外開銷甚低，對一個位於核心故障時所經過的代碼路徑上的功能而言，這點至關重要。誠實地說，代價在於體積：攜帶行號資訊會令 <code>vmlinux</code> 膨脹，而會積極截除符號的發行版打包者或嵌入式開發者未必願意付出這個代價。因此該選項屬可選性質，預期在正式版本出貨時預設關閉——它是為自行編譯核心的用家，或重視可即時解碼的追蹤勝過精簡二進位檔案的人而設的工具，而非對 Linux 出貨方式的全面改動。</p>
+<p>另需留意，7.5 的合併窗口仍然開啟，相關細節在最終版本發佈前仍可能有所變動。</p>
+<h4>接下來會怎樣</h4>
+<p>非記憶體管理的 pull 只是 7.5 週期的開場戲。預期未來數週會有更多子系統合併，隨後將按照慣例推出一系列 rc 版本，直至核心穩定為止。</p>
+<p>對於自行維護 build config 的讀者，下一次編譯核心時值得評估 <code>CONFIG_KALLSYMS_LINEINFO</code>——尤其是那些現場除錯成本高昂、而一份能自我說明的崩潰記錄可省卻一小時符號考古工作的機器。</p>
+<p>資料來源：<a href="https://www.phoronix.com/news/Linux-7.5-Non-MM">Phoronix — Linux 7.5 Makes Kernel Stack Traces More Straight-Away Useful With New Option</a></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Non-MM" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
