@@ -1,0 +1,48 @@
+Date: 2026-12-24 23:29:00
+Author: HKLUG Team
+Title: Arch Linux Replaces gcc-libs With Eleven Split Runtimes — What to Check Before Upgrading
+Content:
+<p>Arch Linux has replaced its long-standing monolithic <code>gcc-libs</code> package with eleven standalone runtime libraries — retaining a transitional <code>gcc-libs</code> package for the time being to ease migration — and with the migration of the official repositories now complete, the remaining exposure sits almost entirely with third-party and AUR packages. Administrators running Arch or Arch-based deployments should treat a single command as a pre-upgrade checklist item: <code>pacman -Qi gcc-libs</code>.</p>
+<p>That command prints the package's metadata, including a "Required By" section listing everything that still depends on <code>gcc-libs</code>. If any entries appear there, they are almost certainly locally built or AUR packages that have not yet been updated — and Arch's guidance, published on its news page, is to point their maintainers at the original announcement so the dependencies can be revised.</p>
+<p><strong>What replaced gcc-libs</strong></p>
+<p>The old package has been superseded by eleven granular runtimes:</p>
+<p><code>libasan</code>, <code>libatomic</code>, <code>libgfortran</code>, <code>libgcc</code>, <code>libgomp</code>, <code>liblsan</code>, <code>libobjc</code>, <code>libquadmath</code>, <code>libstdc++</code>, <code>libtsan</code>, and <code>libubsan</code>.</p>
+<p>A transitional <code>gcc-libs</code> package is being kept for some time to ease the migration, but it is a bridge, not a destination — the underlying split is already in effect across the official repositories.</p>
+<p><strong>Why the split matters</strong></p>
+<p>According to Arch, the rationale is packaging granularity. Rather than pulling in every GCC runtime as a block, a package or image can now depend only on what it actually links against. A minimal container that needs the C++ standard library can depend on <code>libstdc++</code> alone; a numerical workload can pull in <code>libgfortran</code> and <code>libquadmath</code> without dragging in sanitizer runtimes such as <code>libasan</code> or <code>libtsan</code> that it will never use. The practical payoff Arch cites is smaller container and VM images and more precise dependency declarations across the distribution.</p>
+<p>For administrators, the split also makes dependency trees easier to reason about: a missing runtime now points to a specific library rather than a catch-all package that masked which component was genuinely required.</p>
+<p><strong>What could break</strong></p>
+<p>The risk window is not in the official repositories — that migration is done. It is in everything outside them. AUR helpers, locally maintained packages, and third-party repos that hard-code a dependency on <code>gcc-libs</code> may fail to resolve once the transitional package is removed. Arch has tied that removal to "the next GCC release," but no calendar date is given — so while a timeline exists, its exact arrival is uncertain and could come with little warning.</p>
+<p>The recommended sequence is therefore straightforward:</p>
+<ol>
+<li>Run <code>pacman -Qi gcc-libs</code> and review the "Required By" output.</li>
+<li>Flag any AUR or locally built packages that still appear.</li>
+<li>Contact their maintainers and direct them to the Arch news item so dependencies can be updated to the appropriate split package.</li>
+<li>Re-run the check before the next major upgrade, particularly ahead of a GCC transition.</li>
+</ol>
+<p><strong>Why it matters beyond one distribution</strong></p>
+<p>Arch's packaging decisions often ripple outward: derivatives, rolling-release experimenters, and minimal image builders routinely inherit its packaging conventions. Any deployment that tracks Arch repositories — wherever it is run — should expect the split to propagate through its own build pipelines and container base images.</p>
+<p>The full announcement, including the authoritative package list and maintainer guidance, is available on the Arch Linux website. Administrators who have not yet audited their <code>gcc-libs</code> dependencies would be wise to do so before the next GCC release brings the transitional package's removal into view.</p>
+<hr>
+<p>Arch Linux 已以十一個獨立的 runtime libraries 取代長期沿用的一體式 <code>gcc-libs</code> package，同時暫時保留一個過渡性的 <code>gcc-libs</code> package 以協助遷移。隨著官方 repositories 的遷移工作全部完成，剩餘的風險幾乎只來自第三方及 AUR packages。管理 Arch 或基於 Arch 的部署的管理人員，應將以下指令列為升級前的檢查項目：<code>pacman -Qi gcc-libs</code>。</p>
+<p>該指令會輸出 package 的 metadata，其中包括「Required By」部分，列出所有仍然依賴 <code>gcc-libs</code> 的項目。若該處有任何條目，它們幾乎肯定是尚未更新的本地編譯或 AUR packages —— Arch 在其新聞頁公佈的指引，是把原始公告轉交給相關維護者，以便修訂這些依賴關係。</p>
+<p><strong>是什麼取代了 gcc-libs</strong></p>
+<p>舊 package 已被十一個更細分的 runtimes 取代：</p>
+<p><code>libasan</code>、<code>libatomic</code>、<code>libgfortran</code>、<code>libgcc</code>、<code>libgomp</code>、<code>liblsan</code>、<code>libobjc</code>、<code>libquadmath</code>、<code>libstdc++</code>、<code>libtsan</code> 及 <code>libubsan</code>。</p>
+<p>一個過渡性的 <code>gcc-libs</code> package 會保留一段時間以協助遷移，但它只是權宜之計，而非長久方案 —— 底層的拆分已於官方 repositories 全面生效。</p>
+<p><strong>為何這次拆分重要</strong></p>
+<p>Arch 表示，拆分的理據在於 package 細分。package 或 image 不必再整體引入所有 GCC runtimes，而是只依賴實際連結使用的部分。需要 C++ 標準庫的精簡 container 可以只依賴 <code>libstdc++</code>；數值運算工作負載可以引入 <code>libgfortran</code> 及 <code>libquadmath</code>，而不會拖入 <code>libasan</code> 或 <code>libtsan</code> 等永遠用不到的 sanitizer runtimes。Arch 指出的實際好處是 container 和 VM image 體積更小，以及整個 distribution 的依賴聲明更為精確。</p>
+<p>對管理人員而言，這次拆分亦令 dependency trees 更易理解：缺少某個 runtime 現在會指向特定的 library，而非一個掩蓋了實際需要哪個元件的萬用 package。</p>
+<p><strong>可能出現的問題</strong></p>
+<p>風險窗口不在官方 repositories —— 該遷移已完成。問題在於 repositories 以外的一切。AUR helpers、本地維護的 packages，以及硬編碼依賴 <code>gcc-libs</code> 的第三方 repos，在過渡 package 被移除後，可能無法解決依賴。Arch 已將該移除與「下一個 GCC release」掛鈎，但未有給出具體日曆日期 —— 因時間表雖已存在，確切何時落實仍屬未知，且可能在幾乎毫無預警下到來。</p>
+<p>因此，建議的步驟相當直接：</p>
+<ol>
+<li>執行 <code>pacman -Qi gcc-libs</code> 並檢查「Required By」的輸出。</li>
+<li>標記所有仍然出現的 AUR 或本地編譯 packages。</li>
+<li>聯絡其維護者，並將 Arch 新聞項目的連結轉交他們，以便將依賴更新至相應的拆分 packages。</li>
+<li>在下一次重大升級前重新執行檢查，尤其在 GCC 遷移之前。</li>
+</ol>
+<p><strong>為何對其他 distribution 同樣重要</strong></p>
+<p>Arch 的 package 決定往往會產生連鎖影響：衍生版本、rolling-release 測試者及最小 image 構建者通常都會繼承其 package 慣例。任何追蹤 Arch repositories 的部署 —— 無論在哪裡執行 —— 都應預期這次拆分會傳遞至其自身的 build pipelines 及 container base images。</p>
+<p>完整的公告，包括權威的 package 清單及維護者指引，已於 Arch Linux 網站提供。尚未審視自身 <code>gcc-libs</code> 依賴關係的管理人員，最好趁下一個 GCC release 令過渡 package 的移除進入視野之前完成檢查。</p>
+<p><a href="https://archlinux.org/news/gcc-libs-to-be-replaced-by-libgcc-libstdc-etc-by-next-gcc-release/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
