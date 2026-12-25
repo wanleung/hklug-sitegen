@@ -1,0 +1,42 @@
+Date: 2026-12-25 07:23:00
+Author: HKLUG Team
+Title: Four-Minute Temurin 17 Listing Tamper Signed With Leaked Adoptium Key
+Content:
+<p>A bot account belonging to Eclipse Adoptium redirected the marketplace download link for a Linux build of Eclipse Temurin 17 to an outside web host for just over four minutes yesterday, according to researchers cited by The Hacker News. The exposure window was brief, but the incident is notable for what the altered listing carried: fresh signatures that verify cleanly against Adoptium's own marketplace signing key — which had leaked publicly hours earlier alongside other CI secrets.</p>
+<p>The compromise affected a distribution pointer rather than the Temurin binaries themselves. However, because the tampered listing sat behind a trusted, officially signed path, researchers treated it as a supply-chain event: an artifact delivered through channels users have come to trust can propagate into environments long after the original listing is corrected.</p>
+<p>According to The Hacker News, the redirect landed only hours after the signing key and associated CI secrets were exposed, suggesting the leaked material was put to use quickly. Confirmed impact so far is limited to that single marketplace listing. Whether any users fetched the redirected artifact during the four-minute window, and whether the leaked key was used on other listings, remains unconfirmed at the time of reporting.</p>
+<p>The incident carries a central lesson for anyone who relies on signature verification as a proxy for authenticity: a valid signature confirms which key signed an artifact, not that the artifact is genuine. Once a legitimate signing key is in an attacker's hands, a poisoned listing can pass verification against the project's official key — exactly what researchers observed here.</p>
+<p>For Hong Kong Java and DevOps shops that pull Temurin builds from marketplace or mirror sources, the practical guidance breaks down into three steps:</p>
+<ol>
+<li>
+<p><strong>Verify the source and cross-check integrity independently.</strong> Confirm downloads originate from Adoptium's official distribution channels and that the referenced URL matches known hosts, then compare artifact hashes against multiple published sources before admitting a build into internal repositories or CI images. A passing GPG or checksum signature on its own is not sufficient.</p>
+</li>
+<li>
+<p><strong>Audit the exposure window.</strong> Teams that mirrored or cached Temurin 17 Linux builds around the time of the incident should determine whether any fetch originated from the redirected URL, and re-pull affected artifacts from trusted channels.</p>
+</li>
+<li>
+<p><strong>Track revocation status.</strong> Until Adoptium rotates or revokes the exposed marketplace key and CI secrets, signatures issued under those credentials cannot be relied upon as trust anchors. Monitor the project's advisories for rotation announcements and update pinned keyrings accordingly.</p>
+</li>
+</ol>
+<p>Several questions remain open. How the Adoptium bot account was compromised has not been disclosed, leaving the original intrusion vector unresolved. No timeline has been announced for revoking or rotating the leaked key and secrets — a gap that means signatures issued under the exposed credentials remain ambiguous in the interim. And whether the key was exercised beyond this single listing will determine whether this was an isolated tamper or the opening move of a broader campaign.</p>
+<p>The Hacker News reported the listing tamper on 14 December, though confirmed details remain limited in the eleven days since. For now, the incident is best read as a verification-hygiene alert rather than a broad compromise warning: the four-minute window limits the scope of impact, but the underlying key exposure is not time-bound.</p>
+<hr>
+<p>據 The Hacker News 引述研究人員稱，Eclipse Adoptium 旗下一個機器人帳戶昨日曾將 Eclipse Temurin 17 Linux 版本的 marketplace 下載連結，重定向至外部網絡主機，歷時僅略多於四分鐘。暴露窗口雖短，但事件之所以值得注意，在於被竄改的列表所載內容：全新簽名能透過 Adoptium 自身的 marketplace 簽名鑰匙驗證通過——而該鑰匙在數小時前剛連同其他 CI 機密一併公開外洩。</p>
+<p>受影響的是分發指向指標（distribution pointer），而非 Temurin 二進制檔案本身。然而，由於被竄改的列表位處一條受信任、經官方簽名的路徑之後，研究人員將其視為一宗供應鏈事件：經由用戶慣常信任的渠道交付的構建產物，即使原始列表事後獲更正，仍可能長期滲透至各環境之中。</p>
+<p>據 The Hacker News 報導，此次重定向發生在簽名鑰匙及相關 CI 機密外洩後僅數小時，顯示外洩資料很快便被投入使用。目前證實的影響僅限於單一 marketplace 列表。在四分鐘窗口內是否有用戶擷取了被重定向的產物，以及外洩鑰匙是否被用於其他列表，截至發稿時仍未獲證實。</p>
+<p>此事件對任何依賴簽名驗證作為真實性指標的人而言，有一個核心教訓：有效簽名只能確認哪一把鑰匙簽署了某項產物，並不能證明該產物屬實。一旦合法簽名鑰匙落入攻擊者手中，被投毒的列表便可通過項目官方鑰匙的驗證——這正是研究人員在此觀察到的情況。</p>
+<p>對於從 marketplace 或鏡像來源擷取 Temurin 構建的香港 Java 及 DevOps 團隊，實務指引可分為三步：</p>
+<ol>
+<li>
+<p><strong>核實來源並獨立交叉比對完整性。</strong>確認下載來自 Adoptium 官方分發渠道，且所引用 URL 與已知主機相符；在將構建納入內部 repository 或 CI 鏡像之前，須將產物雜湊值與多個已公布來源比對。單憑 GPG 或 checksum 簽名通過並不足夠。</p>
+</li>
+<li>
+<p><strong>審視暴露窗口。</strong>在事件發生前後鏡像或快取過 Temurin 17 Linux 構建的團隊，應查明是否有任何擷取來自被重定向的 URL，並從可信渠道重新擷取受影響的產物。</p>
+</li>
+<li>
+<p><strong>追蹤吊銷狀態。</strong>在 Adoptium 輪換或吊銷外洩的 marketplace 鑰匙及 CI 機密之前，以該等憑證簽發的簽名不能被視為信任錨點。須留意項目公告中的鑰匙輪換通知，並相應更新固定的 keyring。</p>
+</li>
+</ol>
+<p>仍有若干問題未有定論。Adoptium 機器人帳戶如何被入侵尚未披露，最初的入侵途徑仍懸而未決。外洩鑰匙及機密的吊銷或輪換時間表亦未公布——在此期間，以相關憑證簽發的簽名仍屬意義不明。至於該鑰匙是否被用於本單一列表以外，將決定這是一次孤立的竄改，還是一場更大規模行動的開端。</p>
+<p>The Hacker News 於 12 月 14 日報導了此次列表竄改事件，惟其後十一日內獲證實的細節仍然有限。就目前而言，此事件最適合作為一則驗證衛生警示來理解，而非全面入侵警告：四分鐘窗口限制了影響範圍，但底層的鑰匙外洩並不受時限所限。</p>
+<p><a href="https://thehackernews.com/2026/12/leaked-adoptium-key-used-to-sign.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
