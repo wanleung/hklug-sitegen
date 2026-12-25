@@ -1,0 +1,52 @@
+Date: 2026-12-25 07:23:00
+Author: HKLUG Team
+Title: Anacron Backdoor Found in Debian and Ubuntu: A Five-Step Version Audit for Administrators
+Content:
+<h3>Anacron Backdoor Found in Debian and Ubuntu: A Five-Step Version Audit for Administrators</h3>
+<p>Researchers have disclosed a backdoor planted inside Debian's scheduling utility anacron, capable of running a small, preselected payload with root privileges.</p>
+<p>Google security researcher Charlie Schaezlein published the details on the oss-security mailing list, and The Hacker News has reported on the finding. The affected versions run from 2.3-46 through 2.3-53, with the modification dating back to December 2025; that range is inferred from the disclosure and has not yet been confirmed by the distributions themselves.</p>
+<h4>Do this now: a five-step check</h4>
+<p>Debian and Ubuntu administrators should establish whether their hosts have been compromised before turning to remediation.</p>
+<p><strong>Step 1: Check the version.</strong></p>
+<pre><code class="language-bash">anacron --version
+dpkg -l anacron
+</code></pre>
+<p>If the version returned falls between 2.3-46 and 2.3-53, it sits within the affected range and warrants further investigation.</p>
+<p><strong>Step 2: Check where the package came from.</strong></p>
+<pre><code class="language-bash">apt-cache policy anacron
+</code></pre>
+<p>Confirm the package originated from the official distribution repositories rather than a third-party source or mirror site. Whether tampered builds ever reached the official archives has not been publicly established; administrators should record package provenance and cross-check it against the Debian security tracker and Ubuntu advisories.</p>
+<p><strong>Step 3: Verify integrity.</strong> Compare the files installed on the host against the signed checksums in the official archives. Debian and Ubuntu repositories use GPG signatures to attest to origin, and any file that fails the comparison should be treated as suspicious and dealt with immediately. (This is defensive guidance and forms no part of the original disclosure.)</p>
+<p><strong>Step 4: Review scheduled jobs.</strong> Inspect <code>/etc/anacrontab</code> and the cron spool directories (such as <code>/var/spool/cron</code>) for unauthorised entries, particularly any that trigger anacron.</p>
+<p><strong>Step 5: Trace payload activity.</strong> Examine external connections, anomalous processes and file artefacts left by anacron's child processes; because the backdoor is designed to execute a small payload as root, endpoint detection and connection monitoring are the key to confirming whether it has been exploited.</p>
+<h4>Why routine patching may not surface this</h4>
+<p>This is not an external vulnerability exploit in the conventional sense — it is supply-chain tampering carried out before distribution. Routine CVE scanning and unattended package updates will therefore not necessarily flag the issue; what administrators need is provenance tracing, integrity verification and endpoint-level detection. The affected anacron versions span several package revisions (2.3-46 to 2.3-53), suggesting the modification persisted in the build or packaging process for some time — though whether that window represents the true blast radius or merely the researcher's test boundary remains to be confirmed on the oss-security thread.</p>
+<h4>What is still unknown</h4>
+<p>According to Schaezlein's oss-security disclosure, there is no public information on who planted the backdoor or how it entered the build process, and neither Debian nor Ubuntu has issued an official advisory confirming patched package versions. Administrators should continue to watch the oss-security thread and distribution security advisories for formal remediation guidance; once fixed versions are published, updates should be scheduled and the check re-run.</p>
+<p>For Hong Kong and the region's large installed base of Debian- and Ubuntu-based servers and containers, this incident offers a concrete starting point for self-audit; as of now, no local regulator or vendor has publicly responded to the event.</p>
+<p><strong>Source:</strong> The Hacker News; original disclosure by Charlie Schaezlein on the oss-security mailing list.</p>
+<hr>
+<h3>Debian 與 Ubuntu 現 anacron 後門：管理員五步版本查核指南</h3>
+<p>研究人員披露，Debian 的排程工具 anacron 內被人植入後門，可在 root 權限下執行一小段預先指定的 payload。</p>
+<p>Google 安全研究員 Charlie Schaezlein 已於 oss-security 郵件論壇公開細節，The Hacker News 亦報導此事。受影響版本範圍為 2.3-46 至 2.3-53，修改最早於 2025 年 12 月出現；此範圍目前是根據披露內容推斷，尚未獲發行版官方確認。</p>
+<h4>立即執行：五步查核</h4>
+<p>Ubuntu 與 Debian 管理員應先確認自家主機是否已被入侵，然後才著手修復。</p>
+<p><strong>第一步：查核版本。</strong></p>
+<pre><code class="language-bash">anacron --version
+dpkg -l anacron
+</code></pre>
+<p>若回傳版本落在 2.3-46 至 2.3-53 之間，即屬受影響範圍，需進一步排查。</p>
+<p><strong>第二步：查核套件來源。</strong></p>
+<pre><code class="language-bash">apt-cache policy anacron
+</code></pre>
+<p>確認套件來自官方發行版套件庫，而非第三方或鏡像站來源。官方封存庫是否曾實際流出被篡改的版本，目前尚無公開資訊證實；管理員應記錄套件來源，並與 Debian security tracker 及 Ubuntu 安全公告交叉核對。</p>
+<p><strong>第三步：核對完整性。</strong> 將主機上已安裝的檔案與官方封存庫的簽章雜湊比對；Debian/Ubuntu 套件倉庫以 GPG 簽章機制保證來源，任何比對不符的檔案都應視為可疑並即時處理。（此為防禦建議，並非原始披露內容。）</p>
+<p><strong>第四步：審查排程任務。</strong> 檢查 <code>/etc/anacrontab</code> 及 cron spool 目錄（例如 <code>/var/spool/cron</code>）是否有未經授權的項目，特別是觸發 anacron 的條目。</p>
+<p><strong>第五步：追查 payload 活動。</strong> 檢視 anacron 子程序所產生的外部連線、異常程序與檔案痕跡；後門被設計為以 root 權限執行小型 payload，因此端點偵測與連線監控是確認是否已被利用的關鍵。</p>
+<h4>為何例行修補未必能發現</h4>
+<p>這不是一般意義上的外部漏洞利用，而是分發前已被植入的軟件供應鏈篡改。例行的 CVE 掃描與自動套件更新因此未必會標記此問題；管理員需要的是來源追溯、完整性驗證，以及端點層面的偵測。受影響的 anacron 版本橫跨多個套件修訂（2.3-46 至 2.3-53），顯示該修改在建置或打包流程中持續存在一段時間——惟此版本窗口究竟是真實影響範圍還是研究人員的測試邊界，仍待 oss-security 討論串進一步確認。</p>
+<h4>仍未釐清的事項</h4>
+<p>根據 Schaezlein 在 oss-security 的披露，目前尚無公開資訊說明後門由誰植入、如何進入建置流程，而 Debian 與 Ubuntu 亦未發出官方安全公告確認已修復的套件版本。管理員應持續追蹤 oss-security 討論串與發行版安全公告，以取得正式修復指引；一旦官方公布修補版本，應立即安排更新並重新查核。</p>
+<p>對香港及區內大量以 Debian/Ubuntu 為基礎的伺服器與容器環境而言，此事件提供了一個具體的自查起點；惟截至目前為止，尚無本地監管機構或廠商就此事件作出回應的公開報導。</p>
+<p><strong>來源：</strong> The Hacker News；原始披露由 Charlie Schaezlein 發表於 oss-security 郵件論壇。</p>
+<p><a href="https://thehackernews.com/2026/12/google-uncovers-linux-backdoor-hidden.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
