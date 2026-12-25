@@ -1,0 +1,32 @@
+Date: 2026-12-25 16:03:00
+Author: HKLUG Team
+Title: Linux 7.5 Introduces a New ABI for Intel TDX Modules, Raising Upgrade-Coordination Questions
+Content:
+<p>Linux 7.5 is set to introduce a new application binary interface (ABI) for Intel Trust Domain Extensions (TDX) modules, after successive rounds of feature additions pushed the modules past the size the original interface was designed to handle. According to Phoronix, those modules have grown too large for the existing Linux ABI to remain compatible with future releases, and the 7.5 kernel adapts with a new ABI built to accommodate the increase.</p>
+<h4>What TDX modules are and why the interface matters</h4>
+<p>Intel TDX is the hardware feature that lets a server carve out an isolated "trust domain" — essentially a confidential virtual machine whose memory is encrypted and walled off from the host operating system, the hypervisor, and even the cloud provider's own administrators. Supporting it requires a privileged chunk of code that runs inside that protected environment: the TDX module. The host kernel talks to this module through the ABI — the contract that specifies how the two sides find each other, pass arguments, and exchange buffers.</p>
+<p>That contract was drawn up when TDX modules were comparatively small. They no longer are.</p>
+<h4>Why an ABI change is more than plumbing</h4>
+<p>On the surface, an ABI refresh inside a subsystem most operators never touch looks like routine kernel housekeeping. It is not — and the distinction matters most for anyone running confidential-computing workloads on Intel Xeon systems.</p>
+<p>An ABI is a compatibility boundary. When it changes, the assumption that a host kernel and a given TDX module were built for each other stops being safe. A mismatched pairing can surface as a module that fails to load, or — worse in a security-critical path — as an incompatibility that is not immediately obvious. For the ops engineer weighing a 7.5 upgrade, the practical question is whether this is a routine kernel bump or a coordinated change involving the kernel, the TDX module, and the guest-side components together. That delta is the real story.</p>
+<p>Note that reporting on the change does not indicate whether the new ABI is a hard break or retains support for legacy module builds, so operators should treat version pairing as something to verify against their own stack rather than assume either way.</p>
+<h4>The broader trajectory</h4>
+<p>The change reflects a pattern in confidential computing: the trusted software stack living inside the enclave keeps expanding as the technology matures, and the interfaces that host it have to evolve to keep pace. Rather than a one-off fix, the new ABI looks like the kernel creating headroom so that future TDX features do not force a repeat of the same squeeze. For Hong Kong enterprises running Xeon-based confidential workloads — particularly those sizing up 7.5 as a candidate upgrade — the practical work is inventory-side: confirming which TDX module builds ship alongside which kernel versions before committing to a rollout.</p>
+<h4>Timing for downstream distributions</h4>
+<p>The ABI change lands in the 7.5 merge window, but few production fleets run mainline kernels. When operators will actually see it depends on when their distribution picks up 7.5 and whether the module-side changes are backported together with it — a coordination that will vary by vendor and release cadence. Enterprises on a support contract should expect to raise the question directly with their distribution rather than wait for a changelog to settle it.</p>
+<p>Until then, the safest posture is the one confidential computing demands anyway: verify the pairing before you deploy, not after.</p>
+<hr>
+<p>Linux 7.5 將引入 Intel Trust Domain Extensions（TDX）模組的新 application binary interface（ABI），起因是經過多輪功能新增後，相關模組的體積已超出原有介面設計所能處理的範圍。據 Phoronix 報導，這些模組已膨脹至現有 Linux ABI 無法繼續與未來版本保持相容的程度，而 7.5 核心則以一個為容納增長而建的新 ABI 作調整。</p>
+<h4>TDX 模組是什麼，以及為何介面如此重要</h4>
+<p>Intel TDX 是一項硬件功能，可讓伺服器劃出一個獨立的「trust domain」——本質上是一部保密虛擬機，其記憶體經加密處理，並與主機操作系統、hypervisor，甚至雲端供應商本身的管理員完全隔離。要支援此功能，需要一段在受保護環境內運行的特權代碼：即 TDX 模組。主機核心透過 ABI 與此模組對話——該契約訂明雙方如何互相尋找、傳遞參數及交換 buffer。</p>
+<p>這份契約訂立之時，TDX 模組的體積相對較小。如今已非如此。</p>
+<h4>為何 ABI 變更不止是技術配套</h4>
+<p>表面上看，在一個多數營運人員從不觸碰的子系統內更新 ABI，似是例行的核心維護工作。事實並非如此——而這一點對於任何在 Intel Xeon 系統上運行 confidential computing 工作負載的人來說最為關鍵。</p>
+<p>ABI 是一項相容邊界。一旦改變，「主機核心與某個 TDX 模組本就是為彼此而建」的假設便不再穩妥。配對不匹配可能表現為模組載入失敗，或——在安全關鍵路徑上更為嚴重——表現為一種並不明顯的不相容情況。對於正衡量是否升級至 7.5 的 ops 工程師，實際問題在於：這是單純的核心版本更替，還是涉及核心、TDX 模組與 guest 端組件三者需要同步協調的變更。這個落差才是事件的真正焦點。</p>
+<p>須注意，現有報導並未說明新 ABI 是否屬於硬性中斷（hard break），抑或保留對舊版模組構建的支援，因此營運人員應將版本配對視為須按自身技術堆疊逐一查證的事項，而非先入為主地假設任一情況。</p>
+<h4>更宏觀的發展趨勢</h4>
+<p>此項變更反映了保密運算的一個模式：隨著技術日趨成熟，駐留於 enclave 之內的可信軟件堆疊不斷擴張，承載它們的介面亦須隨之演進。新 ABI 看來並非一次性修補，而是核心為預留餘地而作的安排，以免未來 TDX 功能再次引發同樣的擠壓。對於香港企業而言——尤其是正在評估 7.5 作為升級選項、並運行基於 Xeon 的保密工作負載者——實際工作在於清單盤點：在正式展開部署之前，確認哪些 TDX 模組構建與哪些核心版本同時出貨。</p>
+<h4>下游發行版的時間表</h4>
+<p>ABI 變更隨 7.5 merge window 進入核心，但極少生產環境實際運行 mainline 核心。營運人員何時真正接觸到此變更，取決於其發行版何時收錄 7.5，以及模組端的變更是否一併 backport——這項協調將因供應商及發布節奏而異。簽有支援合約的企業，應主動向其發行版提出此問題，而非等待 changelog 作結。</p>
+<p>在此之前，最穩妥的姿態正是保密運算本質上所要求的那一種：部署前先核實配對，而非事後補救。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Intel-TDX" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
