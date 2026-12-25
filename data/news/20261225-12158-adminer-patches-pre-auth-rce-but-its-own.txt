@@ -1,0 +1,50 @@
+Date: 2026-12-25 18:25:00
+Author: HKLUG Team
+Title: Adminer Patches Pre-Auth RCE — But Its Own Docker Image Is Still Serving the Flaw
+Content:
+<h3>Adminer Patches Pre-Auth RCE — But Its Own Docker Image Is Still Serving the Flaw</h3>
+<p>Adminer has shipped version 6.3.4 to close a critical pre-authentication remote code execution flaw — but operators who assume that pulling the project's official Docker image yields the patched build are mistaken. The maintainer's own security advisory confirms the official image still ships the vulnerable version, making an upgrade of the running container an urgent task for anyone exposing the tool.</p>
+<p>The flaw is severe. An attacker needs no credentials, no session, and no valid database account — exposure of the Adminer login page is sufficient. The attack path runs through the tool's PostgreSQL connection handling code on that page, allowing an unauthenticated visitor to execute code on the host web server. In an advisory published today, the maintainer rates the vulnerability 9.8 out of 10.</p>
+<p>That rating is worth pausing on. A 9.8 pre-authentication RCE in a database administration utility is about as bad as web application flaws get. Adminer's appeal is precisely its minimalism: a single PHP file that, once pointed at a database server, can run queries, manage schemas, and alter data. In practice, the process behind it typically holds broad privileges against one or more databases, and the attacker needs nothing before arriving at the exploit. Code execution there is not a narrow, contained event — which is what makes the score credible rather than inflated.</p>
+<p><strong>The trap</strong></p>
+<p>The most actionable detail in the advisory is the one most likely to be overlooked: the official Docker image is affected. For teams whose deployment process is effectively <code>docker pull adminer</code> followed by a restart, the patch release changes nothing on the host. The image tag, not the release notes, determines what is actually running.</p>
+<p>Worse, the <code>latest</code> tag cannot be trusted. The advisory's wording is blunt: the official image "still ships vulnerable version as it implies." A fresh pull of what looks like the current build can still hand you the flawed code.</p>
+<p>A container restart will not help either. Whatever version was baked into the image layers at pull time stays there until the image itself is rebuilt or re-pulled from a refreshed upstream. The same applies to internal registry mirrors and cached copies: until they are refreshed, they will keep distributing the vulnerable build to every downstream environment.</p>
+<p><strong>What to do now</strong></p>
+<ol>
+<li><strong>Check your version.</strong> Identify which Adminer build is in production — and which image tag or digest it came from.</li>
+<li><strong>Move to 6.3.4.</strong> This is the version containing the fix. One caveat: "pull 6.3.4" may not correspond to a published Docker tag, and no fixed image tag has been confirmed in the advisory — operators may need to build from source or await an updated image.</li>
+<li><strong>Rebuild the container.</strong> Do not merely restart it; replace the image so the patched code is actually in the layers.</li>
+<li><strong>Refresh internal mirrors.</strong> Any registry proxy, cached copy, or baked base image must be updated, or it will keep serving the vulnerable build.</li>
+<li><strong>Restrict exposure meanwhile.</strong> If an immediate upgrade is not feasible, place the login page behind a VPN, an allowlist, or a reverse proxy with authentication, and limit network reachability to trusted hosts.</li>
+<li><strong>Audit internet-facing instances for compromise.</strong> Any Adminer instance whose login page was reachable from the internet before the patch should be treated as potentially affected: review web server logs, check for unexpected processes or cron entries, and — as a precaution — rotate any database credentials the tool could have accessed.</li>
+</ol>
+<p><strong>The wider lesson</strong></p>
+<p>Vendor container images frequently lag behind tagged releases — the container build pipeline is a separate artifact from the source tree, and the gap is where patches get lost. Release notes are not remediation; the deployed artifact is. For the open-source community, this is a reminder that distributing a Docker image effectively extends the project's trust boundary to every consumer who pulls it, and that the consumer's safest default is to verify the digest rather than assume the latest tag tracks the latest fix.</p>
+<p>That lesson applies with particular force to smaller organisations running containerised Adminer as an internal convenience tool — as a general observation rather than a specific report, such deployments are often exposed more broadly than intended, with patching less systematic than the mainstream stack and logging insufficient to detect abuse after the fact.</p>
+<p>If you run Adminer, verify your image digest today — do not trust <code>latest</code> — rebuild rather than restart, refresh your mirrors, and audit anything that was internet-facing.</p>
+<p><em>Source: The Hacker News</em></p>
+<hr>
+<h3>Adminer 修補未經認證 RCE 漏洞 — 但其官方 Docker 映像仍在發布有問題的版本</h3>
+<p>Adminer 已發布 6.3.4 版本，以修補一個嚴重的預先認證（pre-authentication）遠端代碼執行漏洞 — 但若有系統管理員誤以為拉取（pull）該項目的官方 Docker 映像便可取得已修補的版本，那就錯了。維護者自身的安全公告證實，官方映像仍在發布存有漏洞的版本，因此對於任何對外暴露此工具的人來說，升級正在運行的 container 已是當務之急。</p>
+<p>該漏洞相當嚴重。攻擊者無需任何憑證、session 或有效的 database 帳戶 — 只要 Adminer 登入頁面可被訪問便已足夠。攻擊路徑經由該頁面的 PostgreSQL 連線處理代碼，使未經認證的訪客得以在主機 web server 上執行代碼。維護者在今日發布的公告中，將該漏洞評為 10 分滿分中的 9.8 分。</p>
+<p>這個評分值得一再審視。一個 9.8 分的預先認證 RCE 出現在 database 管理工具中，幾乎是 web 應用漏洞中最糟糕的情況。Adminer 的吸引力正在於其極簡設計：單一 PHP 檔案，一旦指向 database 伺服器，便可執行查詢、管理 schema 及修改資料。在實際操作中，背後的 process 通常對一個或多個 database 擁有廣泛權限，而攻擊者在展開利用之前不需要任何條件。在此執行代碼絕非一個狹窄、可控的事件 — 這正是該評分可信而非誇大的原因。</p>
+<p><strong>陷阱</strong></p>
+<p>公告中最值得行動、卻也最容易被忽略的細節是：官方 Docker 映像同樣受影響。對於部署流程實質上只是 <code>docker pull adminer</code> 然後重啟的團隊來說，此修補版本對主機毫無改變。決定實際運行內容的是 image tag，而非 release notes。</p>
+<p>更糟的是，<code>latest</code> tag 不可輕信。公告措辭直截了當：官方映像「仍發布存有漏洞的版本，正如其名所暗示」。一次看似拉取最新構建的全新 pull，仍可能為你帶來有問題的代碼。</p>
+<p>重啟 container 亦無濟於事。pull 時被烘焙（baked）進 image 層的任何版本都會一直保留，直至該 image 本身被重建或從已更新的上游重新 pull 為止。內部 registry 鏡像及快取副本亦然：在未獲刷新之前，它們會繼續向每個下游環境分發有漏洞的版本。</p>
+<p><strong>現時應採取的行動</strong></p>
+<ol>
+<li><strong>檢查你的版本。</strong> 確認生產環境中運行的是哪個 Adminer 構建 — 以及它來自哪個 image tag 或 digest。</li>
+<li><strong>升級至 6.3.4。</strong> 此版本包含修補。有一點需留意：「pull 6.3.4」未必對應到已發布的 Docker tag，而公告亦未確認已修復的 image tag — 系統管理員可能須從源碼構建或等待更新的映像。</li>
+<li><strong>重建 container。</strong> 不要只是重啟；須替換 image，使已修補的代碼真正進入各層。</li>
+<li><strong>刷新內部鏡像。</strong> 任何 registry proxy、快取副本或已烘焙的 base image 都必須更新，否則它們會繼續提供有漏洞的版本。</li>
+<li><strong>同時限制暴露範圍。</strong> 若無法立即升級，請將登入頁面置於 VPN、allowlist 或具備認證功能的 reverse proxy 之後，並將網絡可達性限制於可信主機。</li>
+<li><strong>審核對外暴露的實例是否已被入侵。</strong> 任何在修補前登入頁面可從互聯網訪問的 Adminer 實例，均應視為可能受影響：檢查 web server 日誌、查看有無異常 process 或 cron 項目，並 — 作為預防措施 — 輪換該工具可能接觸過的所有 database 憑證。</li>
+</ol>
+<p><strong>更廣泛的教訓</strong></p>
+<p>供應商的 container 映像經常落後於已標籤（tagged）的發布版本 — container 構建 pipeline 與源碼樹是分開的產物，而兩者之間的落差正是修補遺失之處。Release notes 並非補救措施；已部署的產物才是。對開源社區而言，這是一個提醒：分發 Docker 映像實質上是將項目的信任邊界延伸至每個拉取它的使用者，而使用者最安全的預設做法是驗證 digest，而非假設 <code>latest</code> tag 會跟蹤最新的修補。</p>
+<p>這點對於以容器化 Adminer 作為內部便利工具的小型機構尤為有力 — 作為一般觀察而非特定報告，此類部署往往比預期暴露得更廣泛、修補工作較主流技術堆疊更缺乏系統，而日誌記錄亦不足於事後偵測濫用。</p>
+<p>如果你在運行 Adminer，今日就驗證你的 image digest — 不要信任 <code>latest</code> — 重建而非重啟、刷新你的鏡像，並審核任何曾對外暴露的實例。</p>
+<p><em>來源：The Hacker News</em></p>
+<p><a href="https://thehackernews.com/2026/12/adminer-fixes-critical-pre-auth-rce.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
