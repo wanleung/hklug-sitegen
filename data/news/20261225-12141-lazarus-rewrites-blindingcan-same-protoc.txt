@@ -1,0 +1,34 @@
+Date: 2026-12-25 13:23:00
+Author: HKLUG Team
+Title: Lazarus Rewrites BLINDINGCAN: Same Protocol, New Engine — Which Detection Rules Defenders Should Re-Validate First
+Content:
+<p>The North Korea-linked Lazarus Group (also known as Hidden Cobra) has been found deploying a new generation of the BLINDINGCAN backdoor. According to The Hacker News, which reported the story in December, the new version compromised a machine inside Japan in November 2026. Its command set and response formats carry over from earlier builds, but the code was rewritten from scratch, now using X25519 key agreement, ChaCha20 encryption, and LZMA compression.</p>
+<p>For threat intelligence teams in Hong Kong's finance and crypto sector, the significance of this disclosure lies not in the arrival of a new malware family, but in a long-tracked toolchain being given a new engine. Whether block rules built on file hashes, compilation artifacts, and static signatures still hold up deserves an immediate review.</p>
+<p><strong>Same Protocol, New Engine</strong></p>
+<p>"Keeps the command set and response formats of earlier builds, but its code is rewritten from scratch" — that is the technical core of this iteration. The underlying encryption and compression have been updated to X25519, ChaCha20, and LZMA, while the behavioural profile of C2 communication stays broadly the same. What changes is the implementation.</p>
+<p>This cuts both ways for defenders: rules based on static signatures and hashes are likely to lose their effectiveness after this rewrite, whereas detection logic built on protocol behaviour and command/response sequences has a better chance of surviving across versions. That is the most practical defensive takeaway from this story — validate behavioural rules first, rather than rushing to add a fresh batch of hashes.</p>
+<p>One caveat: the available secondary coverage does not name the research team or vendor that identified this version. Until the original research is retrieved and checked, the technical account here is sourced solely to The Hacker News, with no specific attribution to the original researchers. Likewise, the November 2026 infection date and disclosure channel should be confirmed against the original research as the final authority.</p>
+<p><strong>The Credential-Theft Toolchain Deserves Attention</strong></p>
+<p>Alongside the backdoor itself, the disclosure also mentions tools capable of decrypting passwords stored in Google Chrome and Microsoft Edge. Our assessment is that an implant unfamiliar to defenders appearing <strong>alongside</strong> browser credential-extraction tooling is more telling of intent than any single indicator: the former provides persistence and remote control, the latter translates directly into account-takeover capability. For teams handling fiat on/off-ramp flows, exchange accounts, and institutional wallets, this co-occurrence scenario is worth folding into detection and hunting playbooks — it is more portable than any static file signature.</p>
+<p><strong>Keep the Scope Honest</strong></p>
+<p>Publicly available information confirms only a single compromised machine in Japan. That is not evidence of a large-scale campaign. The more defensible reading: treat this disclosure as a prompt to re-validate existing BLINDINGCAN coverage, not as a data point about deployment volume.</p>
+<p>As for why Lazarus changed the implementation, the materials currently available offer no quotable explanation. Until the original research explicitly puts one forward, any narrative about motive should be labelled as analytical speculation and not cited as intelligence.</p>
+<p><strong>IOC Handling Guidance</strong></p>
+<p>Indicators carried in the original research report — hashes, domains, and infrastructure — should be back-traced and verified against the original research and vendor reporting one by one before any blocking rules are enabled, so that rules are never built from a secondary paraphrase. Until that verification is complete, defenders should focus on behavioural indicators that survive across versions: C2 communication patterns, command/response sequences, and the co-occurrence scenario of "new implant + browser password decryption tooling." None of these depend on version-specific static features.</p>
+<p>(This article is based on The Hacker News report; original IOCs and technical details should defer to the underlying research.)</p>
+<hr>
+<p>北韓關聯的 Lazarus Group（又名 Hidden Cobra）被發現部署了新一代 BLINDINGCAN 後門。據 The Hacker News 於 12 月的報導，該新版本於 2026 年 11 月入侵了一台日本境內的機器；其指令集與回應格式沿用早期版本，但程式碼由零開始重寫，現採用 X25519 金鑰協商、ChaCha20 加密與 LZMA 壓縮。</p>
+<p>對香港金融與加密貨幣業界的威脅情報團隊而言，這則披露的重點不在於出現了新惡意軟件家族，而在於一條長期追蹤的工具鏈正在「換芯」：倚賴檔案雜湊、編譯特徵與靜態簽章的封鎖規則是否仍然有效，值得立即複核。</p>
+<p><strong>同一套協議，全新的引擎</strong></p>
+<p>「保留了早期版本的指令集與回應格式，但程式碼由零開始重寫」——這正是本次迭代的技術核心。底層加密與壓縮方式已更新為 X25519、ChaCha20 與 LZMA，而 C2 通訊的行為輪廓大致不變，改變的是實作方式。</p>
+<p>這對防守方是一把雙面刃：以靜態簽章與雜湊為基礎的規則，很可能在這次重寫後失去效用；而以協議行為及指令／回應序列為基礎的偵測邏輯，反而更有機會跨版本存活。這也是本則消息最實際的防禦啟示——優先驗證行為式規則，而非急於新增一批雜湊。</p>
+<p>一點補充：目前可得的二手報導並未指名識別出該版本的研究團隊或廠商；在回溯原始研究並核實之前，本文的技術敘述一律以 The Hacker News 為出處，不代原始研究作具體歸因。同理，上述 2026 年 11 月的感染日期與通報渠道，亦應以原始研究為最終依據核實。</p>
+<p><strong>憑證竊取工具鏈同樣值得注意</strong></p>
+<p>除後門本身，這次披露亦提及可解密儲存於 Google Chrome 與 Microsoft Edge 密碼的工具。本文的評估是：一個防守方尚不熟悉的植入程式，與瀏覽器憑證提取工具<strong>同時</strong>出現，比任何單一指標更能說明意圖——前者提供持久化與遠端控制，後者直接轉化為帳戶接管能力。對處理法幣出入金、交易所帳號與機構錢包的團隊來說，這一並存情境值得納入偵測與狩獵流程——它比任何靜態檔案特徵都更具跨版本可移植性。</p>
+<p><strong>範圍要劃清楚</strong></p>
+<p>目前公開資訊只確認日本一台機器受害，這不足以證明大規模行動已經展開。更站得住腳的解讀是：這次披露應被視為重新驗證既有 BLINDINGCAN 覆蓋範圍的契機，而非部署規模的數據佐證。</p>
+<p>至於 Lazarus 何以改變實作方式，現有材料並未提供可引述的解釋；在原始研究明確提出之前，任何關於動機的敘事都只應標示為分析推測，不應被當作情報引用。</p>
+<p><strong>IOC 處理建議</strong></p>
+<p>原始研究報告所載的各項指標（雜湊、網域名稱與基礎設施），應逐一回溯原始研究及廠商報告核實後，才啟用任何封鎖規則，以免規則建基於二手轉述。在完成核實之前，防守方應先聚焦於可跨版本存續的行為面指標：C2 通訊的行為模式、指令／回應序列，以及「新植入程式＋瀏覽器密碼解密工具」的並存情境——這三者都不依賴特定版本的靜態特徵。</p>
+<p>（本文根據 The Hacker News 報導撰寫；原始 IOC 與技術細節應以底層研究為準。）</p>
+<p><a href="https://thehackernews.com/2026/12/lazarus-deploys-rewritten-blindingcan.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
