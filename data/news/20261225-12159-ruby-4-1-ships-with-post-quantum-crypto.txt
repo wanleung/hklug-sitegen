@@ -1,0 +1,44 @@
+Date: 2026-12-25 18:22:00
+Author: HKLUG Team
+Title: Ruby 4.1 Ships With Post-Quantum Crypto and a Faster ZJIT — What It Means for Upgrade Plans
+Content:
+<p>The Ruby project has shipped its traditional year-end release, with version 4.1.0 going live on 25 December, according to LWN.net. The headline additions are post-quantum cryptography (PQC) support, reduced memory usage, improved parallel execution, and further performance work on ZJIT, the next-generation just-in-time compiler that debuted in Ruby 4.0 as the successor to YJIT.</p>
+<p>For teams running production Ruby stacks, this is a decision point rather than a routine point release — and the deciding factor is which of those changes actually changes your upgrade math.</p>
+<h4>PQC: the headline, with a caveat worth checking first</h4>
+<p>Post-quantum cryptography is the feature most likely to matter to organisations with long data-retention horizons or regulatory timelines, because "harvest now, decrypt later" attacks make today's TLS traffic a future liability. Shipping PQC in the language runtime itself, rather than leaving it to an application-level library, signals that the project treats it as baseline infrastructure.</p>
+<p>One important note on scope: much of Ruby's cryptography flows through its OpenSSL bindings, so the concrete algorithms an application can actually use typically depend on the OpenSSL build your Ruby is linked against — not on the release line alone. Before treating 4.1 as a PQC upgrade, verify your runtime's OpenSSL version and confirm which algorithms your TLS stack can negotiate. That check, not the changelog entry, determines whether this feature is real for you.</p>
+<h4>ZJIT gets faster, memory gets leaner</h4>
+<p>ZJIT was introduced in Ruby 4.0 as the next generation of YJIT, the just-in-time compiler established in earlier releases. Ruby 4.1 delivers material performance improvements to ZJIT, alongside reduced overall memory usage and better parallel execution behaviour.</p>
+<p>Combined, those changes matter most for memory-constrained deployments — containerised app servers running side-by-side with a database, background job workers, or hosts where per-process RSS is the binding constraint. Lower memory footprint plus a faster JIT is a concrete argument for upgrading a service that has been pinned on an older release for compatibility reasons.</p>
+<h4>The upgrade decision</h4>
+<p>The pragmatic framing: Ruby 4.0 and 4.1 together now define the modern baseline for the language. 4.0 established the new JIT generation and the current release cycle's shape; 4.1 makes that generation faster and adds a security-relevant capability. Teams still sitting on 3.x are now two annual iterations behind a moving target.</p>
+<p>Recommended sequence for a production shop:</p>
+<ol>
+<li><strong>Audit dependencies first.</strong> Native extensions and gems pinned to older Ruby ABIs are the usual blocker, not the language itself.</li>
+<li><strong>Check your OpenSSL build.</strong> This gates the PQC story entirely.</li>
+<li><strong>Benchmark ZJIT against your current JIT configuration</strong> on a representative workload rather than microbenchmarks.</li>
+<li><strong>Watch memory metrics in staging.</strong> Reduced RSS translates directly into instance sizing.</li>
+</ol>
+<p>The release cadence means teams that skip a year accumulate a second year of iteration to evaluate — which is exactly how upgrades get deferred indefinitely. Ruby 4.1 is a reasonable point to stop deferring.</p>
+<p><em>Source: LWN.net, "Ruby 4.1 released" (25 December 2026).</em></p>
+<hr>
+<p>Ruby 專案如期推出年終版本，據 LWN.net 報導，4.1.0 已於 12 月 25 日發布。重點新增功能包括後量子加密（PQC）支援、記憶體用量下降、平行執行改善，以及 ZJIT 的進一步效能優化 —— ZJIT 是在 Ruby 4.0 首度登場的下一代 just-in-time 編譯器，定位為 YJIT 的後繼方案。</p>
+<p>對維運生產 Ruby stack 的團隊來說，這並非例行的點版本更新，而是需要作決定的時點；真正左右升級計算的，是其中哪一項改動會改變你的實際成本。</p>
+<h4>PQC：主打功能，但先查一項前提</h4>
+<p>後量子密碼學最可能影響的是資料保存期長、或受監管時限約束的機構，因為「先收割、後解密（harvest now, decrypt later）」的攻擊模式，會令今天的 TLS 流量變成未來的負債。把 PQC 放進語言執行環境本身，而非留給應用層函式庫處理，表明專案把它視為基礎設施的一部分。</p>
+<p>關於範圍有一點要注意：Ruby 的密碼學功能多數經由其 OpenSSL bindings 處理，應用程式實際可用的具體演算法，通常取決於你的 Ruby 所連結的 OpenSSL build，而不是單看 release 版本號。在把 4.1 當作 PQC 升級之前，先確認執行環境的 OpenSSL 版本，以及你的 TLS stack 能夠協商出哪些演算法。決定這項功能是否對你真正成立的，是這一步檢查，而不是 changelog 那一行。</p>
+<h4>ZJIT 更快，記憶體更省</h4>
+<p>ZJIT 於 Ruby 4.0 登場，是既有 just-in-time 編譯器 YJIT 的下一代方案。Ruby 4.1 為 ZJIT 帶來實質的效能提升，同時降低整體記憶體用量，並改善平行執行表現。</p>
+<p>兩者合起來，最受惠的是記憶體受限的部署形態 —— 與資料庫並排運行的 containerised app server、background job workers，或是以每 process RSS 為主要瓶頸的主機。更低的記憶體佔用加上更快的 JIT，是說服那些因為相容性原因長期釘在舊版本的服務進行升級的具體理由。</p>
+<h4>升級的決定</h4>
+<p>務實的角度是：Ruby 4.0 與 4.1 合起來，現已確立了這門語言的現代基準。4.0 定下新一代 JIT 及本輪發佈週期的形態；4.1 則令這一代更快，並加入一項與安全相關的能力。仍停留在 3.x 的團隊，如今已落後於持續推進的目標兩個年度迭代版本。</p>
+<p>建議生產環境團隊的推進次序：</p>
+<ol>
+<li><strong>先審計相依項目。</strong> 綁定舊版 Ruby ABI 的 native extensions 與 gems 通常是真正的阻礙，而非語言本身。</li>
+<li><strong>檢查你的 OpenSSL build。</strong> 整個 PQC 敘事都由它決定。</li>
+<li><strong>在具代表性的工作負載上，把 ZJIT 與你目前的 JIT 配置作 benchmark 對比</strong>，而非只看 microbenchmark。</li>
+<li><strong>在 staging 環境觀察記憶體指標。</strong> RSS 的下降會直接反映於 instance sizing。</li>
+</ol>
+<p>發佈節奏意味著跳過一年的團隊，會累積第二年的迭代內容需要評估 —— 這正是升級被一再拖延的方式。Ruby 4.1 是停止拖延的合理時點。</p>
+<p><em>資料來源：LWN.net，〈Ruby 4.1 released〉（2026 年 12 月 25 日）。</em></p>
+<p><a href="https://lwn.net/Articles/1116502/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
