@@ -1,0 +1,28 @@
+Date: 2026-12-25 19:24:00
+Author: HKLUG Team
+Title: Linux 7.5 Completes Guest-Side Support for AMD's Enhanced SMT Protection
+Content:
+<p>Linux 7.5 brings the guest-side half of AMD's Enhanced SMT Protection (ESMTP) into the mainline kernel, completing support that lets confidential virtual machines ask for — and check — a guarantee that untrusted sibling threads are kept off the cores they run on. Phoronix reported the guest VM support as now in place for 7.5, the latest step in several months of work by AMD's Linux engineers on ESMTP support for SEV-SNP protected guests.</p>
+<h4>What ESMTP actually does</h4>
+<p>To understand the significance, it helps to know what shared SMT resources mean for a confidential VM. Simultaneous multithreading allows two logical threads to share execution resources on a single physical core. That sharing is invisible to memory encryption: while AMD's SEV-SNP encrypts and integrity-protects a guest's memory against the host and hypervisor, it does not stop a co-scheduled sibling thread from observing microarchitectural side channels — cache behaviour, execution-port contention, and similar leakage — on the same core.</p>
+<p>ESMTP addresses precisely that gap. It gives a guest the ability to require that no untrusted sibling thread share its cores, and to verify the arrangement was actually honoured by the host. In practical terms, it moves a confidential VM from being merely "encrypted at rest in memory" to being attestably isolated at the core level.</p>
+<p>The completion of the guest side matters more than it might sound. With only host-side support, a hypervisor could offer isolation the guest never asks for — a promise with no consumer. Linux 7.5 wires up the requesting half, meaning distributions and cloud images can enable ESMTP without carrying out-of-tree patches. ESMTP negotiation happens as part of the SEV-SNP guest-host handshake, so the guest can confirm rather than assume the protection is in place.</p>
+<h4>Why it matters for operators</h4>
+<p>For data-centre and cloud operators running multi-tenant fleets, this closes one of the most persistent microarchitectural gaps in confidential computing. Side-channel defences have consistently trailed memory encryption and remote attestation in maturity; ESMTP chips away at that lag. It also strengthens the story operators can tell when selling confidential-computing tiers, where tenants increasingly ask what protections extend beyond encrypted memory — in procurement discussions, this is a concrete line item when tenants scrutinise isolation guarantees.</p>
+<p>The change also fits the wider competitive picture. Intel's TDX offers its own approach to guest isolation on Xeon hardware, but the specific SMT-sibling exposure addressed here is a distinct problem that neither memory encryption nor attestation mechanisms cover on their own — making ESMTP a meaningful differentiation for AMD-based confidential deployments rather than a checkbox feature.</p>
+<h4>Caveats operators should note</h4>
+<p>ESMTP support in Linux 7.5 is not a universal unlock. It requires hardware that supports the feature and matching platform firmware; AMD's processor documentation should be consulted for the specific EPYC generations involved. Merge-window content can also shift before a final release, so the exact state of the 7.5 changes warrants a re-check against upstream as release approaches. Enterprise distributions are likely to backport the guest-side support to current LTS kernels, but no confirmed backport timelines exist yet.</p>
+<p>For now, the practical takeaway for operators is straightforward: the guest half of the handshake is in mainline, and infrastructure teams evaluating confidential-computing roadmaps should be asking their distro and cloud-image vendors when ESMTP will reach their fleets.</p>
+<hr>
+<p>Linux 7.5 將 AMD 增強式 SMT 保護（ESMTP）的客戶機端部分納入 mainline 核心，完成整項支援，讓機密虛擬機可以要求並驗證一項保證：不受信任的 sibling thread 不會與其執行於同一核心。Phoronix 報道，7.5 的客戶機支援現已到位，這是 AMD Linux 工程師數個月來就 SEV-SNP 保護客戶機的 ESMTP 支援所作努力的最新一步。</p>
+<h4>ESMTP 的實際功能</h4>
+<p>要理解其重要性，須先了解共享 SMT 資源對機密虛擬機的意義。Simultaneous multithreading（同步多重執行緒）容許兩個邏輯 thread 共用單一實體核心的執行資源，而這種共用對記憶體加密是隱形的：AMD 的 SEV-SNP 雖然對客戶機記憶體加密並提供完整性保護以防範主機及 hypervisor，卻無法阻止同排程的 sibling thread 在同一核心上觀察微架構 side channel——例如 cache 行為、執行埠爭用及類似洩漏。</p>
+<p>ESMTP 正是填補這項缺口。它賦予客戶機一項能力，要求沒有不受信任的 sibling thread 與其共用核心，並可核實主機確實履行此安排。實際而言，機密虛擬機由僅僅「記憶體靜態加密」晉升為可在核心層級證明已獲隔離。</p>
+<p>客戶機端的完成，比聽上去更重要。只有主機端支援時，hypervisor 提供的隔離可能從未被客戶機要求——一項沒有對象可以兌現的承諾。Linux 7.5 接通了要求的一半，意味發行版及雲端映像可直接啟用 ESMTP，毋須攜帶 out-of-tree patch。ESMTP 協商屬 SEV-SNP 客戶機與主機握手的一部分，因此客戶機可以確認而非假設保護已經生效。</p>
+<h4>對營運商為何重要</h4>
+<p>對運行多租戶群集的數據中心及雲端營運商而言，這填補了機密運算中最持久的微架構缺口之一。Side-channel 防禦在成熟度上一直落後於記憶體加密及 remote attestation；ESMTP 逐步縮小此差距，亦強化營運商推銷機密運算分層時的說法——租戶日益追問哪些保護延伸至加密記憶體之外；在採購討論中，這是租戶審視隔離保證時的一項具體條款。</p>
+<p>此變化亦符合更廣闊的競爭格局。Intel 的 TDX 在 Xeon 硬件上提供其客戶機隔離方案，但此處針對的 SMT sibling 暴露問題屬獨立難題，記憶體加密或 attestation 機制本身均無法涵蓋——令 ESMTP 成為 AMD 機密部署的實質差異化，而非一項勾選式功能。</p>
+<h4>營運商須注意的事項</h4>
+<p>Linux 7.5 的 ESMTP 支援並非普遍適用。須具備支援此功能的硬件及相應平台韌體；涉及的具體 EPYC 世代應查閱 AMD 處理器文件。Merge-window 內容在正式發佈前亦可能變動，故 7.5 變更的確切狀態在臨近發佈時值得再向上游核對。企業級發行版很可能將客戶機端支援 backport 至現行 LTS 核心，但尚未有確認的 backport 時間表。</p>
+<p>目前而言，營運商的實際要點很簡單：握手的客戶機一半已進入 mainline，評估機密運算路線圖的基礎設施團隊，應向其發行版及雲端映像供應商查詢 ESMTP 何時會抵達其群集。</p>
+<p><a href="https://www.phoronix.com/news/AMD-Guest-ESMTP-Linux-7.5" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
