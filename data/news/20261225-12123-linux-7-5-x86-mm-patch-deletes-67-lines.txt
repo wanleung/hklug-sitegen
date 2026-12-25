@@ -1,0 +1,30 @@
+Date: 2026-12-25 00:03:00
+Author: HKLUG Team
+Title: Linux 7.5 x86/mm Patch Deletes 67 Lines, Targets Performance on AMD Zen 4 and Older
+Content:
+<p>A single patch queued for the Linux 7.5 merge window is drawing attention for an unusual reason: it removes 67 lines of code from the kernel's x86/mm memory-management path while reportedly improving performance on AMD Zen 4 and older processors. The patch stands out in what is otherwise a small set of changes submitted from the x86/mm Git branch for this cycle, according to Phoronix.</p>
+<h4>Less code, more speed</h4>
+<p>The appeal of the patch is its direction of travel. Kernel performance work usually adds instructions, checks, or fast paths; this one deletes code from the x86/mm branch — the subsystem responsible for x86 memory-management plumbing — and is nonetheless framed as a performance win. Phoronix's coverage, published as Linux 7.5's merge window was underway, highlights it as the standout entry among the branch's handful of submissions for this cycle.</p>
+<p>For maintainers and reviewers, the reduction carries a second dividend beyond any speed gain: 67 fewer lines in a notoriously delicate part of the kernel means less code to audit, test, and carry forward. On x86/mm, where memory-management changes have historically produced subtle regressions, shrinkage is not a trivial outcome.</p>
+<h4>What the report leaves unspecified</h4>
+<p>Two details warrant caution for anyone tracking the patch.</p>
+<p>First, Phoronix's write-up does not identify the specific mechanism the deleted lines served — it names the x86/mm branch and the line count, but does not spell out the exact code path or explain why the removed logic had become redundant. Until the patch itself and the x86/mm pull request are examined directly, the "less code, more speed" framing should be treated as a description of the patch's shape rather than a fully explained account of its effect. Likewise, the size of any measured benchmark delta remains unconfirmed: this may be a hot-path improvement, a micro-optimisation, or cleanup whose performance upside is incidental.</p>
+<p>Second, the benefit is scoped to AMD Zen 4 and older silicon, with Zen 5 apparently excluded. Phoronix's report does not offer a rationale for that exclusion, and readers should not assume it reflects a blanket AMD-versus-Intel story or a claim that newer Zen parts gain nothing. The generation boundary presumably hinges on a specific CPU feature or code path, but that detail is not established by the available reporting.</p>
+<h4>Why it matters, and what happens next</h4>
+<p>Linux 7.5 is still in its merge window, meaning the final contents of the x86/mm branch — and any supporting benchmark data — may shift before release. Following the kernel's usual cadence of a release roughly every nine to ten weeks, 7.5 would be expected in the early weeks of 2027 if the timeline holds.</p>
+<p>For sysadmins, developers, and SREs, the story is a useful reminder that kernel performance work is not solely the domain of new features: sometimes the wins come from identifying logic that no longer needs to exist. Teams running AMD-based bare-metal or cloud fleets — including those here in Hong Kong — may likewise see the patch as a nudge to keep kernels current through their normal patch cycle rather than waiting for a major release. It is also a prompt to watch the patch's evolution through the merge window, since the version that ships may differ from the one submitted.</p>
+<p>Anyone planning to build or profile against 7.5 should verify the commit details — the exact patch, the code path involved, and any published measurements — directly in the kernel mailing list archives before drawing conclusions about performance impact.</p>
+<hr>
+<p>一個已排入 Linux 7.5 合併窗口（merge window）的補丁，正以一個不尋常的原因引起關注：它從內核的 x86/mm 記憶體管理路徑中刪除了 67 行代碼，據報卻能在 AMD Zen 4 及舊款處理器上提升性能。據 Phoronix 報導，這個補丁在本輪 x86/mm Git 分支提交的一小批改動中顯得格外突出。</p>
+<h4>更少代碼，更快速度</h4>
+<p>這個補丁的吸引力在於其方向。內核性能優化工作通常會增加指令、檢查或快速路徑（fast path）；而這個補丁卻是從 x86/mm 分支——負責 x86 記憶體管理底層架構的子系統——中刪除代碼，同時仍被定位為一項性能收益。Phoronix 在 Linux 7.5 合併窗口進行期間發表的報道，將其標示為本輪該分支少數提交中的焦點條目。</p>
+<p>對於維護者和審核者而言，除了任何速度收益之外，減少代碼還有第二重好處：在內核中一個公認極為脆弱的部分少 67 行代碼，意味著需要審計、測試及持續維護的代碼更少。在 x86/mm 領域，記憶體管理改動歷來經常引發難以察覺的回歸問題（regression），因此代碼縮減並非一個微不足道的成果。</p>
+<h4>報道未有交代的事項</h4>
+<p>對於任何追蹤這個補丁的人士，有兩個細節需要留意。</p>
+<p>第一，Phoronix 的文章並未指明被刪除代碼原先承擔的具體機制——報道指明了 x86/mm 分支及代碼行數，但並未清楚列出確切的代碼路徑，亦沒有解釋為何相關邏輯已變得冗餘。在未直接查閱補丁本身及 x86/mm pull request 之前，「更少代碼，更快速度」這一說法應被視為對補丁形態的描述，而非對其效果的完整解釋。同樣，任何已量度的基準測試差異幅度亦未獲確認：這可能是一項熱路徑（hot path）改進、一次微優化，抑或是一項其性能收益屬附帶性質的清理工作。</p>
+<p>第二，相關效益的範圍僅限於 AMD Zen 4 及舊款晶片，Zen 5 顯然不在其列。Phoronix 的報道並未提供排除 Zen 5 的理據，讀者亦不應假設這反映了一個籠統的 AMD 對 Intel 故事，或聲稱新一代 Zen 處理器毫無收益。世代界線相信取決於某項特定 CPU 功能或代碼路徑，但此細節並未由現有報道所證實。</p>
+<h4>為何值得關注，以及接下來會怎樣</h4>
+<p>Linux 7.5 目前仍處於合併窗口期，這意味著 x86/mm 分支的最終內容——以及任何支援性的基準測試數據——在正式發布前仍可能有所變動。按內核慣常約每九至十週發布一次的節奏，若時間表維持不變，7.5 預計將於 2027 年初頭數週發布。</p>
+<p>對於系統管理員、開發者和 SRE 而言，這則報道是一個有用的提醒：內核性能工作並不單純是新功能的專利——有時收益來自於識別出已無需存在的邏輯。運行基於 AMD 的裸機（bare-metal）或雲端機隊的團隊——包括香港本地的團隊——同樣可以將此補丁視為敦促他們透過正常補丁周期保持內核更新的契機，而非等待重大版本發布。這亦是關注該補丁在合併窗口期間演變的提示，因為最終出貨的版本可能與最初提交的版本有所不同。</p>
+<p>任何計劃以 7.5 進行建置或性能分析（profiling）的人士，在就性能影響得出結論之前，應先直接查閱內核郵件列表存檔，核實提交詳情——確切的補丁、涉及的代碼路徑，以及任何已發表的量度數據。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-x86-mm" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
