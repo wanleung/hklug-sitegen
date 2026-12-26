@@ -1,0 +1,44 @@
+Date: 2026-12-26 07:23:00
+Author: HKLUG Team
+Title: WebRTC Trick Let a Card Skimmer Siphon Data From Supré's Checkout for Six Weeks
+Content:
+<p>Australian fashion retailer Supré has disclosed that more than 32,000 customers may have had their credit card details stolen by a card skimmer that sat on the company's checkout page for roughly six weeks — and the technique used to pull the data off the page is what security watchers should really be paying attention to.</p>
+<p>According to The Hacker News, which covered the disclosure on 26 December, and citing earlier reporting by ABC News, the skimmer was present on Supré's checkout from 10 November until 24 December 2026. Supré shared details of the incident in a statement with Australia's public broadcaster. The 32,000-plus figure represents customers who may have been affected, not a confirmed count of cards fraudulently used — a distinction the retailer and its disclosures have been careful to preserve.</p>
+<h4>Why WebRTC matters here</h4>
+<p>What makes this incident notable is not the victim but the exfiltration channel. Rather than shipping stolen form data out through ordinary HTTP requests — <code>fetch</code>, XHR, pixel beacons, and the other web-standard techniques that content security policies, web application firewalls, and network monitoring are all built to detect — the skimmer apparently funnelled data out over a WebRTC data channel.</p>
+<p>That distinction matters on two fronts. First, the egress path sidesteps the HTTP-based visibility most defences rely on: a WAF tuned to spot anomalous outbound requests or a proxy inspecting web traffic may never see the payload leave at all. Second, the reporting suggests the script ran within the page's own origin, meaning the injected code itself looked first-party to anything auditing script sources after load — though that detail has not been independently confirmed. The entry point and the exit route are blind spots at the same time, and defenders often assume that outbound data will at least surface somewhere in their web traffic logs.</p>
+<p>The result is a layered failure: a checkout page compromised through an as-yet-unspecified vector, likely involving third-party JavaScript, quietly exporting payment data over a protocol that conventional controls were never designed to watch.</p>
+<h4>What we know — and what we don't</h4>
+<p>Several important questions remain open in public reporting. The infection vector has not been disclosed: it is unclear how the skimmer was injected into Supré's checkout in the first place, and no indicators of compromise — script hashes, STUN or TURN server endpoints, or a named group — have been published so far. Reporting also does not specify which form fields were captured or how many cards were actually used during the exposure window. The 32,000 figure should therefore be treated as a floor rather than a final tally.</p>
+<p>There is also a secondary risk for anyone who shopped at Supré during the period: criminals with stolen card details commonly pivot to phishing and fraudulent follow-up charges, so affected customers should scrutinise their statements and be wary of unsolicited messages referencing the breach.</p>
+<h4>Defences for teams running payment pages</h4>
+<p>For e-commerce teams — including those in Hong Kong operating checkout flows built on third-party JavaScript — the layered answer looks like this:</p>
+<ul>
+<li><strong>Content Security Policy with <code>script-src</code> allowlisting</strong>, paired with Subresource Integrity pinning, to constrain which scripts can execute on payment pages.</li>
+<li><strong>Continuous script and DOM monitoring</strong>, alerting on unexpected <code>RTCPeerConnection</code> instantiation or reads against payment form fields — behaviour that has no legitimate business on most checkout pages.</li>
+<li><strong>Egress-layer visibility</strong> for unfamiliar STUN/TURN servers, since WebRTC's signalling and relay infrastructure is the channel to watch when HTTP monitoring comes up empty.</li>
+<li><strong>Reducing third-party script surface</strong> on checkout pages generally; every tag-manager payload and embedded widget is potential supply-chain real estate.</li>
+</ul>
+<p>One caveat worth stating plainly: CSP alone cannot block WebRTC data channels. Standard CSP has no directive for the protocol, and suggestions that it does will not survive contact with production browsers. Blocking or throttling WebRTC outright requires enterprise browser policy or feature-level controls — a separate control from script allowlisting, and one that needs to be planned for deliberately.</p>
+<p>The generalisable lesson from Supré's incident is technique, not victim: as long as checkout pages remain composite documents stitched together from third-party code, attackers will keep finding channels that neither the page's own policy nor the network's HTTP tooling was built to intercept.</p>
+<hr>
+<p>澳洲時裝零售商 Supré 已披露，超過 32,000 名客戶的信用卡資料可能被一種卡片 skimmer 竊取，該程式在公司的結帳頁面上潛伏了約六星期——而它用來把資料偷運出頁面的手法，才是安全研究人員真正應該關注的重點。</p>
+<p>據 The Hacker News 12 月 26 日報道（並引用早前 ABC News 的報道），該 skimmer 由 11 月 10 日起一直存在於 Supré 的結帳頁面，直至 2026 年 12 月 24 日。Supré 在一份聲明中向澳洲公共廣播機構分享了事件細節。32,000 以上這個數字代表可能受影響的客戶，而非已被確認遭盜用的信用卡數量——零售商及其披露文件一直小心保留這項區別。</p>
+<h4>WebRTC 為何在此事中舉足輕重</h4>
+<p>本次事件值得關注之處不在於受害者，而在於資料外洩的通道。Skimmer 並非以一般 HTTP 請求——<code>fetch</code>、XHR、pixel beacon，以及內容安全政策（content security policy）、網頁應用防火牆（WAF）和網絡監控全部專門為偵測而設的其他網頁標準技術——將竊得的表單資料運走，而是顯然透過 WebRTC data channel 把資料偷運出去。</p>
+<p>這項區別在兩個層面上至關重要。首先，外傳路徑繞過了大多數防禦所依賴的 HTTP 可見性：一個調校為識別異常外傳請求的 WAF，或一個檢查網頁流量的 proxy，可能根本看不到有效載荷離開。其次，報道指該 script 在頁面自身的 origin 內運行，意味著注入的代碼在載入後任何審計 script 來源的機制眼中都看似第一方——不過該細節尚未獲獨立證實。入口點與出口路徑同時成為盲點，而防禦方往往假設外傳資料至少會在網頁流量日誌中某處浮現。</p>
+<p>結果是一場層層失守的事故：一個結帳頁面透過至今未披露的途徑（很可能涉及第三方 JavaScript）被攻陷，然後靜靜地透過一種傳統監控手段從未被設計來監視的協議，將支付資料輸出。</p>
+<h4>我們知道甚麼——以及不知道甚麼</h4>
+<p>公開報道中有數個重要問題仍未解答。感染途徑未獲披露：Skimmer 究竟如何被注入 Supré 的結帳頁面仍不清楚，至今亦沒有公布任何指標（indicators of compromise）——包括 script 哈希、STUN 或 TURN server 端點，或具名的駭客組織。報道亦未指明哪些表單欄位被截取，以及在暴露期間實際有多少張卡被使用。因此，32,000 這個數字應被視為下限，而非最終統計。</p>
+<p>對在此期間於 Supré 購物的人士而言，另有一項次要風險：持有被竊卡資料的罪犯通常會轉向 phishing 及詐騙式後續扣款，故受影響客戶應仔細核對月結單，並提防提及這次外洩事件的未經請求訊息。</p>
+<h4>營運支付頁面的團隊應採取的防禦</h4>
+<p>對電子商務團隊——包括香港那些以第三方 JavaScript 建構結帳流程的營運者——而言，層層防禦大致如下：</p>
+<ul>
+<li><strong>設置帶有 <code>script-src</code> 白名單的 Content Security Policy</strong>，配合 Subresource Integrity 鎖定，以限制哪些 script 可以在支付頁面上執行。</li>
+<li><strong>持續監控 script 與 DOM</strong>，對非預期的 <code>RTCPeerConnection</code> 實例化或讀取支付表單欄位的行為發出警報——這類行為在大多數結帳頁面上毫無正當業務需要。</li>
+<li><strong>外傳層可見性</strong>：留意不熟悉的 STUN/TURN server，因為當 HTTP 監控一無所獲時，WebRTC 的 signalling 及 relay 基礎設施正是需要監視的通道。</li>
+<li><strong>整體減少結帳頁面的第三方 script 面積</strong>；每一個 tag manager 負載及嵌入式 widget 都是潛在的供應鏈風險點。</li>
+</ul>
+<p>有一點值得明言：單靠 CSP 無法封鎖 WebRTC data channel。標準 CSP 沒有任何針對該協議的 directive，聲稱可以做到的建議在真實瀏覽器環境下不會成立。要全面封鎖或限速 WebRTC，需要企業瀏覽器政策或功能層級控制——這是與 script 白名單分開的另一項控制措施，必須刻意加以規劃。</p>
+<p>Supré 事件帶來的可推廣教訓是關於手法，而非受害者：只要結帳頁面仍是由第三方代碼拼湊而成的複合文件，駭客就會不斷找到頁面自身政策與網絡 HTTP 工具都從未設計來攔截的通道。</p>
+<p><a href="https://thehackernews.com/2026/12/webrtc-skimmer-may-have-stolen-32000.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
