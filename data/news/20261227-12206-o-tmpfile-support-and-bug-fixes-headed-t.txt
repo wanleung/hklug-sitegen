@@ -1,0 +1,32 @@
+Date: 2026-12-27 02:31:00
+Author: HKLUG Team
+Title: O_TMPFILE Support and Bug Fixes Headed to the NTFS3 Driver in Linux 7.5
+Content:
+<p>The modern NTFS driver in the Linux kernel is set to gain support for the <code>O_TMPFILE</code> open flag in the in-development Linux 7.5 kernel, alongside a batch of bug fixes, according to Phoronix.</p>
+<p>The changes target ntfs3, the kernel-native NTFS implementation that Paragon Software contributed and that has shipped in mainline since Linux 5.15. It exists as a native alternative to ntfs-3g, the long-standing FUSE-based driver that remains in wide production use and is still the default on many distributions.</p>
+<h4>What's changing</h4>
+<p><code>O_TMPFILE</code> lets a process create a file without attaching it to a pathname, effectively creating and unlinking it in a single operation. Applications use it for scratch files, caches, and any workflow where a temporary file should never be visible in the directory namespace.</p>
+<p>Until now, ntfs3 did not implement the flag. Applications requesting it on an NTFS volume would fall back to a generic path: create a named file, write to it, then unlink it. The pattern is the same one shell scripts and C utilities fall back on when they cannot use an atomic temp-file primitive — <code>mkstemp</code> followed by an explicit unlink — and it carries the same exposure on any volume where other actors are watching the directory.</p>
+<p>Phoronix reported that the 7.5 merge window batch for ntfs3 also carries a number of additional fixes alongside the <code>O_TMPFILE</code> work. The summary does not itemise those fixes; administrators tracking them precisely should consult the ntfs3 pull request for the 7.5 merge window.</p>
+<h4>Why sysadmins should care</h4>
+<p>The fallback path is the interesting part for anyone running mixed Windows and Linux environments. When <code>O_TMPFILE</code> is unsupported, tools take a slower, non-atomic route — a named file exists on disk, briefly, between creation and deletion. On a local ext4 volume that is a minor inefficiency. On an NTFS partition shared with Windows, or on a removable drive passed between machines, it is a window in which a half-written scratch file can be seen, locked, or scanned by another system.</p>
+<p>That matters for dual-boot hosts where Windows tooling indexes the same volumes Linux writes to, for USB drives handed between colleagues, and for migration or recovery work where an interrupted temporary file is one more thing to clean up.</p>
+<h4>What happens next</h4>
+<p>Linux 7.5 is still in development and is not installable from distribution stable repositories today. The ntfs3 changes will land in mainline as the merge window closes, then filter down through kernel stable cycles before appearing in distro kernels.</p>
+<p>For IT teams maintaining mixed Windows-Linux estates, the practical takeaway is not urgency but revalidation. Once 7.5-derived kernels reach production, temporary-file-heavy workloads touching NTFS volumes — backup scripts, build caches, log rotation on shared drives — are worth a regression pass. ntfs3's relative youth compared to ntfs-3g means new functionality arriving is a reason to retest, not a reason to alarm users.</p>
+<p>Administrators who need the ntfs3 behaviour before then can continue to rely on ntfs-3g, which will not lose functionality when the kernel driver gains <code>O_TMPFILE</code>. The two drivers will coexist for the foreseeable future.</p>
+<hr>
+<p>據 Phoronix 報道，Linux 內核中較新一代的 NTFS 驅動程式，將於開發中的 Linux 7.5 內核加入對 <code>O_TMPFILE</code> 開啟旗標的支援，同時亦會帶來一批錯誤修正。</p>
+<p>是次改動針對 ntfs3，即由 Paragon Software 貢獻、自 Linux 5.15 起納入主線（mainline）的內核原生 NTFS 實現。它作為 ntfs-3g 的原生替代方案而存在；後者是歷史悠久、基於 FUSE 的驅動程式，至今仍在廣泛的生產環境中使用，而且在許多發行版上仍是預設選擇。</p>
+<h4>改動內容</h4>
+<p><code>O_TMPFILE</code> 允許程序建立檔案而毋須將其連結到任何路徑名稱（pathname），實際上以單一操作同時完成建立及刪除。應用程式會利用此功能處理暫存檔案、快取，以及任何不應在目錄命名空間中顯示的臨時檔案的工作流程。</p>
+<p>在此之前，ntfs3 並未實作此旗標。應用程式若在 NTFS 卷上要求使用它，會回退到一般路徑：先建立具名檔案，寫入內容，然後將其刪除。這個模式與 shell 腳本及 C 工具在無法使用原子性臨時檔案原語（primitive）時所採用的相同——先 <code>mkstemp</code> 再明確執行 unlink——而在任何有其他使用者監視該目錄的卷上，同樣存在這種暴露風險。</p>
+<p>Phoronix 報道指，ntfs3 在 7.5 merge window 的批次中，除 <code>O_TMPFILE</code> 相關工作外，還附帶多項額外修正。該摘要並未逐一列明這些修正；需要準確追蹤的管理員應查閱 7.5 merge window 的 ntfs3 pull request。</p>
+<h4>系統管理員為何需要關注</h4>
+<p>對於任何運行 Windows 與 Linux 混合環境的人來說，回退路徑才是最值得注意的部分。當 <code>O_TMPFILE</code> 不受支援時，工具會改走較慢且非原子性的途徑——一個具名檔案會在磁碟上短暫存在於建立與刪除之間。在本機 ext4 卷上，這只是輕微的效率損失；但在與 Windows 共用的 NTFS 分區上，或在多台機器之間傳遞的可移動磁碟上，這就構成一個窗口——半寫入狀態的暫存檔案可能被其他系統看見、鎖定或掃描。</p>
+<p>這對於雙系統開機主機尤為重要：Windows 工具會為 Linux 寫入的同一批卷建立索引。此外，在同事之間傳遞的 USB 硬碟，以及遷移或復原工作中，一個中途中斷的臨時檔案也意味著多一件需要清理的事。</p>
+<h4>接下來的安排</h4>
+<p>Linux 7.5 仍在開發階段，目前無法從發行版的 stable 倉庫安裝。ntfs3 的改動將在 merge window 結束時進入主線，其後經由內核 stable 週期逐步向下滲透，最終出現在各發行版內核中。</p>
+<p>對於維護 Windows-Linux 混合系統的 IT 團隊而言，實際要做的並非趕時間，而是重新驗證。一旦衍生自 7.5 的內核投入生產環境，所有大量使用臨時檔案並涉及 NTFS 卷的工作負載——備份腳本、build 快取、共用磁碟上的日誌輪替——都值得進行一次回歸測試（regression pass）。ntfs3 相對 ntfs-3g 仍屬年輕，新功能的到來是重新測試的理由，而非向用戶發出警報的理由。</p>
+<p>在此期間需要 ntfs3 行為的管理員，可繼續依賴 ntfs-3g；即使內核驅動程式獲得 <code>O_TMPFILE</code> 支援，ntfs-3g 的功能亦不會因此受損。在可預見的將來，兩個驅動程式將會共存。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-NTFS" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
