@@ -1,0 +1,53 @@
+Date: 2026-12-27 13:02:00
+Author: HKLUG Team
+Title: AMD Zen 6 Metrics and Intel Platform Prep Arrive in Linux 7.5 Perf Tooling
+Content:
+<p>```</p>
+<p>The perf subsystem updates slated for Linux 7.5 have landed in the merge window, bringing performance counter support for AMD's Zen 6 architecture, pre-silicon event tables for upcoming Intel platforms, and a memory footprint reduction in symbol handling that matters less for hardware vendors than for anyone running profiling tools at scale.</p>
+<p>According to Phoronix, the batch covers the full range of perf tooling work for the cycle — from CPU reporting capabilities through to lowering the per-symbol memory overhead.</p>
+<h4>Zen 6 counters that work out of the box</h4>
+<p>The headline addition is AMD Zen 6 PMU event definitions. Performance monitoring unit (PMU) events are the dictionary that lets <code>perf stat</code> and <code>perf record</code> translate raw hardware counters into named, meaningful metrics — instructions retired, cache misses, branch mispredictions. Without a matching event table, tools fall back to generic or incomplete counters, which makes even simple profiling runs unreliable on new silicon.</p>
+<p>Landing the Zen 6 definitions in the current merge window means <code>perf</code> is positioned to produce meaningful output on day-one systems rather than waiting on a later point release. It is the kind of unglamorous work that rarely makes headlines but determines whether an engineer's first profile of a new machine is useful.</p>
+<h4>Intel scaffolding before the silicon</h4>
+<p>The same patch set also introduces event tables for Intel's Diamond Rapids and Nova Lake platforms. Neither chip is shipping yet, and that is the point: pre-release event definitions are standard perf practice, giving the tooling a head start so that counters are wired up when the hardware reaches users rather than after.</p>
+<p>This is scaffolding, not shipped support. Readers should not expect fully validated metrics on those parts today — the tables exist so that validation can begin the moment silicon does.</p>
+<h4>The sleeper win: less memory per symbol</h4>
+<p>The third component of the merge window will matter most to operators rather than hardware enthusiasts. Perf has reduced the per-symbol memory overhead it carries while profiling, a change with outsized practical value for anyone profiling large binaries or processes with very high symbol counts.</p>
+<p>In containerised environments, where profiling tools often run alongside the workloads they observe and memory budgets are tight, per-symbol overhead multiplies quickly — a general risk for container deployments, not a claim tied to this patch set specifically. A binary with hundreds of thousands of symbols can inflate perf's own footprint enough to distort measurements or pressure constrained containers. Trimming that cost makes long profiling sessions and high-cardinality workloads more tractable.</p>
+<h4>Why it matters</h4>
+<p>Individually, none of these changes is transformative. Together they illustrate how the kernel's tooling track keeps pace with hardware cycles: metrics arrive with the CPU, not after it, and the tooling itself gets leaner between generations.</p>
+<p>For infrastructure teams running containerised and cloud-native profiling workloads, the memory reduction is arguably the most immediately actionable of the three, while the Zen 6 and Intel tables signal the ongoing cadence of upstream perf maintenance that profiling-dependent teams depend on.</p>
+<p>Per Phoronix's report, all of these updates are merged as part of the Linux 7.5 cycle and will be available once the kernel ships.</p>
+<hr>
+<pre><code>
+預定用於 Linux 7.5 的 perf 子系統更新已納入合併視窗（merge window），當中包括支援 AMD Zen 6 架構的效能計數器、為即將推出的 Intel 平台準備的 pre-silicon 事件表，以及符號處理方面的記憶體佔用降低——這項改動對硬件廠商的意義，不如對大規模執行 profiling 工具的使用者來得大。
+
+據 Phoronix 報導，這批更新涵蓋本週期 perf 工具的各項工作，從 CPU 報告功能，到降低每個符號的記憶體開銷。
+
+## 開箱即用的 Zen 6 計數器
+
+最重要的新增項目是 AMD Zen 6 的 PMU 事件定義。效能監控單元（Performance Monitoring Unit，PMU）事件如同一部字典，令 `perf stat` 和 `perf record` 能把原始硬件計數器翻譯成有命名、有意義的指標——已執行指令數、快取未命中、分支預測錯誤。若沒有相應的事件表，工具只能退而使用通用或不完整的計數器，令即使是簡單的 profiling 運行，在新晶片上也難以可靠。
+
+在本輪合併視窗納入 Zen 6 定義，意味著 `perf` 有機會在系統首日上市時便輸出有用結果，而非等待其後的點版本發布。這類工作毫不光鮮，很少登上頭條，卻決定了工程師首次為新機器進行 profiling 是否真的有用。
+
+## 晶片未到，腳手架先行
+
+同一組 patch 亦為 Intel 的 Diamond Rapids 和 Nova Lake 平台引入事件表。兩款晶片均未出貨，而這正是重點：發布前的事件定義屬 perf 的標準做法，讓工具鏈先行準備，使計數器在硬件交付用戶時便已接駁妥當，而非事後才補上。
+
+這是腳手架，並非已交付的支援。讀者不應期望今日便能在這些部件上取得完全驗證的指標——這些表的存在，就是為了讓驗證工作在晶片到貨的那一刻即可開始。
+
+## 隱藏的贏家：每個符號更省記憶體
+
+合併視窗的第三項組成，最受影響的將是營運人員而非硬件愛好者。Perf 降低了執行 profiling 時每個符號所帶來的記憶體開銷，對任何需要剖析大型二進制檔或符號數目極多的程序的人而言，這項改動的實際價值相當突出。
+
+在容器化環境中，profiling 工具往往與其所觀察的工作負載並行運行，記憶體預算又緊絀，每個符號的開銷會迅速倍增——這是容器部署的一般風險，並非本組 patch 特有的問題。一個擁有數十萬個符號的二進制檔，足以令 perf 自身的記憶體佔用膨脹到扭曲量度結果，或令容器承受壓力。削減這項成本，令長時間的 profiling 會話及高基數（high-cardinality）工作負載更易於應付。
+
+## 為何重要
+
+單獨來看，這些改動沒有一項是顛覆性的。但它們合起來，展示了核心的工具鏈如何緊貼硬件週期：指標與 CPU 同步到來，而非事後才補上，而工具本身亦在代際之間變得更精簡。
+
+對於營運容器化及雲原生 profiling 工作負載的基礎設施團隊來說，記憶體降低無疑是三者中最即時可行動的一項；Zen 6 及 Intel 的事件表，則標誌著上游 perf 維護工作的持續節奏，而依賴 profiling 的團隊正倚靠這份節奏。
+
+據 Phoronix 報道，上述所有更新均已作為 Linux 7.5 週期的一部分合併，並將隨核心發布而可用。
+</code></pre>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Perf-Tools" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
