@@ -1,0 +1,28 @@
+Date: 2026-12-27 12:31:00
+Author: HKLUG Team
+Title: dav1d 1.6 Targets the Many-Core Reality of Modern Server CPUs
+Content:
+<p>VideoLAN's dav1d AV1 decoder has reached version 1.6, and the headline change is not a codec feature but a scheduling one: the release targets the way the decoder spreads work across the many-core processors that dominate today's server hardware.</p>
+<p>The update was announced by VideoLAN lead developer Jean-Baptiste Kempf and covered by Phoronix, which reported that dav1d 1.6 delivers significantly higher performance on high core count processors than its predecessor. For an AV1 decoder, that is the difference between a library that runs well on a laptop and one that can carry a streaming platform's transcoding load.</p>
+<h4>Why core scaling matters for AV1</h4>
+<p>AV1 decoding is computationally expensive. Unlike its H.264 and HEVC predecessors, it was designed for compression efficiency first and runtime cost second, which is precisely why hardware and software decoder performance remains an active engineering battleground years after the specification froze.</p>
+<p>dav1d was built from the start as a CPU-based decoder emphasising per-frame and intra-frame threading, with assembly kernels for x86 and ARM. That architecture has made it the reference software decoder for AV1 in open-source stacks, and the default choice for players, transcoders and server-side processing pipelines. Version 1.6's focus on high core count scaling is a continuation of that design philosophy rather than a departure from it.</p>
+<p>The practical significance lands squarely on operational economics. A CDN edge node or a transcoding farm buying a 64- or 128-core box is, in effect, buying decode throughput. AV1 can be decoded on a single thread — just considerably more slowly — and that cost is manageable only if the work can be spread efficiently across cores. If the decoder stops scaling past a handful of threads, the marginal cores sit idle and the cost per stream climbs. Releases that improve parallel efficiency translate directly into more concurrent sessions per machine, lower power draw per decoded frame, and fewer boxes required to serve the same traffic profile.</p>
+<h4>What operators should take from it</h4>
+<p>Two caveats are worth keeping in mind. First, dav1d's gains are CPU-side: they do not replace hardware decode accelerators where those exist, though they do narrow the gap and matter most where hardware decode is unavailable, uneven, or not trusted for quality. Second, scaling behaviour is workload-dependent — a decode farm running short segments will exercise the threading path differently from a player holding a single long-running stream.</p>
+<p>That is the argument for treating any decoder upgrade as a benchmarking exercise rather than a drop-in assumption. Teams running AV1 at scale should re-run their own throughput tests before and after the upgrade, on the actual hardware and segment lengths they ship, rather than relying on headline figures from a single reference configuration.</p>
+<p>For Hong Kong's CDN and streaming operators, the relevance is straightforward rather than regulatory: dav1d sits in the software path behind a growing share of AV1-delivered video, and a decoder that uses server cores more efficiently is a decoder that changes the arithmetic of capacity planning. Whether that shows up as cost savings or as headroom for additional AV1 adoption depends entirely on where the current bottleneck sits.</p>
+<p>The release is available now through VideoLAN's distribution channels, and full details are documented in the project's release notes as summarised by Phoronix.</p>
+<hr>
+<p>VideoLAN 的 dav1d AV1 解碼器已推出 1.6 版本，當中的焦點改動並非編解碼器功能，而是排程機制：是次更新針對的是解碼器如何將工作分配至主宰現今伺服器硬件的多核心處理器上。</p>
+<p>更新由 VideoLAN 首席開發者 Jean-Baptiste Kempf 公布，Phoronix 亦作報道，指 dav1d 1.6 在高核心數處理器上的表現明顯優於前一版本。對 AV1 解碼器而言，這分別在於一個程式庫能在手提電腦上順暢運行，還是能承擔串流平台的轉碼負載。</p>
+<h4>為何核心擴展對 AV1 如此重要</h4>
+<p>AV1 解碼的運算成本相當高。與 H.264 及 HEVC 等前代格式不同，AV1 的設計以壓縮效率為先、運行成本為後，這正是為何在規範凍結多年之後，硬件及軟件解碼器的效能仍然是工程界持續角力的戰場。</p>
+<p>dav1d 一開始就定位為基於 CPU 的解碼器，強調 per-frame 及 intra-frame threading，並為 x86 及 ARM 提供 assembly kernel。此架構令其成為開源方案中 AV1 的參考軟件解碼器，亦是播放器、轉碼器及伺服器端處理 pipeline 的預設選擇。1.6 版本聚焦高核心數的擴展表現，是該設計理念的延續，而非偏離。</p>
+<p>其實際意義直接落在營運成本上。一個 CDN edge node 或轉碼 farm 購買 64 核或 128 核的機器，實質上就是購買解碼吞吐量。AV1 可以在單一 thread 上解碼，只是速度慢得多，而這成本只有在工作能有效分散至各核心時才可控。若解碼器在數個 thread 之後便停止擴展，多出來的核心便會閒置，每條串流的成本亦隨之上升。能提升並行效率的版本，可直接轉化為每部機器容納更多同時連線、每解碼一幀的耗電量更低，以及服務同等流量所需購買的機器更少。</p>
+<h4>營運商應從中領會什麼</h4>
+<p>有兩點值得留意。第一，dav1d 的提升在 CPU 端：在已有硬件解碼加速器的環境下，它並不能取代後者，但確實能縮窄差距，並在硬件解碼不可用、表現參差或不獲信任能保證質素的情況下最為重要。第二，擴展表現取決於工作負載——運行短片段的解碼 farm 與播放器維持單一長時間串流，其 threading 路徑的運作方式並不相同。</p>
+<p>因此，任何解碼器升級都應視為一次 benchmarking 工作，而非可以即插即用的假設。大規模運行 AV1 的團隊應在升級前後，以實際部署的硬件及片段長度重跑自己的吞吐量測試，而非依賴單一參考配置下的表面數字。</p>
+<p>對香港的 CDN 及串流營運商而言，相關性直接了當，與法規無關：dav1d 位於日益增多的 AV1 視訊背後的軟件路徑上，而更有效運用伺服器核心的解碼器，就是會改變容量規劃算式的解碼器。這究竟會體現為成本節省，還是騰出空間讓更多系統改用 AV1，完全取決於目前的瓶頸位置。</p>
+<p>是次版本現已可透過 VideoLAN 的分發渠道取得，完整細節亦已記錄在項目的 release notes 中，Phoronix 對此作了摘要報道。</p>
+<p><a href="https://www.phoronix.com/news/dav1d-1.6-Released" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
