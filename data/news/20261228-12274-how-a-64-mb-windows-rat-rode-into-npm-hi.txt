@@ -1,0 +1,34 @@
+Date: 2026-12-28 17:32:00
+Author: HKLUG Team
+Title: How a 64 MB Windows RAT Rode Into npm, Hiding Inside an SVG Logo
+Content:
+<p>A malware campaign tracked as CryRaster slipped a 64 MB Windows remote access trojan installer — the payload eventually delivers the CryBound RAT — into the npm ecosystem by stashing it inside a decorative SVG logo, and spread the attack chain across three separate packages so that no single package triggers it on its own.</p>
+<p>The findings come from research by SafeDep and were covered by The Hacker News on 28 December.</p>
+<h4>The camouflage is the story</h4>
+<p>The most striking detail for JavaScript and frontend developers is not the payload itself but where it was stashed. Static assets such as SVGs are widely treated as inert files: they are rarely executed, frequently excluded from content scans, and almost never parsed by the kind of lightweight tooling used to vet dependencies. Part of the reason the format works as a hiding place is structural — SVG is XML-based and permits embedded binary data, so a payload that would look conspicuous wedged into a <code>.js</code> file can sit inside a graphic without breaking the file's validity. Hiding a Windows RAT installer inside a logo graphic exploits exactly that blind spot.</p>
+<p>The concealment also carries an awkward giveaway. A single SVG logo ballooning to roughly 64 megabytes is wildly out of proportion for a decorative asset, and SafeDep's write-up positions that size anomaly as the most reliable signal that something is wrong. In other words, the same attribute that made the payload easy to embed makes it comparatively easy to flag — for anyone who bothers to look at asset sizes at all.</p>
+<h4>Three packages, one attack</h4>
+<p>The second layer of the evasion is structural. Rather than shipping a complete infection routine in one dependency, CryRaster splits its functionality across three packages. SafeDep's framing is that no single package triggers the attack on its own; the chain only completes when the packages are installed together.</p>
+<p>That design matters because it targets how supply-chain security is actually practiced. Registry scanners, package maintainers performing routine reviews, and developers running ad-hoc audits overwhelmingly evaluate one package in isolation. Under that model, each component looks benign. The attack only becomes visible when the dependency tree is evaluated as a set — an approach far less common in day-to-day dependency hygiene.</p>
+<p>All three packages have since been removed from npm.</p>
+<h4>Removal is not remediation</h4>
+<p>Takedown from the public registry does not retroactively clean environments that already pulled the packages. Private npm mirrors, CI caches, vendored copies, and <code>node_modules</code> directories populated before the removal remain potentially compromised. For teams auditing their exposure, the practical takeaway is that a cleared registry listing is the start of the investigation, not the end of it.</p>
+<p>The campaign is a reminder that the npm attack surface extends well beyond source code. Obfuscated JavaScript tends to attract the scrutiny; graphics, documentation assets, and other ancillary files often do not. For frontend teams, that suggests a shift in what "reviewing a dependency" means — including a hard look at file sizes and asset types that have no business being as large as they are.</p>
+<p>The story also underscores a broader trend in supply-chain attacks: rather than compromising a single popular package, adversaries are increasingly orchestrating multi-package chains that defeat isolation-based review. Defending against that requires evaluating dependencies as an interconnected tree, not a checklist of individually vetted entries.</p>
+<p><em>Further technical indicators and the full SafeDep analysis are available via The Hacker News coverage of the campaign.</em></p>
+<hr>
+<p>一個代號為 CryRaster 的惡意軟件活動，將一個 64 MB 的 Windows 遠端存取木馬安裝程式——該 payload 最終會投放 CryBound RAT——藏身於一個裝飾性 SVG 標誌之中，藉此混入 npm 生態系統，並將攻擊鏈分散於三個獨立的 package，令單一 package 自身不會觸發該惡意行為。</p>
+<p>上述研究由 SafeDep 發現，並由 The Hacker News 於 12 月 28 日報導。</p>
+<h4>偽裝本身就是焦點</h4>
+<p>對 JavaScript 及前端開發者而言，最值得注意的細節並非 payload 本身，而是其藏身之處。SVG 等靜態資源普遍被視為惰性檔案：它們極少被執行，經常被排除於內容掃描之外，也幾乎從來不會被用於審核 dependency 的輕量級工具所解析。此格式能成為藏匿場所，部分原因在於其結構特性——SVG 基於 XML，允許嵌入二進制數據，因此一個塞入 <code>.js</code> 檔案會顯得突兀的 payload，可以安放於圖形檔案之內而不破壞檔案的有效性。將 Windows RAT 安裝程式藏於標誌圖形之中，正是利用了這一盲點。</p>
+<p>這種隱藏手法亦帶有一個明顯破綻。單一 SVG 標誌膨脹至約 64 MB，對一個裝飾性資源而言嚴重不成比例，SafeDep 的報告將此大小異常定位為判斷出事的最可靠指標。換言之，令 payload 易於嵌入的同一屬性，亦令其相對容易被標記出來——前提是有人願意查看資源檔案的大小。</p>
+<h4>三個 package，一場攻擊</h4>
+<p>第二層規避手法屬結構性質。CryRaster 並未在單一 dependency 內運送完整的感染流程，而是將其功能分散於三個 package。SafeDep 指出，單一 package 並不會自行觸發攻擊；只有當相關 package 一同安裝時，攻擊鏈才告完成。</p>
+<p>此設計之所以重要，在於它針對的正是供應鏈安全的實際操作方式。Registry 掃描器、執行例行審閱的 package 維護者，以及進行即席審計的開發者，絕大多數均以孤立方式評估單一 package。在此模式下，每個元件看起來均屬良善。只有當 dependency tree 被作為一個整體評估時，攻擊才會現形——而這種做法在日常 dependency 衛生管理中遠不常見。</p>
+<p>三個 package 其後已從 npm 移除。</p>
+<h4>移除不等於補救</h4>
+<p>從公開 registry 下架，並不能追溯性地清理已拉取相關 package 的環境。私有 npm mirror、CI 快取、vendored 副本，以及在移除前已填充的 <code>node_modules</code> 目錄，仍然可能已受感染。對於正審核自身暴露範圍的團隊，實務上的要點是：registry 列表被清除只是調查的開始，而非結束。</p>
+<p>此次活動提醒我們，npm 的攻擊面遠不止於原始碼。經過混淆的 JavaScript 往往吸引最多審視；圖形、技術文件及其他輔助檔案則通常不會。對前端團隊而言，這意味著「審核一個 dependency」的含義需要轉變——包括仔細檢視那些不應如此巨大的檔案大小及資源類型。</p>
+<p>該報導亦凸顯了供應鏈攻擊的一個更廣泛趨勢：攻擊者越來越傾向編排多 package 鏈條攻擊，以繞過基於孤立審閱的防線，而非入侵單一熱門 package。防禦此類攻擊，需要將 dependencies 視為互相連繫的 tree 來評估，而非一份逐項獨立審核的清單。</p>
+<p><em>有關是次活動的進一步技術指標及 SafeDep 完整分析，可參閱 The Hacker News 的相關報導。</em></p>
+<p><a href="https://thehackernews.com/2026/12/cryraster-hides-64-mb-windows-installer.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
