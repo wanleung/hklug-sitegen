@@ -1,0 +1,64 @@
+Date: 2026-12-28 18:24:00
+Author: HKLUG Team
+Title: Nine AdalFlow Releases on PyPI Found Backdoored With Credential Stealer That Outlives the Package
+Content:
+<p>Unknown attackers pushed nine consecutive backdoored releases of the AdalFlow Python library to PyPI on 24 December 2026, embedding a credential stealer that continues harvesting secrets even after the package is uninstalled, according to research from StepSecurity, reported by The Hacker News.</p>
+<p>The malicious uploads — versions 1.1.5 through 1.1.13 — landed within roughly a two-hour window. That compressed timeline suggests a deliberate, targeted push rather than a prolonged compromise of the project's build chain, though such framing remains inference until the root cause is established. AdalFlow is an open-source framework for building and optimising large language model workflows, and the payload's target list reflects exactly what such environments tend to hold: AI API keys, cloud credentials, and SSH keys.</p>
+<p>The most operationally significant detail is persistence. Because the stealer survives removal of the package itself, running <code>pip uninstall adalflow</code> does not purge the implant from a compromised environment. The safest response is therefore to treat any machine that ran a vulnerable version as fully compromised and rebuild the virtual environment from scratch rather than attempt an in-place cleanup.</p>
+<h5>Checking for exposure</h5>
+<p>For teams running Python or AI/ML workloads — particularly those with loosely pinned dependencies — the practical response boils down to five steps:</p>
+<ol>
+<li>
+<p><strong>Identify exposure.</strong> Check installed versions and lockfiles for AdalFlow 1.1.5–1.1.13, including inside containers and CI runners, not just local dev machines. Loose range pins such as <code>&gt;=1.1.5,&lt;1.1.14</code> will silently resolve to the backdoored builds.</p>
+</li>
+<li>
+<p><strong>Rebuild, don't clean.</strong> Delete the virtual environment and reconstruct it from known-good versions. Do not attempt to sanitize a compromised environment in place — the implant outlives the package.</p>
+</li>
+<li>
+<p><strong>Rotate everything reachable.</strong> Revoke and reissue AI API keys, cloud secrets, SSH keys, and <code>.env</code> tokens. Revoke before reissuing, and audit recent usage of each credential for anomalous activity.</p>
+</li>
+<li>
+<p><strong>Hunt for follow-on activity.</strong> Look for unexpected outbound connections, shell history entries, and modification timestamps on <code>~/.ssh</code>, cloud CLI configuration files, and any credential stores the affected machines could reach.</p>
+</li>
+<li>
+<p><strong>Harden the supply chain going forward.</strong> Pin dependencies with hashes, commit lockfiles to version control, and gate CI pipelines on dependency review so that a rapid burst of unexpected releases cannot resolve unattended.</p>
+</li>
+</ol>
+<h5>The signal worth operationalising</h5>
+<p>The choice of target is unlikely to be accidental. Model API keys and cloud credentials are directly monetisable, and access to an AI development environment often grants lateral reach into training and production infrastructure. A framework used to orchestrate LLM pipelines concentrates those secrets in exactly the place attackers want them.</p>
+<p>The reusable takeaway from this incident, though, is the attack shape rather than the malware itself: nine patch-level version bumps on a dependency within two hours, arriving without corresponding changelog or release-note activity, is a concrete and watchable detection heuristic. Dependency-review tooling can be built around exactly that pattern — a rapid burst of ordinary-looking releases with no visible release process behind it should pause a resolution pipeline, not clear it.</p>
+<h5>Open questions</h5>
+<p>No comment from AdalFlow's maintainers on how the nine releases were published has surfaced in the reporting so far — whether a maintainer account or publishing token was compromised remains unknown, and root-cause speculation at this stage is inference only. Until that picture clarifies, credentials reachable by affected machines should be treated as burned.</p>
+<p>Nor is the actual blast radius known; it depends on each organisation's dependency footprint, and the reporting to date offers general guidance rather than any confirmed victim list.</p>
+<p>For Hong Kong's growing community of Python and AI engineering teams, the incident is a reminder that public package indexes remain a high-leverage attack surface: a two-hour burst of ordinary-looking patch releases can silently compromise environments that auto-resolve dependencies — and the clean-up, unlike the infection, cannot be delegated to a single uninstall command.</p>
+<hr>
+<p>據 StepSecurity 的研究（由 The Hacker News 報道），身份不明的攻擊者於 2026 年 12 月 24 日將 AdalFlow Python 函式庫的九個連續後門版本上載至 PyPI，其中嵌入的憑證竊取程序，即使套件被卸載後仍會繼續蒐集機密資料。</p>
+<p>惡意上載的版本由 1.1.5 至 1.1.13，大約在兩小時內完成。這一壓縮的時間線顯示，這是一次蓄意、有目標的投放，而非專案建置鏈遭到長期入侵，不過在根本原因確認之前，此類判斷仍屬推測。AdalFlow 是一個用於建立及優化大語言模型（LLM）工作流程的開源框架，而惡意載荷的目標清單，正好反映了這類環境通常存放的資料：AI API 金鑰、雲端憑證及 SSH 金鑰。</p>
+<p>在運作層面最重要的細節是持久性。由於該竊取程序在套件本身被移除後仍然存活，執行 <code>pip uninstall adalflow</code> 並無法從受感染的環境中清除植入程序。因此，最安全的應對方法，是將任何曾運行過漏洞版本的機器視為已完全被入侵，由零開始重建虛擬環境，而不是嘗試原地清理。</p>
+<h5>檢查是否受影響</h5>
+<p>對於運行 Python 或 AI/ML 工作負載的團隊——尤其是依賴版本釘得較寬鬆的團隊——實際應對可歸納為五個步驟：</p>
+<ol>
+<li>
+<p><strong>確認暴露範圍。</strong> 檢查已安裝版本及 lockfile，留意 AdalFlow 1.1.5–1.1.13，範圍包括 container 及 CI runner 內部，而不僅是本地開發機器。諸如 <code>&gt;=1.1.5,&lt;1.1.14</code> 的寬鬆版本範圍，會無聲無息地解析到帶後門的建置版本。</p>
+</li>
+<li>
+<p><strong>重建，而非清理。</strong> 刪除虛擬環境，並以已知良好的版本重新建立。不要嘗試原地「消毒」受感染的環境——植入程序比套件本身存活更久。</p>
+</li>
+<li>
+<p><strong>輪換所有可接觸的憑證。</strong> 撤銷並重新簽發 AI API 金鑰、雲端機密、SSH 金鑰及 <code>.env</code> 代幣。先撤銷再重新簽發，並審計每項憑證近期的使用情況，查找異常活動。</p>
+</li>
+<li>
+<p><strong>追查後續活動。</strong> 檢查有沒有預期之外的對外連接、shell 歷史紀錄，以及 <code>~/.ssh</code>、雲端 CLI 設定檔和受影響機器可接觸的任何憑證儲存庫的修改時間戳。</p>
+</li>
+<li>
+<p><strong>長遠加固供應鏈。</strong> 以雜湊值（hash）釘住依賴、將 lockfile 提交至版本控制，並在 CI pipeline 加入依賴審查關卡，令大量突如其來的版本發布無法在無人監督下被解析。</p>
+</li>
+</ol>
+<h5>值得落實為操作規則的信號</h5>
+<p>攻擊目標的選擇不大可能是偶然。模型 API 金鑰及雲端憑證可直接變現，而取得 AI 開發環境的權限，往往還能橫向觸及訓練及生產基礎設施。一個用於編排 LLM pipeline 的框架，恰恰將這些機密集中在攻擊者最想要的位置。</p>
+<p>不過，本次事件可重用的啟示，是攻擊的「形態」而非惡意軟件本身：兩小時內對一項依賴作出九次補丁級版本升級，且沒有相應的 changelog 或 release note 活動，這是一個具體且可監察的偵測啟發式規則。依賴審查工具完全可以圍繞這一模式建置——一連串看似普通、背後卻沒有可見發布流程的快速版本發布，應該令解析 pipeline 暫停，而不是放行。</p>
+<h5>未解問題</h5>
+<p>截至目前報道，AdalFlow 維護者尚未就九個版本如何發布作出回應——究竟是維護者帳戶還是發布 token 被入侵，仍屬未知，此階段對根本原因的推測只是臆測。在情況明朗之前，受影響機器可接觸的憑證應視為已外洩。</p>
+<p>實際的影響範圍亦未明確；這取決於各機構的依賴覆蓋面，而現有報道只提供一般性指引，並無確認的受害者名單。</p>
+<p>對香港日益壯大的 Python 及 AI 工程團隊社區而言，此事件是一個提醒：公開套件索引庫仍是攻擊面極大的目標——兩小時內一連串看似普通的補丁版本發布，便可能令自動解析依賴的環境無聲無息地被入侵；而事後清理與感染過程不同，並無法交由單一卸載指令完成。</p>
+<p><a href="https://thehackernews.com/2026/12/nine-backdoored-adalflow-releases-on.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
