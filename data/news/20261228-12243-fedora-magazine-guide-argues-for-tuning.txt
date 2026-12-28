@@ -1,0 +1,34 @@
+Date: 2026-12-28 12:30:00
+Author: HKLUG Team
+Title: Fedora Magazine Guide Argues for Tuning Zram Instead of Buying More RAM
+Content:
+<p>With AI-driven demand pushing memory hardware prices higher and stock tighter in some channels, the cheapest performance upgrade available to many Linux machines may be the one that costs nothing at all. Fedora Magazine has published a guide focused on exactly that argument: rather than buying more RAM, tune the compressed swap layer the kernel already provides.</p>
+<p>The article, titled <em>Optimize Zram Setup For High RAM Systems (&gt;8GB RAM)</em>, targets machines that have, on paper, plenty of memory — but whose default swap configuration was generally designed with far smaller systems in mind. Its premise is straightforward: recent hardware pressure makes optimising existing capacity more attractive than replacing or upgrading it, and zram is one of the few levers that can be pulled without opening a purchase order.</p>
+<p><strong>What zram actually does</strong></p>
+<p>zram creates a compressed block device held in RAM and presents it to the system as swap. Instead of paging cold data out to a slow disk or SSD, the kernel compresses it in place, effectively trading a slice of CPU time for additional usable capacity. Compression ratios vary by workload, but text-heavy and general desktop data commonly shrink several-fold, which is why a few gigabytes of zram can stand in for considerably more uncompressed swap space.</p>
+<p><strong>The walkthrough, in outline</strong></p>
+<p>The guide's approach begins with measurement rather than modification: inspect the current swap arrangement with tools such as <code>zramctl</code> and <code>free -h</code> before changing anything, so that later comparisons have a baseline.</p>
+<p>Configuration is handled through systemd-zram-generator, the component that ships on Fedora and many other distributions, whose settings live in a dedicated configuration file under <code>/etc/systemd/</code>. Two decisions matter most. The first is sizing: rather than scaling zram linearly with installed RAM — which on a 32GB or 64GB machine can reserve an impractically large compressed pool — the guide favours a formula that caps the device at a fixed ceiling. The second is compression: a modern algorithm such as <code>zstd</code> is typically the sensible default, balancing ratio against the CPU cost of compressing and decompressing pages on the fly.</p>
+<p>Beyond that, the guide covers giving zram swap a higher priority than any disk-backed swap so the compressed device is used first, and adjusting <code>vm.swappiness</code> into a moderate-to-high band so that inactive pages are moved to compressed swap earlier, while there is still headroom to benefit from it. The final step is reloading the configuration and verifying the result with the same commands used at the start.</p>
+<p><strong>Where it will not help</strong></p>
+<p>The trade-offs are real and worth stating plainly. Compression consumes CPU cycles, so heavily parallel or CPU-saturated workloads may see little net gain. Data that compresses poorly — encrypted archives, already-compressed media, some database formats — will not benefit meaningfully. And zram cannot hold a hibernation image, which means machines that rely on hibernate should keep disk-backed swap in place alongside it.</p>
+<p><strong>Worth noting for teams budgeting hardware</strong></p>
+<p>For IT teams weighing memory upgrades against other capital spending, the appeal of this kind of tuning is that it is free, reversible, and testable on a single machine before any wider rollout. A configuration change can be evaluated against real workload metrics and undone in minutes if it does not deliver — a considerably shorter feedback loop than a hardware procurement cycle. It is not a substitute for genuine capacity shortfalls, but it is a useful first check before signing off on a memory purchase.</p>
+<p>The full walkthrough, including its recommended configuration values and verification steps, is available from Fedora Magazine.</p>
+<p><strong>Source:</strong> <a href="https://fedoramagazine.org/optimize-zram-setup-for-high-ram-systems-8gb-ram/">Fedora Magazine — Optimize Zram Setup For High RAM Systems (&gt;8GB RAM)</a></p>
+<hr>
+<p>隨著 AI 帶動的需求推高記憶體硬件價格，部分渠道的存貨亦日趨緊張，對許多 Linux 機器而言，成本最低的效能升級方案，可能就是完全無需花費的那種。Fedora Magazine 剛發表了一篇指南，正是針對這個論點：與其購買更多 RAM，不如調校 kernel 已經提供的壓縮 swap 層。</p>
+<p>文章題為《Optimize Zram Setup For High RAM Systems (&gt;8GB RAM)》，目標讀者是那些紙面上記憶體充裕、但預設 swap 配置一般卻是為體積小得多的系統而設計的機器。其前提相當直白：近期的硬件價格壓力令優化現有容量比更換或升級更具吸引力，而 zram 正是少數毋須開立採購單即可動用的槓桿之一。</p>
+<p><strong>zram 實際運作原理</strong></p>
+<p>zram 會建立一個儲存於 RAM 中的壓縮 block device，並將其作為 swap 呈現給系統。kernel 不必將冷數據分頁寫入緩慢的硬碟或 SSD，而是就地加以壓縮，實質上是以一段 CPU 時間換取額外可用容量。壓縮比率視工作負載而異，但以文字為主的數據及一般桌面數據通常可縮小數倍，因此幾 GB 的 zram 便可取代大得多的未壓縮 swap 空間。</p>
+<p><strong>指南步驟概覽</strong></p>
+<p>指南的方法論是先測量、後修改：在作出任何改動之前，先利用 <code>zramctl</code> 及 <code>free -h</code> 等工具檢視現行 swap 安排，以便日後比較時有所基準。</p>
+<p>配置透過 systemd-zram-generator 進行，這是 Fedora 及許多其他發行版預載的元件，其設定存放在 <code>/etc/systemd/</code> 下一個專用的配置檔案中。其中有兩項決定最為關鍵。第一是容量設定：指南傾向採用一個將裝置限制在固定上限的公式，而非令 zram 隨已安裝 RAM 線性擴張——後者在 32GB 或 64GB 的機器上可能預留下一個大得不切實際的壓縮池。第二是壓縮算法：<code>zstd</code> 等現代算法通常是合理的預設選擇，能在壓縮率與即時壓縮及解壓分頁的 CPU 成本之間取得平衡。</p>
+<p>除此以外，指南亦涵蓋如何賦予 zram swap 高於任何以磁碟為後備的 swap 的優先次序，令壓縮裝置獲優先使用；以及將 <code>vm.swappiness</code> 調整至中高區間，使非活躍分頁在仍有餘裕受惠之時便較早移至壓縮 swap。最後一步是重新載入配置，並以開首所用的相同指令驗證結果。</p>
+<p><strong>何時未必奏效</strong></p>
+<p>相關取捨確實存在，值得坦白說明。壓縮會消耗 CPU 週期，因此高度平行或 CPU 飽和的工作負載可能獲益無幾。壓縮率低的數據——加密壓縮檔、已壓縮的媒體檔案、部分數據庫格式——不會有實質幫助。此外，zram 無法容納 hibernation 映像，這意味著依賴休眠功能的機器仍須保留以磁碟為後備的 swap。</p>
+<p><strong>編制硬件預算的團隊須留意</strong></p>
+<p>對於須在記憶體升級與其他資本開支之間作出取捨的 IT 團隊而言，這類調校的吸引力在於：它免費、可逆轉，並可在全面推行之前先於單機測試。配置改動可根據真實工作負載指標進行評估，若成效不彰亦可在數分鐘內還原——反饋周期遠短於硬件採購流程。它不能取代真正的容量不足問題，但在簽批記憶體採購之前，實屬有用的首輪檢查。</p>
+<p>完整指南，包括建議的配置數值及驗證步驟，可於 Fedora Magazine 瀏覽。</p>
+<p><strong>資料來源：</strong> <a href="https://fedoramagazine.org/optimize-zram-setup-for-high-ram-systems-8gb-ram/">Fedora Magazine — Optimize Zram Setup For High RAM Systems (&gt;8GB RAM)</a></p>
+<p><a href="https://fedoramagazine.org/optimize-zram-setup-for-high-ram-systems-8gb-ram/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
