@@ -1,0 +1,46 @@
+Date: 2026-12-28 07:31:00
+Author: HKLUG Team
+Title: Unauthenticated Remote Code Execution Lurks in ActiveMQ Brokers That Expose WebSockets
+Content:
+<h3>Unauthenticated Remote Code Execution Lurks in ActiveMQ Brokers That Expose WebSockets</h3>
+<p>A critical flaw in Apache ActiveMQ Classic allows an attacker to execute code on a message broker without supplying any credentials — but only on installations that have a WebSocket transport connector enabled and reachable from the network. Fixed releases were already published before the issue surfaced publicly, leaving operators with a clear remediation path and, for those without the connector, a fast way to confirm they are out of scope.</p>
+<p>Apache disclosed the vulnerability in a weekend bulletin, shipping patched builds <strong>5.19.13</strong> and <strong>6.4.1</strong> ahead of the announcement, according to The Hacker News. The issue arrived alongside a batch of 11 advisories covering Apache Airflow provider packages — a crowded bulletin that raises the risk of the ActiveMQ problem being skimmed past as a footnote.</p>
+<h4>One configuration detail decides exposure</h4>
+<p>What distinguishes this vulnerability from the run of broker CVEs is the precondition attached to it. Exploitation requires a WebSocket transport connector that is both enabled and network-reachable. Installations without an enabled, reachable WebSocket connector appear to fall outside the affected configuration, per the disclosure.</p>
+<p>That single condition cuts two ways. It defines precisely who is exposed, and it offers an immediate mitigation that requires no code change at all: disable or firewall off WebSocket connectors that the deployment does not actually use. For many organisations, an unused connector left over from development or testing will have been sitting in production configuration for years without scrutiny.</p>
+<p>The fix, however, is the durable answer. Patched builds were released before disclosure precisely so that up-to-date operators would be protected the moment the advisory went live; anyone running an older version and relying on the connector remains exposed until they upgrade.</p>
+<h4>Why a broker foothold is not a peripheral one</h4>
+<p>Message brokers sit in the middle of enterprise architectures, shuttling credentials, connection strings, session tokens and business payloads between trusted segments. A compromise of the broker process is therefore a mid-network entry point rather than a low-value foothold: it hands an attacker access to traffic and infrastructure that sits well inside the perimeter. For exposed instances, the calculus is emergency work, not a maintenance-window item.</p>
+<p>Packaged and vendor-distributed builds also tend to lag the upstream project, so administrators should verify what is actually running in their environment rather than assuming a platform vendor has already picked up the fix.</p>
+<h4>Exposure check and remediation</h4>
+<ol>
+<li><strong>Confirm the connector.</strong> Inspect <code>activemq.xml</code> for a <code>transportConnector</code> with a <code>ws://</code> URI. If one exists and is reachable from untrusted networks, treat the instance as exposed.</li>
+<li><strong>Upgrade.</strong> Move to ActiveMQ Classic 5.19.13 or 6.4.1, or the nearest vendor build containing the fix.</li>
+<li><strong>Disable or block unused connectors.</strong> Remove WebSocket connectors that serve no production purpose, and restrict broker and management ports at the network layer.</li>
+<li><strong>Verify the deployed build.</strong> Check the exact version in use across self-hosted, containerised and managed deployments — including any supplied by distribution vendors.</li>
+<li><strong>Review for indicators.</strong> Audit logs around the broker for unexpected process activity or connections originating from the WebSocket listener.</li>
+</ol>
+<p>The broader lesson for infrastructure teams is straightforward: optional connectors and protocol handlers deserve the same review rigor as the core service, and long-stable brokers still need a regular patching cadence. A connector nobody remembers enabling is exactly the kind of detail that decides whether a critical vulnerability is a theoretical risk or an active one.</p>
+<p><em>Source: The Hacker News, 28 December 2026.</em></p>
+<hr>
+<h3>啟用 WebSocket 的 ActiveMQ broker 存在未經驗證的遠端代碼執行漏洞</h3>
+<p>Apache ActiveMQ Classic 存在一個嚴重漏洞，攻擊者無需提供任何憑證即可在訊息 broker 上執行代碼——但僅限於已啟用 WebSocket 傳輸連接器且可從網絡訪問的安裝環境。修復版本在問題公開曝光前已經發布，營運商因而有明確的修補路徑；而未使用該連接器的用戶，亦可快速確認自己並不在受影響範圍之內。</p>
+<p>據 The Hacker News 報道，Apache 在週末發布公告披露該漏洞，並在公告發出前先行推出已修補的 <strong>5.19.13</strong> 及 <strong>6.4.1</strong> 版本。該問題與另外 11 項涉及 Apache Airflow provider 套件的公告同時發布——公告內容眾多，令 ActiveMQ 問題有可能被當成一項腳註而遭忽略。</p>
+<h4>一個設定細節決定是否受影響</h4>
+<p>這個漏洞與一般 broker CVE 的分別，在於其附帶的先決條件。利用漏洞需要一個既已啟用又能從網絡訪問的 WebSocket 傳輸連接器。根據披露資料，未啟用或無法訪問 WebSocket 連接器的安裝環境，看來並不在受影響的設定範圍內。</p>
+<p>這一個條件有兩方面的作用。它精確界定了哪些用戶面臨風險，同時亦提供了一項完全毋須改動代碼的即時緩解措施：停用或以防火牆隔離部署中實際上並未使用的 WebSocket 連接器。對許多機構而言，一個由開發或測試時期遺留下來、從未使用過的連接器，可能已在生產環境設定中存在多年而無人檢視。</p>
+<p>不過，真正長久的解決方案仍是修補。已修補版本在披露前發布，正是為了讓及時更新的營運商在公告生效的一刻即受保護；任何仍運行舊版本並依賴該連接器的用戶，在升級之前仍然暴露於風險之中。</p>
+<h4>為何 broker 據點並非無關痛癢</h4>
+<p>訊息 broker 位於企業架構的中間位置，在各可信區段之間傳遞憑證、連接字串、session token 及業務數據。因此，broker 程序一旦被入侵，便是一個深入網絡內部的入侵點，而非價值低微的據點：它讓攻擊者得以接觸遠在防線之內的流量和基礎設施。對已暴露的實例而言，補救屬緊急工作，而非可以留待維護時段處理的事項。</p>
+<p>打包版本及供應商發行的建置版本往往亦落後於上游項目，管理員應核實環境中實際運行的版本，而不應假設平台供應商已自行納入修復。</p>
+<h4>暴露情況檢查及補救措施</h4>
+<ol>
+<li><strong>確認連接器。</strong> 檢查 <code>activemq.xml</code> 內是否設有帶 <code>ws://</code> URI 的 <code>transportConnector</code>。如存在且可從不受信任的網絡訪問，應將該實例視為已暴露。</li>
+<li><strong>升級。</strong> 升級至 ActiveMQ Classic 5.19.13 或 6.4.1，或供應商提供的最接近且包含修復的版本。</li>
+<li><strong>停用或封鎖未使用的連接器。</strong> 移除對生產環境毫無作用的 WebSocket 連接器，並在網絡層限制 broker 及管理端口。</li>
+<li><strong>核實已部署的建置版本。</strong> 檢查自建、容器化及託管部署所使用的確切版本——包括分銷供應商提供的版本在內。</li>
+<li><strong>檢視入侵指標。</strong> 審核 broker 附近的日誌，留意有沒有異常的程序活動，或源自 WebSocket listener 的連接。</li>
+</ol>
+<p>對基礎設施團隊而言，更廣泛的教訓相當直接：可選連接器及協議處理程序應與核心服務同等嚴謹地審查，而長期運作穩定的 broker 亦需要有固定的修補節奏。一個沒有人記得曾啟用的連接器，正是那種會決定一個嚴重漏洞究竟是理論風險還是實際威脅的細節。</p>
+<p><em>資料來源：The Hacker News，2026年12月28日。</em></p>
+<p><a href="https://thehackernews.com/2026/12/critical-apache-activemq-flaw-allows.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
