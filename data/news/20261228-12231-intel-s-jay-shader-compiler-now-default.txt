@@ -1,0 +1,50 @@
+Date: 2026-12-28 03:25:00
+Author: HKLUG Team
+Title: Intel's Jay Shader Compiler Now Default for Xe2 and Xe3 Hardware in Mesa 26.3
+Content:
+<p>Intel's Jay shader compiler is now the default code path for the company's newer Xe2 and Xe3 graphics hardware with the Mesa 26.3 release, replacing the long-standing BRW compiler infrastructure, according to Phoronix.</p>
+<p>The change marks the maturation of a project Intel has been building throughout the year. Jay was developed as a successor to BRW, the compiler stack inherited from Intel's older graphics generations, which had become a bottleneck as the company pushed its discrete GPU ambitions forward after a difficult first generation of discrete GPUs. Jay sits in the same spot in the stack: it takes Mesa's NIR intermediate representation and lowers it to machine code that the hardware can execute, just via a newer, cleaner implementation.</p>
+<p>The reason this matters for end users is shader compilation. In gaming on Linux, titles running through DXVK and VKD3D-Proton translate DirectX shaders into Vulkan pipelines at runtime, and the speed and quality of that translation directly affects frame pacing and stutter. A compiler change ripples straight through to what players actually see.</p>
+<p><strong>What Phoronix measured</strong></p>
+<p>Phoronix tested the before-and-after with BRW and Jay on Mesa 26.3 across gaming, AI, and general graphics workloads. The publication reports performance gains for Intel hardware across its test suite — spanning gaming under DXVK and VKD3D-Proton, AI workloads, and general graphics tasks. Exact per-benchmark scores and frame-time figures are tabulated in the original review; readers wanting precise deltas — percentage improvements, frame times, or benchmark scores — should consult Phoronix's full review at the link below.</p>
+<p><strong>Rollout: who gets Jay when</strong></p>
+<p>Because the default activation lands in Mesa 26.3, delivery depends entirely on a distribution's release cadence:</p>
+<ul>
+<li><strong>Arch</strong> and other rolling-release distributions typically pick up new Mesa releases within days, so Jay should be active by default for Xe2/Xe3 users shortly after the upstream release.</li>
+<li><strong>Fedora</strong>, which ships a relatively fast-moving Mesa stack in its regular releases, generally follows close behind, though users on older Fedora releases will need to wait for the update to reach their branch.</li>
+<li><strong>Ubuntu</strong> and <strong>Debian</strong>, where enterprise and long-term-support users tend to pin to older Mesa versions for stability, will see Jay much later — most likely with the next Ubuntu LTS cycle or via backports, rather than on current LTS point releases.</li>
+</ul>
+<p>In short, rolling-release users get the compiler upgrade first, while LTS and enterprise environments should plan for a longer wait.</p>
+<p><strong>How to confirm Jay is active</strong></p>
+<p>Three checks are worth running:</p>
+<ol>
+<li>Confirm your Mesa version is 26.3 or newer — <code>vulkaninfo</code> or <code>glxinfo | grep "OpenGL version"</code> will show it.</li>
+<li>Confirm your GPU is Xe2 or Xe3 silicon — <code>lspci -nn | grep -i vga</code> will identify the device.</li>
+<li>Consult the Mesa 26.3 release notes and Phoronix's review for compiler-path details; Mesa's debug logging can also surface which shader compiler a given pipeline is using.</li>
+</ol>
+<p>Intel's move is a notable moment for the open-source graphics stack: after years of incremental work, a ground-up compiler rewrite is now doing the heavy lifting in production for the company's newest hardware.</p>
+<p>Source: <a href="https://www.phoronix.com/review/intel-jay-linux">Phoronix — Intel's Jay Compiler Providing Nice Performance Gains For Intel Gaming / AI / Graphics On Linux</a></p>
+<hr>
+<p>Intel 的 Jay 著色器編譯器在 Mesa 26.3 版本起，正式成為公司較新的 Xe2 及 Xe3 圖形硬件的預設代碼路徑，取代長期沿用的 BRW 編譯器基礎架構，據 Phoronix 報導。</p>
+<p>這項變更標誌著一個 Intel 全年持續推進的項目走向成熟。Jay 是作為 BRW 的後繼者開發的——BRW 這套編譯器堆疊源自 Intel 舊一代圖形架構，在公司經歷第一代獨立 GPU 的挫折、繼續推進獨顯野心之際，已逐漸成為瓶頸。Jay 在堆疊中所處的位置相同：它接收 Mesa 的 NIR 中間表示，將其降低（lower）為硬件可執行的機器代碼，只不過採用了更新、更清晰的實現。</p>
+<p>對終端用戶而言，關鍵在於著色器編譯。在 Linux 上遊玩遊戲時，透過 DXVK 和 VKD3D-Proton 運行的遊戲會在運行時把 DirectX 著色器轉譯為 Vulkan pipeline，而這項轉譯的速度與品質會直接影響幀節奏（frame pacing）和卡頓。編譯器的改動會一路傳導到玩家實際看到的畫面。</p>
+<p><strong>Phoronix 的測試結果</strong></p>
+<p>Phoronix 在 Mesa 26.3 上以 BRW 和 Jay 進行前後對比，涵蓋遊戲、AI 及一般圖形工作負載。測試顯示 Intel 硬件在整個測試套件中均有性能提升，包括 DXVK 與 VKD3D-Proton 下的遊戲表現、AI 工作負載以及一般圖形任務。各項基準測試的具體分數與幀時間則收錄於 Phoronix 的完整評測；讀者如需確切增幅——百分比改進、幀時間或基準分數——可查閱下方連結的原文。</p>
+<p><strong>推出節奏：誰先拿到 Jay</strong></p>
+<p>由於預設啟用落在 Mesa 26.3，實際到貨時間完全取決於各發行版的發佈節奏：</p>
+<ul>
+<li><strong>Arch</strong> 及其他滾動更新發行版通常在數天內便會收新 Mesa 版本，因此 Xe2/Xe3 用戶在上游發佈後不久即可預設啟用 Jay。</li>
+<li><strong>Fedora</strong> 的常規版本搭載相對進取的 Mesa 堆疊，一般緊隨其後；不過使用舊版 Fedora 的用戶需等候更新抵達所屬分支。</li>
+<li><strong>Ubuntu</strong> 與 <strong>Debian</strong> 的企業及長期支持用戶傾向為穩定性固定在較舊的 Mesa 版本，會遲很多才拿到 Jay——最可能是下一個 Ubuntu LTS 週期，或透過 backport（將更新移植回舊版本），而非現行 LTS 點版本。</li>
+</ul>
+<p>簡而言之，滾動更新用戶最先獲得編譯器升級，LTS 與企業環境則應預留更長的等待時間。</p>
+<p><strong>如何確認 Jay 已啟用</strong></p>
+<p>值得執行三項檢查：</p>
+<ol>
+<li>確認 Mesa 版本為 26.3 或以上——<code>vulkaninfo</code> 或 <code>glxinfo | grep "OpenGL version"</code> 會顯示版本。</li>
+<li>確認顯示卡屬 Xe2 或 Xe3 晶片——<code>lspci -nn | grep -i vga</code> 可識別設備。</li>
+<li>參閱 Mesa 26.3 發行說明及 Phoronix 評測了解編譯器路徑細節；Mesa 的除錯日誌（debug logging）亦可顯示特定 pipeline 正在使用哪個著色器編譯器。</li>
+</ol>
+<p>Intel 的這一步是開源圖形堆疊的重要時刻：經過多年的漸進式工作，一款從零重寫的編譯器如今在生產環境中承擔重任，驅動公司最新的硬件。</p>
+<p>Source: <a href="https://www.phoronix.com/review/intel-jay-linux">Phoronix — Intel's Jay Compiler Providing Nice Performance Gains For Intel Gaming / AI / Graphics On Linux</a></p>
+<p><a href="https://www.phoronix.com/review/intel-jay-linux" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
