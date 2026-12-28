@@ -1,0 +1,36 @@
+Date: 2026-12-28 07:23:00
+Author: HKLUG Team
+Title: Cacti Bug Lets Outsiders Mint Admin Accounts on Misconfigured Nginx Servers
+Content:
+<p>A critical flaw in the Cacti network monitoring tool can let an unauthenticated visitor create a permanent administrator account — but only on deployments where nginx forwards requests to PHP-FPM without first confirming that the requested file actually exists.</p>
+<p>The advisory was published on the Cacti project's GitHub page and covered by The Hacker News. Versions 1.2.0 through 1.2.31 are listed as affected, spanning essentially the entire 1.2.x line. The project rates the issue as critical; operators should check the advisory text itself for the fixed release rather than waiting on distribution package updates, which often lag behind.</p>
+<h4>The trigger is in your web server config</h4>
+<p>What makes this advisory unusual is where the deciding factor sits: not in Cacti's own code path alone, but in the nginx configuration sitting in front of it.</p>
+<p>In a typical self-hosted setup, nginx passes PHP requests to PHP-FPM via a <code>fastcgi_pass</code> directive inside a <code>location</code> block. If that block lacks a file-existence check — most commonly <code>try_files $uri =404;</code> — nginx will happily hand PHP-FPM any requested path, including ones that do not resolve to a real file on disk. On such setups, the Cacti flaw becomes reachable without authentication. Where the check is present, requests for non-existent files are rejected before they ever reach PHP, and the exposure largely closes.</p>
+<p>That conditional nature has a practical consequence for defenders: version-only scanners are unreliable in both directions. A host running a vulnerable Cacti version behind a strict nginx config will be flagged even though the flaw is not reachable; a host assumed "safe" because its config looks hardened may still be exploitable if the assumption is wrong. The configuration, not the version number, is the deciding variable.</p>
+<h4>What to check, in order</h4>
+<p><strong>1. Audit the nginx configuration.</strong> Search your <code>nginx.conf</code> and included server blocks for <code>location</code> blocks that use <code>fastcgi_pass</code> without a preceding file check. Adding <code>try_files $uri =404;</code> (or an equivalent existence test) to the relevant blocks is the fastest mitigation and requires no application change — but confirm the exact recommended fix against the advisory before rolling it out, as the guidance may differ by setup.</p>
+<p><strong>2. Upgrade Cacti.</strong> Apply the fixed release once it is identified in the advisory, and verify the running version from the application itself — not from <code>apt</code>, <code>rpm</code>, or other package records, which can lag behind manual deployments and containers.</p>
+<p><strong>3. Hunt for rogue administrator accounts — this step is easy to skip and matters most.</strong> Patching prevents new account creation; it does not evict an attacker who already created one. On any host that was exposed before the fix, review the Cacti user list for administrators you do not recognise, check for unfamiliar devices or data sources they may have added, and rotate credentials for legitimate admin accounts. An attacker-created account persists silently until someone looks for it.</p>
+<p><strong>4. Restrict exposure at the network layer.</strong> Limit the Cacti interface to management networks, a VPN, or a jump host. Monitoring tools rarely need to be reachable from the open internet, and this control holds regardless of application-level bugs.</p>
+<p>Operators running PHP-FPM directly may also review <code>security.limit_extensions</code> as an additional hardening measure on the FPM side.</p>
+<h4>Why this matters beyond Cacti</h4>
+<p>Cacti has accumulated a steady stream of serious CVEs over the years, and it is not the first self-hosted monitoring tool to fall to unauthenticated abuse. The broader lesson here is structural: in infrastructure software that you host yourself, the boundary between web-server configuration and application security is often the least documented part of the deployment — and, in this case, it is the difference between a critical, remotely exploitable flaw and a non-issue.</p>
+<p>For teams running Cacti, the audit is short: check the nginx config, patch the application, and — most importantly — look for accounts that should not be there.</p>
+<hr>
+<p>網絡監控工具 Cacti 存在一項嚴重漏洞，可讓未經身份驗證的訪客建立永久管理員帳戶——但僅限於 nginx 將請求轉送至 PHP-FPM 前、未先確認所請求檔案確實存在的部署環境。</p>
+<p>該安全公告已刊載於 Cacti 項目的 GitHub 頁面，並由 The Hacker News 報導。受影響版本為 1.2.0 至 1.2.31，涵蓋整個 1.2.x 系列。項目將此問題評為嚴重級別；營運者應直接查閱公告全文以確定已修正的版本，而非等待發行版套件更新，因後者往往有所延遲。</p>
+<h4>觸發條件在你的 web server 設定中</h4>
+<p>此公告非同尋常之處，在於決定性因素所在的位置：問題不僅存在於 Cacti 自身的程式碼路徑，更在於置於其前方的 nginx 設定。</p>
+<p>在典型的自建部署中，nginx 透過 <code>location</code> 區塊內的 <code>fastcgi_pass</code> 指令將 PHP 請求傳遞至 PHP-FPM。若該區塊缺少檔案存在性檢查——最常見的寫法為 <code>try_files $uri =404;</code>——nginx 會毫不猶豫地將任何請求路徑交予 PHP-FPM，包括磁碟上並無對應真實檔案的路徑。在此類部署中，Cacti 漏洞可無需身份驗證便觸及。若已設有該項檢查，指向不存在檔案的請求會在到達 PHP 之前遭拒，攻擊面亦大致封閉。</p>
+<p>此條件性質對防禦方帶來實際影響：僅依據版本的掃描工具在兩個方向上都不可靠。一台運行易受影響 Cacti 版本、但前方設有嚴格 nginx 設定的主機會被誤報，即使漏洞實際上無法觸及；另一台因設定看似穩固而被判定為「安全」的主機，若該假設有誤，仍可能遭到利用。決定性因素是設定，而非版本號。</p>
+<h4>應檢查的事項，按順序進行</h4>
+<p><strong>1. 審計 nginx 設定。</strong> 在 <code>nginx.conf</code> 及各個載入的 server 區塊中，找出使用 <code>fastcgi_pass</code> 而未先作檔案檢查的 <code>location</code> 區塊。在相關區塊加入 <code>try_files $uri =404;</code>（或同等功能的存在性測試）是最快的緩解方法，且無需修改應用程式——但在推行前，應先對照公告確認確切的建議修復方式，因指引可能因部署環境而異。</p>
+<p><strong>2. 升級 Cacti。</strong> 待公告指明已修正的版本後隨即套用，並從應用程式本身確認實際運行的版本——而非依賴 <code>apt</code>、<code>rpm</code> 或其他套件記錄，因這些記錄可能落後於手動部署及容器環境。</p>
+<p><strong>3. 搜尋可疑的管理員帳戶——此步驟最容易被略過，卻至關重要。</strong> 套用 patch 只能阻止新帳戶的建立，無法將已經建立帳戶的攻擊者逐出。在修復前曾暴露的任何主機上，應檢查 Cacti 用戶列表中你不認識的管理員、查看其可能新增的陌生設備或數據源，並輪換合法管理員帳戶的憑證。攻擊者建立的帳戶會靜默持續存在，直至有人主動查找才會曝光。</p>
+<p><strong>4. 在網絡層面限制暴露。</strong> 將 Cacti 介面限定於管理網絡、VPN 或跳板主機。監控工具很少需要從公開互聯網直接存取，而這項管控不論應用層面有無漏洞同樣有效。</p>
+<p>直接營運 PHP-FPM 的管理者，亦可在 FPM 方面檢視 <code>security.limit_extensions</code>，作為額外的加固措施。</p>
+<h4>為何此事的影響不限於 Cacti</h4>
+<p>多年來，Cacti 已累積了連串嚴重 CVE，而它亦非首個遭未經身份驗證濫用的自建監控工具。此處更廣泛的教訓具結構性意義：在自行託管的基礎設施軟件中，web server 設定與應用程式安全性之間的界線，往往是整個部署中最缺乏書面記錄的部分——而在本案中，這條界線正是嚴重遠端可利用漏洞與根本不成問題之間的分別。</p>
+<p>對運行 Cacti 的團隊而言，審計工作並不繁複：檢查 nginx 設定、patch 應用程式——以及最重要的——查找不應存在的帳戶。</p>
+<p><a href="https://thehackernews.com/2026/12/critical-cacti-flaw-lets-attackers.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
