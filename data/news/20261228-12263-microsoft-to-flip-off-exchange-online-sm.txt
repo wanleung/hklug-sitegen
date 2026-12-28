@@ -1,0 +1,44 @@
+Date: 2026-12-28 16:04:00
+Author: HKLUG Team
+Title: Microsoft to flip off Exchange Online SMTP basic auth by default in late January
+Content:
+<h3>Microsoft to flip off Exchange Online SMTP basic auth by default in late January</h3>
+<p>Microsoft has warned Exchange Online customers that it will begin turning off SMTP basic authentication by default starting in late January 2027, according to BleepingComputer. The change is the next step in the company's long-running campaign to retire legacy authentication methods that remain a favoured foothold for credential-stuffing and account-compromise attacks.</p>
+<p>Microsoft has not said whether the rollout will proceed tenant-by-tenant or land simultaneously across the service, so administrators should assume mail flow could break at any point from late January rather than planning around a single switch-over date. Because the change applies service-wide, IT teams in Hong Kong and the region still running hybrid mail setups should work to the same timeline.</p>
+<h4>Why it matters</h4>
+<p>SMTP basic auth in Exchange Online covers a broad class of everyday integrations: multifunction printers and scanners that relay mail directly, on-premises applications sending through an SMTP connector, monitoring and ticketing systems, fax gateways, and legacy relay appliances never updated to modern authentication. When the default flips, these endpoints will stop authenticating with a username and password and will fail to deliver mail — often silently, with messages bouncing or queueing until someone notices.</p>
+<p>Basic authentication has been a persistent security liability because it transmits credentials in a form that is trivially replayable and typically not protected by multi-factor authentication. Microsoft has been phasing out basic auth across its cloud services for years; this January change targets the SMTP-specific carve-out that was left enabled for compatibility.</p>
+<h4>Pre-January action checklist</h4>
+<p><strong>1. Audit what is still using basic auth.</strong>
+Check Exchange Online authentication logs and message tracking for successful SMTP submissions that are not using modern or certificate-based authentication. Pay particular attention to connectors pointing at on-premises relays, third-party scan-to-mail workflows, and any service account not yet migrated to OAuth. Establish a baseline now so regressions after the change are immediately visible.</p>
+<p><strong>2. Identify failure points before they fire.</strong>
+Map every relay and device that depends on username/password SMTP: MFPs and copiers, CRM and ERP integrations, legacy scanners, dev/staging environments, and third-party SaaS products configured with an SMTP smarthost. Test each path with basic auth disabled in a controlled manner where possible, and note which fail outright versus falling back to an alternative route.</p>
+<p><strong>3. Plan the migration path.</strong>
+For devices and applications capable of it, move to modern authentication — OAuth 2.0 with client credentials, or certificate-based authentication for relay scenarios. Microsoft-supported alternatives include Microsoft 365 SMTP Submission authenticated via OAuth, routing devices through an on-premises connector that authenticates centrally, or a dedicated scan-to-cloud gateway. Where hardware genuinely cannot be upgraded, replace or isolate it behind a relay that can.</p>
+<p><strong>4. Sequence the work, don't wait for the flip.</strong>
+Because no firm per-tenant date is confirmed, treat late January as the outer boundary. Prioritise business-critical mail paths first, then handle low-volume or dormant integrations, and document what was changed so post-change troubleshooting is faster.</p>
+<h4>The bigger picture</h4>
+<p>This change slots into the broader legacy-authentication cleanup enterprises have been running across Microsoft 365 for some time — the same programme that removes POP/IMAP basic auth, legacy auth in Exchange ActiveSync, and dormant service accounts using long-lived passwords. Teams that have already completed that inventory will find January a minor adjustment; those that have not will discover the hard way which quiet dependencies were propping up their mail flow.</p>
+<p>Administrators monitoring the rollout should watch for Microsoft's tenant-level notifications and any updates to the announced timeline, since phased rollouts have historically been adjusted in response to customer feedback.</p>
+<p>According to BleepingComputer, Microsoft's notice frames the change as a default-disable rather than an outright removal, which may leave a troubleshooting window — but that should be treated as contingency, not as the migration plan.</p>
+<hr>
+<h3>微軟將於一月底預設關閉 Exchange Online SMTP 基本驗證</h3>
+<p>據 BleepingComputer 報導，微軟已向 Exchange Online 客戶發出警告，將由 2027 年一月底起開始預設關閉 SMTP 基本驗證（basic authentication）。此項變更是該公司長期致力淘汰傳統驗證方式的下一步行動，因傳統驗證至今仍是憑證填充（credential-stuffing）及帳戶入侵攻擊的常用突破口。</p>
+<p>微軟尚未說明推行方式會否逐個租戶（tenant）進行，抑或在整個服務範圍同時生效，因此管理員應假設郵件流程可能自一月底起任何時間中斷，而非圍繞單一轉換日期作規劃。由於變更適用於整個服務，香港及區內仍然採用混合郵件配置的 IT 團隊亦應按同一時間表部署。</p>
+<h4>為何值得關注</h4>
+<p>Exchange Online 的 SMTP 基本驗證涵蓋大量日常整合應用：直接轉發郵件的多功能打印機及掃描器、透過 SMTP connector 發送郵件的本地應用程式、監控及工單系統、傳真閘道，以及從未升級至現代驗證的傳統中繼設備。一旦預設設定改變，這些端點將無法再以用戶名稱及密碼進行驗證，郵件亦會送遞失敗——而且往往悄無聲息，郵件或會被退回或積壓在佇列，直至有人察覺為止。</p>
+<p>基本驗證一直是持續存在的安全隱患，因為它以極易重放（replay）的形式傳送憑證，而且通常不受多重認證（MFA）保護。微軟多年來一直逐步淘汰其雲端服務中的基本驗證；今次一月的變更針對的是基於相容性而仍然啟用的 SMTP 專用豁免安排。</p>
+<h4>一月前行動清單</h4>
+<p><strong>1. 審計仍在使用基本驗證的系統。</strong>
+檢查 Exchange Online 的驗證記錄及郵件追蹤，找出未有使用現代驗證或憑證式驗證而成功提交的 SMTP 郵件。特別留意指向本地中繼器的 connector、第三方掃描至郵件（scan-to-mail）工作流程，以及任何尚未遷移至 OAuth 的服務帳戶。現在先建立基準記錄，以便變更後的任何倒退情況即時察覺。</p>
+<p><strong>2. 在故障發生前識別風險點。</strong>
+列出所有依賴用戶名稱／密碼 SMTP 的中繼器及設備：多功能打印機（MFP）及複印機、CRM 及 ERP 整合、傳統掃描器、開發／暫存環境（dev/staging），以及設定以 SMTP smarthost 的第三方 SaaS 產品。盡可能在受控環境下以停用基本驗證的方式測試每條路徑，並記錄哪些會完全失敗、哪些會回落至其他備用路徑。</p>
+<p><strong>3. 規劃遷移路線。</strong>
+對於有能力升級的設備及應用程式，應遷移至現代驗證——即採用用戶端憑證（client credentials）的 OAuth 2.0，或在中繼場景使用憑證式驗證。微軟支援的替代方案包括：透過 OAuth 驗證的 Microsoft 365 SMTP Submission、將設備經由集中驗證的本地 connector 路由，或專用的掃描至雲端閘道。如硬件確實無法升級，則應更換設備，或將其隔離至有能力升級的中繼器後方。</p>
+<p><strong>4. 安排工作優先次序，切勿等候轉換當日。</strong>
+由於每個租戶的確定日期尚未落實，應以一月底作為最後期限。優先處理業務關鍵的郵件路徑，隨後處理低流量或休眠的整合項目，並記錄所有更改內容，以便變更後的疑難排解更為快捷。</p>
+<h4>更宏觀的背景</h4>
+<p>此項變更是企業在 Microsoft 365 上推行多時的傳統驗證清理工作的延續——同一計劃亦包括淘汰 POP/IMAP 基本驗證、Exchange ActiveSync 的傳統驗證，以及使用長期密碼的休眠服務帳戶。已完成該項盤點的團隊會發覺一月的調整只是小事；未曾著手的團隊，則會在事後才發現哪些不為人注意的依賴正支撐著其郵件流程。</p>
+<p>監察推行進度的管理員應留意微軟發出的租戶層級通知，以及任何已公布時間表的更新，因為分階段推出以往曾因應客戶反饋而作出調整。</p>
+<p>據 BleepingComputer 報道，微軟的通知將今次變更定位為預設停用（default-disable）而非徹底移除，這或會留有疑難排解的緩衝時間——但該緩衝期只應視為應變措施，而非遷移計劃本身。</p>
+<p><a href="https://www.bleepingcomputer.com/news/microsoft/microsoft-will-disable-exchange-online-basic-auth-in-january/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
