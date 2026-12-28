@@ -1,0 +1,71 @@
+Date: 2026-12-28 17:40:00
+Author: HKLUG Team
+Title: Attacker Minted $1M LiteLLM Virtual Key in Six-Day AI Gateway Intrusion
+Content:
+<p>An unknown attacker who compromised an AI inference gateway created a legitimate-looking virtual key with a <strong>$1 million spending ceiling</strong>, according to details disclosed by Broadcom's Symantec division and reported by The Hacker News.</p>
+<p>The operation, observed between 10 and 16 October 2026, unfolded from a single IP address. The attacker first made off with the LiteLLM gateway's master key — the credential that governs the entire platform — then used it to mint a new virtual key carrying an outsized budget ceiling. Because that virtual key was provisioned through the platform's own normal functions, its traffic blended into ordinary usage patterns and would not have looked anomalous at the network layer.</p>
+<p>The activity was reported in connection with the wider React2Shell campaign, a string of intrusions targeting internet-facing systems and, increasingly, the AI infrastructure layered on top of them. No named attribution for the actor has been released.</p>
+<h5>Why a $1M key matters</h5>
+<p>LiteLLM and similar AI gateways serve as identity-bearing control planes rather than dumb proxies. A single deployment typically accumulates upstream provider API keys, per-caller credentials, spend controls and audit logs in one place — which makes the gateway a natural bridge from a modest intrusion to full cloud-account compromise. In this case, researchers said the attacker's aim was credential theft and a pivot into cloud accounts.</p>
+<p>The footprint was strikingly small: one IP, a six-day window. That modesty is the point. Attacker scale mattered less than the fact that a single unprotected master key handed over a seven-figure budget to spend as they pleased.</p>
+<p>The practical detection signal, then, is not deep packet inspection. It lives at the gateway console. The highest-signal alerts are provisioning events — a newly created virtual key with an unusual budget ceiling, followed by a surge in call volume that can be tied back to source IP, caller identity and time of day. Teams running LiteLLM gateways should be asking whether those two events together would trip an alert today.</p>
+<h5>A key-management checklist for gateway operators</h5>
+<p>For IT teams running LiteLLM or comparable gateways, the incident suggests a short audit list:</p>
+<ol>
+<li><strong>Locate the master key.</strong> Confirm where it is stored, who can read it, and whether it appears in any repository, CI variable, log file or shared secret manager with broad access.</li>
+<li><strong>Inventory virtual keys and budgets.</strong> Review every active virtual key for spend ceilings that exceed what any legitimate caller needs, and expire keys tied to departed staff or finished projects.</li>
+<li><strong>Alert on provisioning, not just traffic.</strong> Route new-key-creation events to your SIEM with the creating identity, source IP and budget as mandatory fields, and correlate them with volume spikes.</li>
+<li><strong>Segment gateway credentials from cloud credentials.</strong> The gateway's own secrets should not be sufficient to reach your cloud provider's control plane; use separate roles and short-lived tokens.</li>
+<li><strong>Log and retain.</strong> Ensure gateway audit logs capture key lifecycle events and are shipped off-box, so a compromised gateway cannot erase its own history.</li>
+<li><strong>Rotate after any suspicion.</strong> Master key rotation should be a rehearsed runbook, not an emergency improvisation.</li>
+</ol>
+<p>The broader lesson for anyone operating AI infrastructure is that gateways now hold the same class of secrets that once lived only in identity providers. Protecting them is a key-hygiene problem, and the defenders who catch this activity will be the ones watching the provisioning console rather than the network tap.</p>
+<p><em>Source: The Hacker News, reporting on research disclosed by Broadcom's cybersecurity division.</em>
+```</p>
+<h4>```yaml</h4>
+<p>title: "六日 AI 閘道入侵：攻擊者鑄造百萬美元預算虛擬金鑰"
+date: 2026-12-28T17:40:00
+author: HKLUG Team
+source_url: https://thehackernews.com/2026/12/react2shell-attacker-steals-litellm.html
+tags: [litellm, ai-gateway, key-management, react2shell, cloud-security, credential-theft]</p>
+<hr />
+<p>一名入侵 AI 推論閘道的不明攻擊者，鑄造了一枚看似正當的虛擬金鑰，並設定 <strong>100 萬美元的消費上限</strong>，據 Broadcom 旗下 Symantec 部門披露、由 The Hacker News 報導的細節。</p>
+<p>這次行動於 2026 年 10 月 10 至 16 日被觀察到，全程只動用單一 IP 位址。攻擊者先偷取 LiteLLM 閘道的主金鑰——即掌控整個平台的憑證——再用它鑄造一枚預算上限極高的新虛擬金鑰。由於該虛擬金鑰是透過平台原有正常功能開通的，其流量混入日常使用模式，在網絡層看來不會顯得異常。</p>
+<p>該活動被指與規模更大的 React2Shell 行動有關，這是一系列針對對外開放系統、以及日益堆疊其上的 AI 基礎設施的入侵。當中沒有公開具名的歸因。</p>
+<h5>為何 100 萬美元的金鑰值得重視</h5>
+<p>LiteLLM 及同類 AI 閘道的角色是承載身份的控制平面，而非非智能代理（dumb proxy）。單一部署通常會在同一處累積上游供應商 API 金鑰、每位呼叫者的憑證、消費管控與稽核日誌——這使閘道成為從一次不起眼的入侵通往完整雲端帳號失陷的天然橋樑。研究人員表示，本次攻擊者的目標正是竊取憑證，並轉向雲端帳號。</p>
+<p>足跡極小：一個 IP、六日窗口。這種規模上的「小」正是重點。攻擊者的行動規模，遠不如「單一未受保護的主金鑰就交出了七位數預算」這一事實重要。</p>
+<p>因此，實際的偵測訊號並非深度封包檢查，而是閘道本身的主控台。訊號最強的警示來自開通事件——一枚新建立、預算上限不合理的虛擬金鑰，隨後是可回溯至來源 IP、呼叫者身份與時段的呼叫量激增。運行 LiteLLM 閘道的團隊應自問：這兩件事同時發生，今天會不會觸發警示？</p>
+<h5>面向閘道營運者的金鑰管理核對清單</h5>
+<p>對於運行 LiteLLM 或同類閘道的 IT 團隊，本次事件提示了一份簡短的稽核清單：</p>
+<ol>
+<li><strong>找出主金鑰。</strong> 確認它存放於何處、誰能讀取，以及是否出現在任何 repository、CI 變數、日誌檔案，或權限過寬的共用 secret manager 中。</li>
+<li><strong>盤點虛擬金鑰與預算。</strong> 檢視每一枚現存虛擬金鑰，找出消費上限超出任何合法呼叫者所需者，並停用綁定離職員工或已結束專案的金鑰。</li>
+<li><strong>就開通事件設警，而非只看流量。</strong> 把新建金鑰事件連同建立者身份、來源 IP 及預算三個必填欄位送往 SIEM，再與呼叫量激增互相對應。</li>
+<li><strong>將閘道憑證與雲端憑證分隔。</strong> 閘道自身的秘密不應足以觸達雲端供應商的控制平面；應使用獨立角色及短期 token。</li>
+<li><strong>記錄並保存日誌。</strong> 確保閘道稽核日誌涵蓋金鑰生命週期事件，並離機（off-box）保存，使遭入侵的閘道無法抹去自身紀錄。</li>
+<li><strong>任何可疑跡象後即輪替。</strong> 主金鑰輪替應是演練過的作業手冊，而非臨時倉促應付。</li>
+</ol>
+<p>對任何營運 AI 基礎設施的人而言，更廣泛的教訓是：閘道如今持有的，是昔日只存在於 identity provider 的同級秘密。保護它們是一個金鑰衛生問題；能捕獲這類活動的防禦者，將是那些盯著開通主控台、而非盯著網絡流量的人。</p>
+<p><em>資料來源：The Hacker News，報道 Broadcom 網絡安全部門披露的研究。</em></p>
+<hr>
+<p>一名入侵 AI 推論閘道的不明攻擊者，鑄造了一枚看似正當的虛擬金鑰，並設定 <strong>100 萬美元的消費上限</strong>，據 Broadcom 旗下 Symantec 部門披露、由 The Hacker News 報導的細節。</p>
+<p>這次行動於 2026 年 10 月 10 至 16 日被觀察到，全程只動用單一 IP 位址。攻擊者先偷取 LiteLLM 閘道的主金鑰——即掌控整個平台的憑證——再用它鑄造一枚預算上限極高的新虛擬金鑰。由於該虛擬金鑰是透過平台原有正常功能開通的，其流量混入日常使用模式，在網絡層看來不會顯得異常。</p>
+<p>該活動被指與規模更大的 React2Shell 行動有關，這是一系列針對對外開放系統、以及日益堆疊其上的 AI 基礎設施的入侵。當中沒有公開具名的歸因。</p>
+<h5>為何 100 萬美元的金鑰值得重視</h5>
+<p>LiteLLM 及同類 AI 閘道的角色是承載身份的控制平面，而非非智能代理（dumb proxy）。單一部署通常會在同一處累積上游供應商 API 金鑰、每位呼叫者的憑證、消費管控與稽核日誌——這使閘道成為從一次不起眼的入侵通往完整雲端帳號失陷的天然橋樑。研究人員表示，本次攻擊者的目標正是竊取憑證，並轉向雲端帳號。</p>
+<p>足跡極小：一個 IP、六日窗口。這種規模上的「小」正是重點。攻擊者的行動規模，遠不如「單一未受保護的主金鑰就交出了七位數預算」這一事實重要。</p>
+<p>因此，實際的偵測訊號並非深度封包檢查，而是閘道本身的主控台。訊號最強的警示來自開通事件——一枚新建立、預算上限不合理的虛擬金鑰，隨後是可回溯至來源 IP、呼叫者身份與時段的呼叫量激增。運行 LiteLLM 閘道的團隊應自問：這兩件事同時發生，今天會不會觸發警示？</p>
+<h5>面向閘道營運者的金鑰管理核對清單</h5>
+<p>對於運行 LiteLLM 或同類閘道的 IT 團隊，本次事件提示了一份簡短的稽核清單：</p>
+<ol>
+<li><strong>找出主金鑰。</strong> 確認它存放於何處、誰能讀取，以及是否出現在任何 repository、CI 變數、日誌檔案，或權限過寬的共用 secret manager 中。</li>
+<li><strong>盤點虛擬金鑰與預算。</strong> 檢視每一枚現存虛擬金鑰，找出消費上限超出任何合法呼叫者所需者，並停用綁定離職員工或已結束專案的金鑰。</li>
+<li><strong>就開通事件設警，而非只看流量。</strong> 把新建金鑰事件連同建立者身份、來源 IP 及預算三個必填欄位送往 SIEM，再與呼叫量激增互相對應。</li>
+<li><strong>將閘道憑證與雲端憑證分隔。</strong> 閘道自身的秘密不應足以觸達雲端供應商的控制平面；應使用獨立角色及短期 token。</li>
+<li><strong>記錄並保存日誌。</strong> 確保閘道稽核日誌涵蓋金鑰生命週期事件，並離機（off-box）保存，使遭入侵的閘道無法抹去自身紀錄。</li>
+<li><strong>任何可疑跡象後即輪替。</strong> 主金鑰輪替應是演練過的作業手冊，而非臨時倉促應付。</li>
+</ol>
+<p>對任何營運 AI 基礎設施的人而言，更廣泛的教訓是：閘道如今持有的，是昔日只存在於 identity provider 的同級秘密。保護它們是一個金鑰衛生問題；能捕獲這類活動的防禦者，將是那些盯著開通主控台、而非盯著網絡流量的人。</p>
+<p><em>資料來源：The Hacker News，報道 Broadcom 網絡安全部門披露的研究。</em></p>
+<p><a href="https://thehackernews.com/2026/12/react2shell-attacker-steals-litellm.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
