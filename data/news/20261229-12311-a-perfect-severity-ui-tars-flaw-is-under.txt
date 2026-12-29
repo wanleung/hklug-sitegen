@@ -1,0 +1,36 @@
+Date: 2026-12-29 11:42:00
+Author: HKLUG Team
+Title: A Perfect-Severity UI-TARS Flaw Is Under Attack While npm Still Serves the Unpatched Code
+Content:
+<p>A maximum-severity flaw in ByteDance's UI-TARS open-source AI agent is being exploited in the wild, and three affected npm packages still have no fixed release, according to The Hacker News, which cited analysis from Pluto Security.</p>
+<p>The vulnerability, tracked as CVE-2026-81735 and scored at CVSS 10.0, is a missing authentication issue affecting a critical function. Successful exploitation allows arbitrary command execution running as the user that hosts the server process. In practice, that means an attacker who reaches an exposed instance inherits the privileges of whatever account launched it — on a developer workstation, frequently a shell with source access, SSH keys, and cloud credentials attached.</p>
+<p>The operational story here is not the score. It is the registry gap. Vulnerable code remains installable from npm while in-the-wild exploitation is already underway, which turns a patch advisory into an active supply-chain exposure for anyone building on UI-TARS or on packages that wrap it.</p>
+<p>One caveat on inventory: the available summary of the Pluto Security advisory does not enumerate the three affected packages by name, and readers should treat the advisory itself as the authoritative list rather than any downstream restatement. The same applies to the precise remediation status of each package — downstream write-ups reference "three unpatched packages" without breaking out which ones, and the per-package picture should be verified at source before anyone runs a sweep.</p>
+<h5>Why a clean audit may not mean you are safe</h5>
+<p>Because the flaw sits in a dependency, remediation is subtler than bumping a version number:</p>
+<ul>
+<li><strong>Declared range ≠ installed version.</strong> Semver ranges, cached build layers, transitive dependencies, and wrapper packages can all leave a stale copy in <code>node_modules</code> even after you edit <code>package.json</code>. Check the resolved version in your lockfile and on disk, not the range you declared.</li>
+<li><strong><code>npm audit</code> can report clean while the bad copy persists.</strong> If a wrapper package bundles or pins its own copy of the affected dependency, the scanner may never see it. Grep the installed tree directly.</li>
+<li><strong>Wrapper and integration packages do not always track upstream releases promptly.</strong> Even when upstream ships a fix, the packages your project actually depends on may lag by days or more — so the vulnerable version can survive an otherwise careful upgrade of your direct dependencies.</li>
+<li><strong>Command execution is as the server user, not "inside a sandbox."</strong> Any machine or account that ran an affected instance should be treated as potentially compromised: rotate credentials, review shell history and cron entries, and audit recent outbound connections.</li>
+<li><strong>If you don't strictly need UI-TARS, remove it.</strong> The safest dependency is the one that isn't installed.</li>
+</ul>
+<p>The broader lesson for anyone shipping AI-agent tooling is that agent frameworks inherit classic web-service risk — missing authentication on a control surface — and compound it with the reach of a component that is designed to act on its operator's behalf. As The Hacker News reported on 29 December, the combination of a 10.0 score, live exploitation, and an incomplete patch rollout is precisely the condition where a routine dependency review stops being routine.</p>
+<p>Teams should re-check their installed versions once patched releases appear on npm for all three packages, and treat any follow-up advisory as a trigger for a second sweep rather than a one-time fix.</p>
+<hr>
+<p>字節跳動（ByteDance）UI-TARS 開源 AI agent 的最高危險級漏洞正遭實際攻擊，而三個受影響的 npm packages 仍沒有發布修補版本，據 The Hacker News 報導，該報引用了 Pluto Security 的分析。</p>
+<p>該漏洞編號為 CVE-2026-81735，CVSS 評分 10.0，屬遺漏身份驗證（authentication）問題，影響一項關鍵功能。成功利用後可執行任意指令，權限等同託管伺服器進程的用戶。實際而言，攻擊者一旦接觸到暴露的實例，即繼承啟動該實例的帳戶權限——若在開發者工作站上，通常是擁有原始碼權限、SSH 金鑰及雲端憑證的 shell。</p>
+<p>此事的關鍵不在評分，而在 registry 的落差：漏洞代碼仍可從 npm 安裝，而實際攻擊已經展開，這使一則修補公告變成任何基於 UI-TARS 或封裝該元件的 packages 進行開發的人士正面臨的活躍供應鏈風險。</p>
+<p>關於受影響清單有一點須注意：目前可見的 Pluto Security 公告摘要並未逐一列出三個受影響 package 的名稱，讀者應以公告本身為權威清單，而非任何下游轉述。各 package 的確切修復狀態同樣如此——下游文章只提及「三個未修補 packages」而沒有逐一指明，各方在進行全面檢查前應先到源頭核實每個 package 的實際情況。</p>
+<h5>為何通過審計不代表你安全</h5>
+<p>由於漏洞位於 dependency 之中，修復工作比單純升級版本號更複雜：</p>
+<ul>
+<li><strong><code>package.json</code> 中聲明的範圍 ≠ 實際安裝的版本。</strong> Semver 範圍、快取的 build layers、transitive dependencies 以及 wrapper packages，都可能在你修改 <code>package.json</code> 後仍在 <code>node_modules</code> 留下舊版本。請檢查 lockfile 及磁碟上實際解析的版本，而非你聲明的範圍。</li>
+<li><strong><code>npm audit</code> 可能顯示正常，但有害版本依然存在。</strong> 若 wrapper packages 自行捆綁或固定（pin）了一份受影響 dependency，掃描器可能永遠看不到它。應直接 grep 已安裝的目錄樹。</li>
+<li><strong>Wrapper 及整合性 packages 未必會及時跟隨上游發布。</strong> 即使上游已推出修補，你的項目實際依賴的 packages 仍可能滯後數天甚至更久——因此漏洞版本可能在你仔細升級直接 dependencies 之後依然存活。</li>
+<li><strong>指令執行的權限是伺服器用戶，而非「在 sandbox 之內」。</strong> 任何曾運行受影響實例的機器或帳戶都應視為可能已被入侵：輪換憑證、檢查 shell history 及 cron entries，並審查近期的對外連接。</li>
+<li><strong>若你並非嚴格需要 UI-TARS，應將其移除。</strong> 最安全的 dependency 就是根本沒有安裝的那一個。</li>
+</ul>
+<p>對任何發佈 AI agent 工具的人士而言，更廣泛的教訓是：agent frameworks 承襲了經典 web service 風險——控制面上遺漏身份驗證——並因該元件本來就設計為代表操作者行事而進一步放大其影響範圍。正如 The Hacker News 於 12 月 29 日報道，10.0 評分、實際攻擊以及不完整的修補推廣三者結合，正是例行的 dependency 審查不再例行的時刻。</p>
+<p>當三個 packages 在 npm 上全部推出修補版本後，團隊應重新核對已安裝的版本，並把任何後續公告視為展開第二次全面檢查的觸發條件，而非一次性修補便了事。</p>
+<p><a href="https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
