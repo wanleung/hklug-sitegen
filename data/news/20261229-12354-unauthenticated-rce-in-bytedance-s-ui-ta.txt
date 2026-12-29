@@ -1,0 +1,42 @@
+Date: 2026-12-29 22:34:00
+Author: HKLUG Team
+Title: Unauthenticated RCE in ByteDance's UI-TARS AI agent exploited in the wild
+Content:
+<h3>Unauthenticated RCE in ByteDance's UI-TARS AI agent exploited in the wild</h3>
+<p>Attackers are making use of a critical flaw in ByteDance's open-source AI agent project UI-TARS, running commands on target systems without presenting any credentials. BleepingComputer recently reported that the defect, tracked as CVE-2026-81735, has been exploited in real-world attacks; it spans multiple released versions of the project, and patched builds have since been published upstream.</p>
+<h4>The core issue: an exposed command-execution endpoint</h4>
+<p>According to the report, the weakness sits in a command-execution endpoint that UI-TARS exposes to the network. The endpoint is responsible for receiving and carrying out agent instructions, but it does not adequately verify where requests come from, allowing remote attackers to submit commands directly and obtain command execution. Because no login or credential is involved at any point, anything that can reach the endpoint is part of the potential attack surface — a point that matters most for teams running their agent at an internal network perimeter or as an internet-facing service.</p>
+<p>CVE-2026-81735 has been confirmed as exploited in the wild, which means patching is not merely precautionary work: existing deployments should be treated as possibly compromised and handled without delay.</p>
+<h4>Affected versions and patch status</h4>
+<p>The report states that the flaw affects several released versions of UI-TARS and that corresponding fixed builds are available. A detailed version-by-version breakdown, including upgrade paths and patch status, is available in ByteDance's official security advisory, which readers should consult as the authoritative source. It is worth re-checking that advisory before upgrading, to confirm it matches the version you actually have deployed.</p>
+<h4>Mitigation recommendations</h4>
+<ol>
+<li><strong>Upgrade immediately</strong> to the patched version named in the official advisory rather than waiting for the next maintenance window.</li>
+<li><strong>Restrict external access to the command-execution endpoint</strong>: until the upgrade is complete, place it behind a reverse proxy that blocks outside connections and requires authentication as a stopgap.</li>
+<li><strong>Review WAF and access logs</strong>: look for unusual POST requests, particularly traffic hitting the agent's command path directly.</li>
+<li><strong>Run an integrity check on current deployments</strong>: confirm that running binaries, container images and configuration have not been tampered with, and check whether the agent has been used to execute unexpected instructions.</li>
+</ol>
+<h4>What this means for agentic AI deployments</h4>
+<p>The story matters beyond a single CVE. Agent tools such as UI-TARS are, at heart, instruction executors; once verification on a public endpoint is skipped, the flaw amounts to handing an attacker a shell. Any team adopting agentic AI tooling should audit its own deployment, watching for the usual high-risk patterns: binding an agent endpoint directly to an internet-facing interface, skipping authentication on the assumption that "the internal network is trusted", and failing to revisit reverse-proxy rules after an upgrade so they still cover the new version's routes.</p>
+<p>AI agents are reaching production quickly, but their security baseline tends to lag behind feature iteration. CVE-2026-81735 is already being exploited in the wild, and teams responsible for affected systems should treat triage and patching as a priority.</p>
+<p><em>Source: BleepingComputer; for version and patch details, refer to ByteDance's official security advisory.</em></p>
+<hr>
+<h3>CVE-2026-81735 在野外遭利用：ByteDance 開源 AI Agent UI-TARS 面臨未認證 RCE</h3>
+<p>攻擊者正在利用一項存在於 ByteDance 開源 AI Agent 專案 UI-TARS 的重大漏洞，在毋須提供任何憑證的情況下於目標系統執行指令。BleepingComputer 近日報導，編號 CVE-2026-81735 的缺陷已在實際攻擊中遭利用，影響專案多個已發布版本，上游其後已推出修補版本。</p>
+<h4>漏洞核心：指令執行端點未設防</h4>
+<p>根據報導，問題出在 UI-TARS 對外暴露的一個指令執行端點——該端點負責接收並執行 Agent 指令，卻未有充分核實請求來源，令遠端攻擊者可以直接提交指令、取得命令執行能力。由於整個過程毋須登入或憑證，任何能連線至該端點的來源都構成潛在攻擊面；對將 Agent 部署在網絡邊界或作為對外服務的團隊而言，這一點尤其關鍵。</p>
+<p>CVE-2026-81735 已被確認在野外遭利用，這意味著修補並非純粹的預防性工作：現有部署應視為可能已受入侵，須即時處理。</p>
+<h4>受影響版本與修補狀態</h4>
+<p>報導指出漏洞影響 UI-TARS 多個已發布版本，並已有對應的修補版本釋出。逐版版本對應的詳細列表、升級路徑與修補狀態，可查閱 ByteDance 官方安全公告，讀者應以該公告為權威依據；升級前亦宜再核對一次，確保與自身實際部署的版本一致。</p>
+<h4>緩解建議</h4>
+<ol>
+<li><strong>立即升級</strong>至官方公告列出的修補版本，不要等待下一個維護時段。</li>
+<li><strong>收緊指令執行端點的外部存取</strong>：在尚未完成升級前，將該端點置於反向代理之後，阻擋外部直接連線並要求認證，作為過渡措施。</li>
+<li><strong>檢查 WAF 與存取記錄</strong>：搜尋異常的 POST 請求，特別是直接命中 Agent 指令路徑的流量。</li>
+<li><strong>對現有部署進行完整性檢查</strong>：確認執行中的二進位檔、容器鏡像與設定未被竄改，並檢查 Agent 是否曾被用來執行非預期指令。</li>
+</ol>
+<h4>對 agentic AI 部署的啟示</h4>
+<p>這宗事件的意義不只在於單一 CVE。UI-TARS 之類的 Agent 工具本質上是指令執行器，一旦對外端點的驗證被略過，漏洞即等同於把 shell 交到攻擊者手上。任何採用 agentic AI 工具的團隊都應審視自身部署，留意常見高風險情況：將 Agent 端點直接綁定在對外網絡介面、以「內部網絡可信」為由略過驗證，以及升級後未重新審視反向代理規則是否仍然涵蓋新版本的路由。</p>
+<p>AI Agent 正快速進入生產環境，但其安全基線往往滯後於功能迭代。CVE-2026-81735 已在野外遭利用，負責受影響系統的團隊宜將排查與修補列為優先事項。</p>
+<p><em>資料來源：BleepingComputer；版本與修補細節請以 ByteDance 官方安全公告為準。</em></p>
+<p><a href="https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-rce-flaw-in-bytedance-ai-agent/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
