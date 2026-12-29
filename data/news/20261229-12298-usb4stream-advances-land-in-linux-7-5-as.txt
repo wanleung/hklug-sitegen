@@ -1,0 +1,32 @@
+Date: 2026-12-29 05:37:00
+Author: HKLUG Team
+Title: USB4STREAM Advances Land In Linux 7.5 As Maintainers Confront The Gadget Driver Mess
+Content:
+<p>Large language model bots are being pointed at one of the Linux kernel's oldest sore spots: the sprawling USB gadget driver code that maintainers have long referred to, with some exasperation, as the "gadget driver mess." That effort arrived this week as part of the USB and Thunderbolt pull request for Linux 7.5, submitted by Greg Kroah-Hartman alongside more routine fare such as USB4 STREAM improvements — and it is the automated-cleanup angle, not the version bumps, that deserves attention.</p>
+<p>Alongside that pull, and separately, comes an unusual staging-subsystem update for 7.5 — unusual precisely because its forward path is uncertain: several staging drivers and subsystems are in various states of review, and the kernel community has not fully settled what it intends to keep carrying.</p>
+<h4>A staging pull that stands out</h4>
+<p>Staging is conventionally where code lands on its way toward a proper home or its way out of the tree entirely, and the pull requests that move it tend to be perfunctory. This one is different, per Phoronix, because it is unusually candid about its own uncertainty — it says as much about the hesitation among reviewers as it does about the drivers involved.</p>
+<p>That candour matters. Staging has been the subject of periodic "should we still be doing this?" debates for years, and a pull request that openly flags unresolved questions rather than papering over them is a small but meaningful shift in how that debate is conducted in public.</p>
+<h4>USB4STREAM and the gadget driver backlog</h4>
+<p>USB4 STREAM support — the mechanism for carrying display and data streams over the USB4 fabric — sees incremental progress in the USB pull, alongside the usual Thunderbolt and xHCI housekeeping. For peripheral and dock vendors tracking kernel support timelines, the routine half of this pull request is the half they will actually ship against.</p>
+<p>The other half is the interesting one. The USB gadget subsystem is a long-standing maintenance burden: a layered stack of function drivers, configuration machinery and controller glue that accumulated over many years, with uneven quality across drivers that are frequently exercised only on specific, sometimes rare, hardware. A widely held concern among reviewers has been the difficulty of sweeping refactors here, for a concrete reason — gadget code sits directly on hardware bring-up paths, where a plausible-looking cleanup can silently break a real device that nobody happens to be testing.</p>
+<p>Against that backdrop, the appearance of LLM-assisted analysis in the pull request raises a sharper question than "are machines writing kernel patches now?" The question is whether machine-assisted review of this code yields patches that are genuinely reviewable and safe to merge, or whether it mainly produces a <em>map</em> of the debt — a structured inventory of what is tangled, where, and how badly. Either outcome is arguably useful to maintainers: a good map is the prerequisite for any cleanup plan, and a well-scoped patch that survives human review accelerates one. What would not be useful is a stream of plausible-looking refactors that reviewers cannot quickly validate against hardware behaviour, which is precisely the failure mode the community's caution has been designed to avoid.</p>
+<p>It remains to be seen how much of the LLM-generated work lands in 7.5 versus how much functions as reconnaissance for later cycles — a fair follow-up question for the next round of pull requests.</p>
+<h4>Why it matters</h4>
+<p>Stripped down, the staging uncertainty and the gadget-driver backlog are the same story told twice: maintenance debt the community has not decided whether to carry, test and maintain indefinitely. Linux 7.5's merge window simply makes both visible at once, and adds an experimental tool to the pile of possible answers.</p>
+<p>For practitioners working on embedded targets, custom peripherals, USB-C docks and Thunderbolt hardware, the practical stakes are direct — gadget-driver churn and USB4 STREAM changes end up in the kernels that power those devices. Tracking whether the LLM-assisted cleanup produces merged, hardware-verified patches or only a better inventory of the mess is a worthwhile thread to follow through the 7.5 cycle.</p>
+<hr>
+<p>大型語言模型機械人正被指向 Linux kernel 其中一個最古老的痛處：龐雜無章的 USB gadget 驅動程式代碼——維護者多年來一直帶著些許無奈地稱之為「gadget driver mess」（gadget 驅動程式亂局）。這項工作於本週隨 Linux 7.5 的 USB 及 Thunderbolt pull request 一併登場，由 Greg Kroah-Hartman 提交，當中亦包含 USB4 STREAM 改進等較為常規的內容——然而真正值得注意的，並非版本號的提升，而是其中自動化清理的角度。</p>
+<p>與此 pull request 並行的，另有一項不尋常的 staging 子系統更新隨 7.5 一起到來——之所以不尋常，正正是因為其前景未明：數個 staging 驅動程式及子系統正處於不同階段的審閱之中，而 kernel 社群尚未完全確定打算繼續保留哪些部分。</p>
+<h4>一個與別不同的 staging pull</h4>
+<p>Staging 通常是指代碼在前往正式歸宿、或完全離開 source tree 途中暫居的地方，負責搬運它的 pull request 往往流於例行公事。而按 Phoronix 報導，這一個截然不同，原因是它對自身的不確定性異常坦白——這既反映了相關驅動程式的情況，也反映了審閱者之間的猶豫不決。</p>
+<p>這種坦白並非小事。多年來，staging 一直周期性地引發「我們還應不應繼續這樣做？」的爭論，而一個公開標示未解決問題、而非將其掩蓋過去的 pull request，意味著這場公開辯論方式上一個雖小但意義明確的轉變。</p>
+<h4>USB4STREAM 與 gadget 驅動程式積壓</h4>
+<p>USB4 STREAM 支援——即在 USB4 fabric 上承載顯示及數據串流的機制——在本次 USB pull 中取得漸進式進展，同時伴隨慣常的 Thunderbolt 及 xHCI 常規維護。對於追蹤 kernel 支援時間表的周邊設備及 dock 廠商而言，這個 pull request 中例行的部分，才是他們最終會據以出貨的部分。</p>
+<p>另一半才是有趣所在。USB gadget 子系統長期以來都是維護上的重擔：由 function driver、配置機制及 controller 黏合代碼組成的多層堆疊，經多年累積而成，各驅動程式質素參差，且往往只會在特定、有時相當罕見的硬件上運行測試。審閱者之間一個普遍的憂慮，是此處難以進行大規模重構——背後原因十分具體：gadget 代碼直接處於硬件 bring-up 路徑之上，一次看似合理的清理，隨時會悄然弄壞一部恰好無人測試的真實設備。</p>
+<p>在此背景下，LLM 輔助分析出現在 pull request 之中，引發了一個比「現在是機器在寫 kernel patch 嗎？」更尖銳的問題。問題是：對這批代碼進行機器輔助審閱，究竟是否能產出真正可供審閱、可以安全合併的 patch，還是主要只生成了一份<em>債務地圖</em>——一份結構化清單，列出哪些地方糾纏不清、位於何處、以及情況有多糟。兩種結果對維護者來說都可謂有用：一份好地圖是任何清理計劃的先決條件，而一個範圍明確、能通過人工審閱的 patch 則能加快進度。真正沒有用的，是一連串看似合理、卻無法讓審閱者快速對照硬件行為加以驗證的重構——這正是社群採取審慎態度所要避免的失敗模式。</p>
+<p>LLM 生成的工作究竟有多少會落入 7.5，又有多少只是作為後續周期的偵察工作，仍有待觀察——這是下一輪 pull request 值得追問的問題。</p>
+<h4>為何重要</h4>
+<p>歸根究柢，staging 的不確定性與 gadget 驅動程式的積壓，其實是同一個故事講了兩遍：社群尚未決定是否要無限期承擔、測試及維護的技術債。Linux 7.5 的 merge window 只是讓兩者同時現形，並為可能的解決方案之中增添了一項實驗性工具。</p>
+<p>對於從事 embedded 目標、自訂周邊設備、USB-C dock 及 Thunderbolt 硬件的從業者而言，實際利害關係十分直接——gadget 驅動程式的變動與 USB4 STREAM 的改動，最終都會進入驅動這些設備的 kernel 之中。追蹤 LLM 輔助清理最終產出的是已合併、經硬件驗證的 patch，抑或只是一份更好的亂局清單，是貫穿整個 7.5 周期值得跟進的一條線索。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-USB" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
