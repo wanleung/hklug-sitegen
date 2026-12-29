@@ -1,0 +1,30 @@
+Date: 2026-12-29 17:13:00
+Author: HKLUG Team
+Title: NTFS3 Driver Fixes Target Dual-Boot Users in Linux 7.5 Merge
+Content:
+<p>If you dual-boot Windows and Linux, the next round of kernel updates may quietly make your Windows partition safer to write to. Phoronix reports that a merge request filed last week for the NTFS3 driver landed this week, bringing a batch of fixes and new improvements to Linux's in-tree NTFS read/write driver, which is maintained by Paragon Software. The work targets the Linux 7.5 merge cycle.</p>
+<h4>Why it matters in practice</h4>
+<p>NTFS3 powers a specific and common setup: a machine with Windows on one partition and Linux on another, where the Linux side needs to write files onto the Windows volume. The same driver handles an NTFS-formatted external drive plugged into a Linux box.</p>
+<p>In these scenarios, driver bugs don't announce themselves as kernel regressions — they show up as failed saves, scrambled file listings, or writes that silently never land. For anyone keeping important data on an NTFS volume and touching it from Linux, fixes to this driver are the difference between a partition usable day to day and one that should be treated as read-only.</p>
+<p>That practical-stakes question is why the merge matters to more than just merge-log watchers: NTFS3 is one of the few places where the kernel writes directly to Microsoft's filesystem format.</p>
+<h4>Background: a young driver still maturing</h4>
+<p>NTFS3 arrived in mainline with the Linux 5.15 merge cycle in 2021, making it a comparatively recent addition. It freed many users from relying solely on FUSE-based tooling for NTFS access, and it has kept receiving incremental fixes as real-world workloads turn up edge cases.</p>
+<p>The driver's relative youth cuts both ways. It benefits from active, fast-moving maintenance, but users shouldn't assume it matches the maturity of filesystems that have lived in the kernel for two decades.</p>
+<p>One thing Phoronix's report does not cover is a head-to-head comparison with <strong>ntfs-3g</strong>, the long-standing FUSE driver that remains the other main option for writing NTFS from Linux. How NTFS3's in-kernel approach stacks up against ntfs-3g for write-heavy workloads is not addressed in the source, so readers weighing the two should seek out separate benchmarking before drawing conclusions.</p>
+<h4>What to watch</h4>
+<p>The changes arrived via a merge request rather than an itemized write-up, so the full scope will become clearer as the cycle's pull requests are reviewed while the merge window stays open.</p>
+<p>For dual-boot users, the takeaway is simple: the kernel's NTFS write path is still being actively repaired, and the next stable kernel cycle is one to watch before treating NTFS3's current behavior as settled.</p>
+<hr>
+<p>如果你同時雙啟動 Windows 與 Linux，下一輪核心更新可能會悄悄令你在 Windows 分區上的寫入變得更安全。Phoronix 報導，上星期提交的 NTFS3 驅動 merge request 已於本星期合併，為 Linux 內建的 NTFS 讀寫驅動帶來一批修正及新改進；該驅動由 Paragon Software 維護。此項工作針對 Linux 7.5 merge cycle。</p>
+<h4>實際上有何重要</h4>
+<p>NTFS3 支援一種特定而常見的配置：一部機器以一個分區安裝 Windows、另一個分區安裝 Linux，而 Linux 一方需要將檔案寫入 Windows 磁碟區。同一驅動亦負責處理插入 Linux 電腦、採用 NTFS 格式的外置硬碟。</p>
+<p>在這些情境下，驅動程式的 bug 不會以核心回歸（regression）的形式出現——而是表現為儲存失敗、檔案清單錯亂，或寫入操作悄無聲息地根本沒有落盤。對於任何在 NTFS 磁碟區保存重要資料、並從 Linux 存取它的用戶而言，這驅動的修正與否，決定了一個分區究竟是日常可用，還是只能當作唯讀用途。</p>
+<p>正因為這個切身利害問題，此次合併的意義不止於吸引關注 merge log 的讀者：NTFS3 是核心少數直接寫入 Microsoft 檔案系統格式的地方。</p>
+<h4>背景：一個尚在成熟的年輕驅動</h4>
+<p>NTFS3 於 2021 年隨 Linux 5.15 merge cycle 進入主線，屬相對近期加入的元件。它令許多用戶無需再單靠基於 FUSE 的工具存取 NTFS，並且隨著實際工作負載陸續暴露邊緣情況，一直持續收到漸進式修正。</p>
+<p>該驅動相對年輕這一點有利有弊。它受惠於活躍而節奏快速的維護，但用戶不應假設它已達到那些在核心存在二十年的檔案系統同等的成熟度。</p>
+<p>Phoronix 的報導沒有涵蓋的一點，是與 <strong>ntfs-3g</strong> 的直接比較——後者是歷史悠久的 FUSE 驅動，至今仍是從 Linux 寫入 NTFS 的另一主要選項。NTFS3 的 in-kernel 方案在寫入密集的工作負載下與 ntfs-3g 相比如何，原文並未討論，因此在權衡兩者的讀者應另行查閱基準測試結果再作結論。</p>
+<h4>值得留意之處</h4>
+<p>相關改動是以 merge request 而非逐項說明的形式提交，因此在 merge window 開放期間，隨著該周期的 pull requests 獲審閱，完整影響範圍將會逐漸明朗。</p>
+<p>對雙啟動用戶而言，要點很簡單：核心的 NTFS 寫入路徑仍處於積極修復之中，在把 NTFS3 現時的表現視為定案之前，下一個 stable 核心周期值得密切留意。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-NTFS3" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
