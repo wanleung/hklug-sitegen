@@ -1,0 +1,42 @@
+Date: 2026-12-29 05:23:00
+Author: HKLUG Team
+Title: Ansible Galaxy Breach Planted Server-Side Code to Harvest GitHub OAuth Tokens
+Content:
+<p><strong>If you have ever signed in to Ansible Galaxy with your GitHub account, now is the time to audit that connection.</strong> The access tokens created during those sign-ins are the apparent target of a breach of Galaxy, the public registry where teams download shared Ansible automation code — and security researchers say the planted code was built to execute on Galaxy's own servers, not merely to poison a download.</p>
+<p>According to security company StepSecurity, attackers compromised Ansible Galaxy and uploaded malicious collections designed to run server-side. The final upload in the series queries Galaxy's database for users' GitHub OAuth tokens — the credentials issued when someone links a GitHub account to Galaxy for authentication. The Hacker News carried the disclosure in late December.</p>
+<p><strong>What readers should do first:</strong> open GitHub, go to <strong>Settings → Applications</strong>, and review the third-party applications with active OAuth grants. Revoke any Galaxy-linked authorisation you do not recognise or no longer need, then re-issue access if you still require Galaxy connectivity. The same screen is where compromised or stale tokens can be cut off quickly, before any abuse.</p>
+<p><strong>How the attack works — and why it is unusual</strong></p>
+<p>Most supply-chain attacks aim at the consumer: malicious code is embedded in a package or repository, and the victim executes it when they download and run it. This incident reverses that direction. The malicious collections were crafted to run on Galaxy's infrastructure, effectively turning the registry itself into a credential-harvesting platform. For developers and DevOps practitioners, the practical implication is uncomfortable: inspecting what you download is not a sufficient defence if the registry holding your account data is querying its own database for tokens.</p>
+<p>In short, the attack surface is the platform, not the package. Version-pinning, download inspection, and package scanning — the standard toolkit for supply-chain hygiene — do not address a threat that executes on the server the registry runs on.</p>
+<p>The breach also illustrates a broader point about open-source infrastructure. Registries are not only distribution endpoints — they are authentication surfaces. Any registry that stores third-party sign-in credentials becomes a bridge into unrelated platforms when compromised. In this case, a Galaxy account linked to GitHub yields access tokens that live entirely outside Ansible's ecosystem, potentially reaching repositories, automation pipelines, and CI/CD credentials. The impact of a single registry compromise can therefore persist long after the incident itself, with trust relationships continuing to hold.</p>
+<p><strong>What is confirmed, and what is not</strong></p>
+<p>The details currently available are limited, and the caveats matter:</p>
+<ul>
+<li><strong>Scope is unknown.</strong> StepSecurity has not disclosed how many accounts were affected, or whether tokens were actually exfiltrated rather than merely queried.</li>
+<li><strong>The collections have not been named.</strong> Readers cannot yet check specific collection names against an advisory, so auditing installed collections against any Ansible guidance is the prudent interim step.</li>
+<li><strong>Ansible and Red Hat have not responded publicly</strong> at the time of writing. No official advisory has been issued, and this article will be updated if maintainers comment or publish remediation steps.</li>
+</ul>
+<p><strong>Why it matters for the IT community</strong></p>
+<p>Galaxy is a routine part of many automation workflows, and "sign in with GitHub" is a default convenience that quietly creates cross-platform trust relationships. The incident is a reminder that those relationships are only as strong as the weakest registry storing them — and that high-privilege automation identities, which often hold broad token scopes, deserve the closest review during any credential audit.</p>
+<p>Organisations running Ansible automation should treat this as a prompt to review which GitHub accounts can reach their Galaxy-linked tokens, rotate anything unexplained, and watch for an official Red Hat response before drawing conclusions about the full blast radius.</p>
+<p><em>Source: The Hacker News</em></p>
+<hr>
+<p><strong>如果你曾經用 GitHub 帳戶登入過 Ansible Galaxy，現在就該審視這項連結。</strong> 那次登入所產生的 access token，正是 Galaxy 遭入侵事件的目標——而安全研究人員指出，植入的代碼是設計來在 Galaxy 自己的伺服器上執行，而不只是污染下載內容。</p>
+<p>據安全公司 StepSecurity 披露，攻擊者入侵了 Ansible Galaxy（團隊下載共享 Ansible 自動化代碼的公開 registry），上載了數批惡意 collection，設計上會在伺服器端執行。其中最後一批上載的代碼會查詢 Galaxy 數據庫中的用戶 GitHub OAuth token——也就是用戶將 GitHub 帳戶連結至 Galaxy 做驗證時所簽發的憑證。The Hacker News 在十二月下旬報道了這起披露。</p>
+<p><strong>讀者應先做的事：</strong>開啟 GitHub，進入 <strong>Settings → Applications</strong>，檢查有哪些第三方應用程式持有有效的 OAuth 授權。撤銷任何你認不出來、或不再需要的 Galaxy 相關授權；若仍需使用 Galaxy，再重新發行權限。同一個頁面也是快速切斷已被入侵或過期 token 的地方，避免遭到濫用。</p>
+<p><strong>攻擊運作方式——以及為何非比尋常</strong></p>
+<p>多數供應鏈攻擊的目標是消費者：惡意代碼被藏在 package 或 repository 中，受害者下載並執行時才會中招。這起事件卻反其道而行——惡意 collection 被設計成在 Galaxy 的基礎設施上執行，實際上把 registry 本身變成一個 credential 收集平台。對開發者與 DevOps 從業人員來說，這個實際含意令人不安：如果存放你帳戶資料的 registry 正在查詢自己的數據庫來取得 token，那麼檢視你下載了什麼，並不足以防禦。</p>
+<p>簡言之，攻擊面是平台，而不是套件。版本固定（version-pinning）、下載檢視、套件掃描——這些供應鏈防護的標準工具——無法因應在 registry 所在伺服器上執行的威脅。</p>
+<p>這起入侵也凸顯了開源基礎設施的一個更廣泛問題。registry 不只是發布端點，更是驗證介面（authentication surface）。任何存放第三方登入憑證的 registry，一旦被入侵，就會成為通往其他平台的橋樑。在這起事件中，連結了 GitHub 的 Galaxy 帳戶所產生的 access token，完全存在於 Ansible 生態系統之外，可能觸及 repository、自動化 pipeline 與 CI/CD 憑證。因此，單一 registry 入侵的影響可能在事件之後仍然存在，信任關係會繼續維持下去。</p>
+<p><strong>已確認的事項，以及尚未確認的事項</strong></p>
+<p>目前可得的細節有限，而這些限制條件很重要：</p>
+<ul>
+<li><strong>影響範圍未知。</strong> StepSecurity 尚未披露受影響的帳戶數量，也未確認 token 是真的被外洩，還是僅被查詢。</li>
+<li><strong>惡意 collection 尚未被點名。</strong> 讀者目前無法比對特定 collection 名稱與任何公告，因此在等待 Ansible 指引期間，審查已安裝的 collection 是審慎的過渡做法。</li>
+<li><strong>Ansible 與 Red Hat 尚未公開回應。</strong> 撰稿時尚無官方公告發布；若維護者發表評論或提供修復步驟，本文將會更新。</li>
+</ul>
+<p><strong>為何此事對 IT 社群重要</strong></p>
+<p>Galaxy 是許多自動化工作流程的日常環節，而「用 GitHub 登入」這項便利預設，悄悄建立了跨平台的信任關係。這起事件提醒我們：這些關係的強度，取決於存放它們的最弱 registry——而權限通常很高的自動化身份，往往持有範圍廣泛的 token 權限，在任何憑證審計中都應優先檢查。</p>
+<p>正在執行 Ansible 自動化的機構，應把此事當作契機，檢視哪些 GitHub 帳戶能接觸到 Galaxy 關聯的 token、輪替任何來路不明的憑證，並等待 Red Hat 的正式回應，再對完整的影響範圍下結論。</p>
+<p><em>資料來源：The Hacker News</em></p>
+<p><a href="https://thehackernews.com/2026/12/hackers-breached-ansible-galaxy-and.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
