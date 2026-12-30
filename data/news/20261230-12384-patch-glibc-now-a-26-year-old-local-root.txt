@@ -1,0 +1,34 @@
+Date: 2026-12-30 15:33:00
+Author: HKLUG Team
+Title: Patch glibc Now: A 26-Year-Old Local Root Flaw Affects Most Linux Distributions
+Content:
+<p>Linux administrators should check their distributions' security advisories and treat glibc as a priority task: a long-standing local privilege escalation flaw in the GNU C Library lets an unprivileged local user gain root on default installations of major distributions, according to BleepingComputer. The practical sequence is straightforward — check your vendor advisory, update the package, restart affected services or reboot, and review who holds local access on shared systems.</p>
+<p>What makes the report striking is the flaw's age. BleepingComputer describes it as roughly 26 years old, meaning the vulnerable code path has been present in glibc for most of the library's history and, by implication, in an enormous share of Linux installs ever shipped.</p>
+<p><strong>What is known</strong></p>
+<p>The flaw is a local privilege escalation, not a remotely exploitable bug. That distinction matters for triage: it is not something an attacker can scan for from the public internet. Instead, it converts an existing low-privilege foothold — a compromised service account, a malicious or typosquatted dependency pulled into a build, or any other way to run code as an ordinary user — into full root.</p>
+<p>The risk is compounded by glibc's position in the stack. As the C library underlying essentially every natively compiled process on a Linux system, a flaw there is present on stock installs rather than in optional components. The reported impact is therefore broad across distributions, though the exact conditions under which the bug can be triggered are, per the report, tied to how glibc and the dynamic loader are invoked in specific deployment patterns.</p>
+<p>For IT teams, think escalation path, not drive-by compromise: the flaw raises the severity of every other incident that yields unprivileged code execution on a Linux host, and it is especially relevant on multi-tenant build machines, shared development boxes, and internet-facing servers running services under service accounts.</p>
+<p><strong>What to do now</strong></p>
+<ol>
+<li><strong>Check the advisory.</strong> Consult your distribution's security tracker or errata page for the specific advisory covering this issue. Vendor bulletins are authoritative for affected and fixed package versions on your release. Running <code>ldd --version</code> will show the glibc version currently in use, which you can compare against the ranges listed in the bulletin. The CVE identifier, version ranges, and exploit preconditions should be confirmed against the upstream glibc advisory, NVD/MITRE records, and your vendor's bulletin — secondary coverage has so far emphasised impact over mechanics.</li>
+<li><strong>Update glibc.</strong> Apply the patched package through your normal package manager — for example <code>apt update &amp;&amp; apt upgrade libc6</code> on Debian and Ubuntu, or <code>dnf update glibc</code> on Fedora and RHEL-family systems. Prefer your distribution's own build over manually installing upstream binaries; mixing a hand-built glibc into a distro system is a classic way to break the package manager itself.</li>
+<li><strong>Restart services or reboot.</strong> A C library update only takes effect for newly started processes. On servers, schedule a reboot or a controlled restart of daemons during a maintenance window.</li>
+<li><strong>Review local access.</strong> On shared or multi-user systems, audit which accounts can log in or execute code locally, and tighten permissions on service accounts and build agents while the patch rolls out.</li>
+</ol>
+<p>For Hong Kong IT teams running Linux in production, the underlying message is a general one rather than a locally specific response: this is a patch-now item, because the flaw sits in the foundation layer of the operating system and turns any minor compromise into a root-level one.</p>
+<hr>
+<p>據 BleepingComputer 報道，Linux 管理員應檢查所屬發行版的安全公告，並把 glibc 列為優先處理事項：GNU C Library（glibc）中一項長期存在的本地權限提升漏洞，可讓未經授權的本地使用者在各大發行版的預設安裝上取得 root 權限。實際處理步驟相當直接——查閱供應商公告、更新軟件包、重啟受影響的服務或重新開機，並檢視共享系統上有誰擁有本地存取權限。</p>
+<p>這篇報告最令人震驚之處，在於漏洞的存在時間。BleepingComputer 指出該漏洞已存在約 26 年，意味著有漏洞的代碼路徑在 glibc 的大部分歷史中一直存在，由此亦可推斷，它存在於有史以來出貨的極大部分 Linux 安裝之中。</p>
+<p><strong>目前已知的情況</strong></p>
+<p>該漏洞屬於本地權限提升，而非可遠端利用的缺陷。這一區分對分類處理十分重要：攻擊者無法從公共互聯網掃描到此漏洞。相反，它可把既有的低權限立足點——例如已被入侵的服務帳戶、在 build 過程中被引入的惡意或仿冒域名依賴項，或任何以普通用戶身份執行代碼的途徑——轉化為完整的 root 權限。</p>
+<p>glibc 在系統堆疊中的位置令風險進一步加劇。作為 Linux 系統上幾乎所有原生編譯程序（process）所依賴的 C 函式庫，該處的缺陷存在於預設安裝中，而非可選組件。因此，報告所述影響橫跨各大發行版，不過據報告指出，漏洞觸發的具體條件取決於特定部署模式下 glibc 及動態加載器（dynamic loader）的調用方式。</p>
+<p>對 IT 團隊而言，想的應是權限提升路徑，而非路過式入侵（drive-by compromise）：該漏洞會提高 Linux 主機上每一宗涉及未授權代碼執行事件的嚴重程度，在多租戶 build 機器、共享開發機器，以及以服務帳戶運行服務的對外服務器上尤其相關。</p>
+<p><strong>現在應採取的措施</strong></p>
+<ol>
+<li><strong>查閱安全公告。</strong> 請查閱所屬發行版的安全追蹤系統或勘誤（errata）頁面，找出涵蓋此問題的具體公告。供應商公告是確認你的版本中受影響及已修復軟件包版本的權威依據。執行 <code>ldd --version</code> 可顯示目前使用的 glibc 版本，並可與公告中列出的版本範圍作比對。CVE 編號、版本範圍及利用漏洞的前提條件，應根據 glibc 上游公告、NVD/MITRE 紀錄及你的供應商公告加以確認——目前的二手報道着重影響面而較少涉及機制。</li>
+<li><strong>更新 glibc。</strong> 透過慣常的軟件包管理器套用已修補的軟件包——例如在 Debian 及 Ubuntu 上執行 <code>apt update &amp;&amp; apt upgrade libc6</code>，在 Fedora 及 RHEL 系列系統上執行 <code>dnf update glibc</code>。應優先使用發行版自行編譯的版本，而非手動安裝上游二進制檔；把自建的 glibc 混入發行版系統，是令軟件包管理器本身崩潰的典型做法。</li>
+<li><strong>重啟服務或重新開機。</strong> C 函式庫更新只會對新啟動的程序生效。在伺服器上，應安排在維護時段內重新開機或受控地重啟守護程式（daemon）。</li>
+<li><strong>檢視本地存取權限。</strong> 在共享或多用戶系統上，審核哪些帳戶可本地登入或執行代碼，並在補丁推廣期間收緊服務帳戶及 build agent 的權限。</li>
+</ol>
+<p>對在香港生產環境運行 Linux 的 IT 團隊而言，核心信息屬通用性質，而非針對本地的特定應對：這是一項需要立即打補丁的事項，因為漏洞位於操作系統的基礎層，會把任何輕微的入侵升級為 root 級別的入侵。</p>
+<p><a href="https://www.bleepingcomputer.com/news/linux/26-year-old-linux-glibc-flaw-gives-hackers-root-on-most-distros/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
