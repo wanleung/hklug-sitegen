@@ -1,0 +1,46 @@
+Date: 2026-12-30 16:03:00
+Author: HKLUG Team
+Title: Apache Software Foundation discloses breach of internal systems and backups, resets credentials
+Content:
+<p>```</p>
+<p>The Apache Software Foundation (ASF) has disclosed that attackers gained access to its internal systems and backups in an intrusion dating to early December, prompting a broad credential reset across the organisation, as reported by BleepingComputer earlier in December 2026.</p>
+<p>The foundation — which stewards some of the most widely deployed software on the open internet, from the Apache HTTP Server to Kafka, Tomcat and Spark — said it moved to invalidate credentials after discovering the compromise. Crucially, ASF stated that it has found no evidence that any released software artefacts were compromised.</p>
+<p>That disclaimer matters. ASF projects sit upstream of an enormous share of enterprise deployments, so any suggestion of tampered releases would ripple across development teams worldwide. For now, that scenario has not materialised — but the foundation's investigation is ongoing, and the disclosure notes little about scope or attribution.</p>
+<p><strong>Why backups change the picture</strong></p>
+<p>The detail that should give security teams pause is the access to backups. Routine credential rotation — password changes, revoking active sessions, resetting tokens — addresses secrets currently in use. It does not automatically reach secrets buried in older snapshots, archived configuration files, or CI/CD variables that were defined months or years ago and inherited forward by pipelines.</p>
+<p>An attacker with backup access can recover long-lived secrets that the rotation exercise never touched: service account passwords, signing material, deploy keys, and API tokens embedded in historical pipeline definitions. If those artefacts persist somewhere in an organisation's own estate — an old Jenkins configuration, a snapshot of a build server, a checked-in <code>.env</code> file in a dormant fork — resetting the credentials you remember using does not close the door.</p>
+<p>The same logic applies in reverse. Any team that consumes ASF-hosted infrastructure, mirrors, or project resources should treat ASF's own disclosure as a prompt to inventory which of its secrets could plausibly have been exposed upstream, and to check whether those secrets were stored anywhere a backup would capture them.</p>
+<p><strong>What teams should verify</strong></p>
+<p>A practical review for engineering and security leads would cover several areas:</p>
+<ul>
+<li><strong>CI/CD tokens and deploy keys</strong>, including those defined in pipeline variables rather than in code, and especially any that predate December.</li>
+<li><strong>Mirrored credentials and committer keys</strong> used to push to or pull from external repositories.</li>
+<li><strong>Long-lived secrets in backups and archives</strong> — old snapshots, exported configurations, and dormant repositories are the most likely place for an unrotated credential to survive.</li>
+<li><strong>Artifact provenance and mirror pinning.</strong> Organisations that consume Apache releases through internal mirrors or caching proxies should confirm they are verifying checksums or signatures against ASF's primary distribution channels, rather than trusting a cached copy on faith.</li>
+</ul>
+<p>None of this presumes that ASF's breach has propagated to any particular organisation. It is a response to the shape of the incident: one where the compromised surface included the very stores that hold historical secrets.</p>
+<p><strong>Still unresolved</strong></p>
+<p>ASF has said its investigation continues. The open questions that would materially escalate this story are whether the intrusion touched distribution or release infrastructure, and whether any artefacts were altered before the compromise was contained. Until those answers arrive, the "no evidence of a compromised release" statement remains the headline fact for downstream users — and the reason this is currently an audit-and-rotate exercise rather than an emergency patch cycle.</p>
+<p>The foundation's disclosure was reported by BleepingComputer earlier in December 2026; teams should confirm dates and scope against ASF's own advisory before acting.</p>
+<hr>
+<p>```</p>
+<p>Apache 軟件基金會（ASF）披露，攻擊者在十二月初的一次入侵中取得了其內部系統及備份的存取權限，觸發全機構範圍的憑證重設，有關事件早於 2026 年十二月經 BleepingComputer 報道。</p>
+<p>該基金會負責管理開放互聯網上部署最廣泛的部分軟件，包括 Apache HTTP Server、Kafka、Tomcat 及 Spark。基金會表示，發現系統遭入侵後即採取行動使相關憑證失效。關鍵在於，ASF 指出目前沒有證據顯示任何已發佈的軟件 artefact（建置產物）遭到破壞。</p>
+<p>該項免責聲明至關重要。ASF 項目處於大量企業部署的上游，任何關於發佈版本遭篡改的傳聞，都會波及全球開發團隊。截至目前，該情況尚未出現——但基金會的調查仍在進行，披露內容對事件範圍及歸因著墨甚少。</p>
+<p><strong>為何備份使形勢改觀</strong></p>
+<p>令安全團隊必須審慎看待的細節，是備份遭存取一事。例行的憑證更換——更改密碼、撤銷有效工作階段、重設 token——只能處理現正使用的機密，並不會自動涵蓋埋藏於較舊快照、已封存配置檔案，或數月乃至數年前定義、由 pipeline 一路繼承下去的 CI/CD 變數中的機密。</p>
+<p>擁有備份存取權的攻擊者，可以還原憑證更換行動從未觸及的長效機密：服務帳戶密碼、簽署材料、部署金鑰，以及嵌入歷史 pipeline 定義中的 API token。只要這些 artefact 仍存於某機構自身環境的某處——一份舊的 Jenkins 配置、一個建置伺服器的快照、一個休眠 fork 中已 commit 的 <code>.env</code> 檔案——重設你記得曾經使用的憑證並不能關上這道門。</p>
+<p>同一邏輯反向亦然。任何使用 ASF 託管的基礎設施、mirror 或項目資源的團隊，都應把 ASF 自身的披露視為提示，盤點自己的哪些機密有可能已在上游外洩，並檢查這些機密是否存放於任何備份會收錄的位置。</p>
+<p><strong>團隊應查核的事項</strong></p>
+<p>工程及安全負責人可從以下範疇進行實務檢視：</p>
+<ul>
+<li><strong>CI/CD token 及部署金鑰</strong>，包括定義於 pipeline 變數而非代碼中的項目，尤其任何早於十二月已存在的設定。</li>
+<li><strong>Mirror 憑證及 committer 金鑰</strong>，即用來 push 或 pull 外部 repository 的憑證。</li>
+<li><strong>備份及存檔中的長效機密</strong>——舊快照、匯出的配置，以及休眠 repository，最可能是未經更換的憑證得以存活之處。</li>
+<li><strong>Artefact 來源追蹤及 mirror 鎖定。</strong>透過內部 mirror 或快取代理使用 Apache 發佈版本的機構，應確認其核對的是 ASF 主要發佈渠道的 checksum 或簽名，而非憑信任使用一份已快取的副本。</li>
+</ul>
+<p>以上並非假定 ASF 的入侵事件已傳播至任何特定機構，而是針對事件形態作出的回應：受影響的範圍包含正是存放歷史機密的儲存庫。</p>
+<p><strong>仍未釐清的事項</strong></p>
+<p>ASF 表示調查仍在繼續。會令事件顯著升級的未解問題包括：入侵是否觸及分發或發佈基礎設施，以及是否有 artefact 在入侵受到控制前遭人改動。在這些答案出現之前，「沒有證據顯示發佈版本遭破壞」的聲明仍是下游用戶應關注的核心事實——也說明此事目前只是審計與憑證更換工作，而非緊急補丁週期。</p>
+<p>基金會的披露早於 2026 年十二月經 BleepingComputer 報道；各團隊在採取行動前，應先對照 ASF 自身的 advisory（安全通告），確認日期及範圍。</p>
+<p><a href="https://www.bleepingcomputer.com/news/security/apache-software-foundation-discloses-breach-resets-credentials/" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
