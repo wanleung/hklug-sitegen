@@ -1,0 +1,44 @@
+Date: 2026-12-30 12:22:00
+Author: HKLUG Team
+Title: Fake Chrome Update Lures Mac Users Into RPG Stealer That Targets AI Coding Tool Credentials
+Content:
+<p>A newly documented macOS information stealer is disguising itself as a Google Chrome updater, harvesting browser passwords, cryptocurrency wallet data — and, in a detail that stands out, credentials for AI coding tools such as Claude Code and Codex.</p>
+<p>The malware, named RPG Stealer, was disclosed by Jamf Threat Labs and covered by The Hacker News in December 2026. On its face, the technique is unremarkable: a fake software update prompt is classic social engineering, the kind of lure that has targeted Mac users for years. What makes RPG Stealer worth attention is not how it gets in, but what it goes looking for once it does.</p>
+<p>One macOS-specific note applies here generally rather than to this campaign in particular: Gatekeeper and the quarantine attribute exist to stop exactly this kind of unsigned or unknown download, so a user who runs the payload has typically had to bypass those protections deliberately.</p>
+<h4>The AI-tool credential angle</h4>
+<p>Stolen browser passwords are a well-understood commodity. Stolen AI coding-tool tokens are a newer and considerably more consequential one. A live credential for Claude Code, Codex, or a comparable agent can give an attacker standing access to an organisation's source code repositories, internal tooling, and potentially connected services. That is a materially different blast radius from a compromised webmail account, and it is an attack surface that most enterprise monitoring programmes still do not treat as a distinct secret class.</p>
+<p>RPG Stealer also targets browser session data, which raises a second problem for defenders. Hijacked session cookies bypass multi-factor authentication entirely: the attacker arrives already authenticated, and the resulting traffic originates from the victim's own legitimate session. In logs, that activity can be difficult to distinguish from the real user. Detection that focuses only on login events and MFA failures will miss it. The scale of that exposure suggests a sustained-access objective, though Jamf's disclosed details stop short of confirming it.</p>
+<h4>What Jamf did not disclose</h4>
+<p>Jamf's analysis, as reported, does not detail the full attack chain — in particular, how the fake updater actually reaches targets in the first place. That gap matters. Without knowing the delivery channel, it is not possible to say how widely RPG Stealer has been distributed, or against whom. The threat should be treated as a credible new entrant in the macOS stealer category rather than as evidence of a large-scale campaign. Jamf Threat Labs' full report is the place to watch for those specifics.</p>
+<h4>Mitigations for enterprise Mac teams</h4>
+<p>For organisations running Mac fleets, the practical responses are mostly about removing the user from the update decision:</p>
+<ol>
+<li><strong>Push Chrome and other browser updates through MDM</strong> so employees never encounter a third-party update prompt.</li>
+<li><strong>Restrict application install rights</strong> on managed devices, limiting what a deceived user can execute.</li>
+<li><strong>Apply web filtering and application-control policies</strong> once the delivery channel is known, to block the lure at the source.</li>
+<li><strong>Treat AI-tool tokens as privileged secrets</strong> — scoped, rotated, and logged like any other credential with production access.</li>
+<li><strong>Extend incident-response runbooks</strong> to include revocation of Claude Code, Codex, and similar tokens, not just password resets and session invalidation.</li>
+<li><strong>Monitor for session anomalies</strong> — concurrent sessions from unusual geographies, impossible-travel patterns, and cookie reuse — rather than relying on login telemetry alone.</li>
+</ol>
+<p>The broader lesson is that the credential inventory audited during an incident needs to keep pace with the tools developers actually use. A stealer that reaches for AI agent tokens is a signal that attackers are already treating that inventory as valuable.</p>
+<hr>
+<p>一款新近被記錄的 macOS 資訊竊取器偽裝成 Google Chrome 更新程式，蒐集瀏覽器密碼、加密貨幣錢包數據——以及一個格外值得注意的目標：Claude Code 及 Codex 等 AI 編程工具的憑證。</p>
+<p>這款名為 RPG Stealer 的惡意軟件由 Jamf Threat Labs 披露，並經 The Hacker News 於 2026 年 12 月報道。表面上看，其手法並無新意：假軟件更新提示屬經典 social engineering，此類誘餌多年來一直針對 Mac 用戶。RPG Stealer 之所以值得關注，不在於它如何入侵，而在於它得手後會搜尋什麼。</p>
+<p>有一點與 macOS 相關的說明在此屬一般性質，而非專指此次攻擊：Gatekeeper 及 quarantine 屬性的設立，正是為了攔截此類未簽名或來源不明的下載，因此執行惡意載荷的用戶，通常必須刻意繞過這些保護措施。</p>
+<h4>AI 工具憑證的切入點</h4>
+<p>被盜的瀏覽器密碼已是廣為人知的資產，被盜的 AI 編程工具 token 則是更新、後果嚴重得多的目標。一個有效的 Claude Code、Codex 或同類 agent 憑證，可讓攻擊者長期存取組織的源碼庫、內部工具，以及潛在的關聯服務。這與一個被攻陷的 webmail 帳戶所造成的影響範圍截然不同，而且大多數企業監控計劃至今仍未將此視為一個獨立的 secret 類別。</p>
+<p>RPG Stealer 同時針對瀏覽器 session 數據，這為防禦方帶來第二重問題。被劫持的 session cookie 可完全繞過 multi-factor authentication：攻擊者抵達時已通過認證，產生的流量亦源自受害者自身的合法 session。在日誌中，此類活動可能難以與真實用戶區分。只專注於登入事件及 MFA 失敗的偵測手段將會遺漏它。此類暴露的規模顯示攻擊者有持續存取的意圖，不過 Jamf 已披露的細節尚未加以證實。</p>
+<h4>Jamf 未披露的部分</h4>
+<p>據報道，Jamf 的分析並未詳述完整的攻擊鏈——尤其是假更新程式最初如何送達目標。這一缺口至關重要。在未知傳遞渠道的情況下，無法判斷 RPG Stealer 的分佈範圍有多廣，又針對了哪些目標。此威脅應被視為 macOS stealer 類別中一個可信的新入場者，而非大規模行動的證據。Jamf Threat Labs 的完整報告是查閱相關細節之處。</p>
+<h4>企業 Mac 團隊的應對措施</h4>
+<p>對於運行 Mac 機隊的組織，實際應對措施主要在於將更新決策與用戶隔離：</p>
+<ol>
+<li><strong>通過 MDM 推送 Chrome 及其他瀏覽器更新</strong>，使員工不會遇到第三方更新提示。</li>
+<li><strong>限制受管設備的應用程式安裝權限</strong>，縮小被迷惑用戶可執行的範圍。</li>
+<li><strong>在已知傳遞渠道後實施 web filtering 及應用程式控制策略</strong>，從源頭阻截誘餌。</li>
+<li><strong>將 AI 工具 token 視為特權 secret</strong>——與任何具 production 存取權限的憑證一樣，予以限定範圍、定期輪換及記錄日誌。</li>
+<li><strong>擴展 incident-response runbook</strong>，納入 Claude Code、Codex 及同類 token 的撤銷程序，而不僅是密碼重設及 session 失效。</li>
+<li><strong>監察 session 異常</strong>——來自異常地理位置的並發 session、不可能行程模式及 cookie 重用——而非僅依賴登入遙測數據。</li>
+</ol>
+<p>更廣泛的教訓是，事件期間審核的憑證清單必須與開發人員實際使用的工具保持同步。一款伸手索取 AI agent token 的 stealer，正是一個明確信號：攻擊者已將該清單視為有價值的目標。</p>
+<p><a href="https://thehackernews.com/2026/12/new-macos-rpg-stealer-poses-as-chrome.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
