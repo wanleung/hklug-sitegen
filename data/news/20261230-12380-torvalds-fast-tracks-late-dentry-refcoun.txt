@@ -1,0 +1,34 @@
+Date: 2026-12-30 14:02:00
+Author: HKLUG Team
+Title: Torvalds Fast-Tracks Late Dentry Refcount Rework Into Linux 7.5, Promising Up to 4.2x on Refcount Ops
+Content:
+<p>Linus Torvalds has pulled a set of late scalability patches into the Linux 7.5 merge window ahead of the normal schedule, saying plainly: "I really like these patches, so I'm merging it asap." The change reworks how the kernel manages reference counts on dentries — the in-memory objects that represent file and directory names in the VFS layer — and delivers measured gains of up to 4.2x on the refcount operations themselves.</p>
+<p>The patches landed on Tuesday, according to Phoronix, which has been tracking the 7.5 merge window. Arriving after the usual merge-window cadence, they were still accepted because they touch core kernel code with a clear performance payoff. For Torvalds, the out-of-schedule merge signals both confidence in the value of the work and confidence that the risk is contained — a notable endorsement for a change sitting in one of the kernel's hottest paths.</p>
+<h4>What a dentry refcount actually is</h4>
+<p>Every time the kernel resolves a path — <code>ls</code>, a build system opening a header, a container runtime stat-ing a cgroup file — it touches a dentry. Each dentry carries a reference counter so the kernel knows when an entry is still in use and can be safely reclaimed or evicted. Under concurrency, many cores bump the same counter, which lives on a shared cache line. The counter itself is a single integer, but the cost of keeping it coherent across sockets is not: cores effectively take turns writing to it, and everyone else waits.</p>
+<p>That is cache-line bouncing, and it is the real bottleneck in metadata-heavy, high-core-count, multi-socket machines — container fleets spawning processes, large parallel builds, web and database servers with cold directory trees hammering directory lookups. The harder the workload leans on path resolution, the more the shared counter dominates.</p>
+<p>The 7.5 patches reduce the contention on those counters so far fewer atomic operations collide across cores.</p>
+<h4>How big is 4.2x, really?</h4>
+<p>The headline number needs care: the 4.2x improvement applies to the refcount operations themselves, not whole-application throughput. It is a peak result on the specific microbenchmark, not a promise that any given workload runs 4.2x faster. A database serving mostly cached queries, or an application bound by network or disk I/O, will see a far smaller delta — the gain shows up where directory traversal and dentry churn are the limiting factor.</p>
+<p>That caveat is standard for this kind of kernel scalability work, and it is why the practical audience is narrow but real: operators running dense container hosts, CI runners doing heavy source checkouts, and file servers on big multi-socket boxes are the ones most likely to notice.</p>
+<h4>Why it matters</h4>
+<p>The change fits a pattern of VFS-layer scalability fixes landing across recent kernel cycles as core maintainers attack shared-state contention in the path lookup path. Torvalds' fast-tracking puts it in 7.5 rather than deferring it, which shortens the time to a released kernel and, in principle, the time until distributions can pick it up.</p>
+<p>The open question is whether the benchmark figures survive broader testing in -next across architectures — x86 results do not always translate to ARM servers or hybrid topologies. A follow-up check around the 7.5 release would confirm or contextualise the numbers.</p>
+<p><strong>What to watch:</strong> whether the refcount design lands as-is, whether secondary architectures show comparable wins, and whether the gains hold once the patches are exercised by wider regression and scalability suites rather than microbenchmarks alone.</p>
+<p><em>Related coverage: see our companion piece on the current VFS scalability work for the wider context on directory and path-lookup optimisations in this merge window.</em></p>
+<hr>
+<p>Linus Torvalds 已將一組延遲提交的擴展性補丁提前納入 Linux 7.5 merge window，直言：「我非常喜歡這些補丁，所以會盡快合併。」該改動重新設計了 kernel 如何管理 dentry 的引用計數——dentry 是 VFS 層中代表檔案及目錄名稱的記憶體物件——實測在引用計數操作本身最高可快達 4.2 倍。</p>
+<p>據 Phoronix 報道，這些補丁於星期二提交；該站一直追蹤 7.5 merge window 的進展。由於遲於慣常的 merge window 節奏才到達，它們仍獲接納，原因是涉及 kernel 核心程式碼，且有明確的效能回報。對 Torvalds 而言，這次非按時程的合併，既代表對該工作價值的信心，也代表對風險可控的信心——對於一項處於 kernel 最熱門路徑之一的改動而言，這是一次值得注意的背書。</p>
+<h4>dentry 引用計數究竟是什麼</h4>
+<p>每次 kernel 解析路徑時——無論是 <code>ls</code>、build system 開啟標頭檔案，還是 container runtime 對 cgroup 檔案執行 stat——都會接觸 dentry。每個 dentry 都帶有一個引用計數器，讓 kernel 知道某個 entry 何時仍在使用，並可安全回收或逐出。在並行環境下，多個 core 會同時遞增同一個計數器，而它位於一條共享 cache line 上。計數器本身只是一個整數，但令它在多個 socket 之間保持一致性的代價卻不低：各 core 實際上要輪流寫入，其他 core 只能等待。</p>
+<p>這就是 cache-line bouncing，也是 metadata 密集、高核心數、多 socket 機器的真正瓶頸——container fleet 不斷衍生程序、大規模平行 build、目錄樹長期未經快取而需頻繁查閱目錄的 web 及 database server，皆屬此類。負載越依賴路徑解析，共享計數器所佔的比重就越大。</p>
+<p>7.5 的補丁減少了這些計數器上的競爭，令跨 core 的 atomic 操作碰撞大幅減少。</p>
+<h4>4.2 倍到底有多誇張？</h4>
+<p>標題數字需要審慎解讀：4.2 倍的提升適用於引用計數操作本身，而非整個應用程式的吞吐量。這是特定 microbenchmark 的峰值結果，並不保證任何工作負載都能快 4.2 倍。以快取查詢為主的 database，或受網絡及磁碟 I/O 限制的應用程式，其差距會小得多——只有當目錄遍歷及 dentry 頻繁更替成為限制因素時，收益才會顯現。</p>
+<p>這類 caveat 對 kernel 擴展性工作而言屬標準說明，也正因如此，實際受眾雖窄卻確實存在：營運高密度 container 主機的 operator、進行大量 source checkout 的 CI runner，以及在大型多 socket 機器上運作的 file server，最有可能察覺到改動。</p>
+<h4>為何重要</h4>
+<p>此次改動符合近期 kernel 版本的一個模式：VFS 層的擴展性修復陸續落地，核心維護者針對路徑查閱路徑上的 shared-state 競爭逐一攻堅。Torvalds 將它火速納入 7.5 而非延後處理，縮短了 kernel 正式發布的時間，原則上也縮短了各大 distribution 採納該改動的時間。</p>
+<p>仍未有定論的是，benchmark 數字能否在 -next 中通過跨架構的更廣泛測試——x86 的結果不一定能套用到 ARM server 或 hybrid topology。在 7.5 發布前後再作一次覆核，將可確認或補充這些數字的脈絡。</p>
+<p><strong>值得留意：</strong> 引用計數設計是否原樣落地、次要架構是否展現可觀的同等收益，以及在補丁經過更廣泛的回歸及擴展性測試組合、而非僅限 microbenchmark 之後，收益能否維持。</p>
+<p><em>相關報道：參閱我們關於現時 VFS 擴展性工作的配套文章，以了解本次 merge window 中目錄及路徑查閱優化的更廣泛背景。</em></p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-Dentry-Refcounts" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
