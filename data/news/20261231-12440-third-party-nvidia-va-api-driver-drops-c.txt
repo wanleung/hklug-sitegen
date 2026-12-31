@@ -1,0 +1,34 @@
+Date: 2026-12-31 13:01:00
+Author: HKLUG Team
+Title: Third-Party NVIDIA VA-API Driver Drops CUDA for Direct Kernel Access and Zero-Copy Decoding
+Content:
+<p>Linux users relying on NVIDIA graphics for video work now have a clearer split between two competing VA-API paths, after a major update to the third-party NVIDIA VA-API driver introduced an "Ultra Direct Edition" that bypasses NVIDIA's CUDA-based video APIs entirely.</p>
+<p>According to Phoronix, the updated driver instead interfaces directly with NVIDIA's kernel modules, eliminating the CUDA toolkit as a dependency for hardware-accelerated decoding through the Video Acceleration API. The change arrives alongside NVIDIA's own separate effort: the company has been developing an open-source VA-API driver built on top of Vulkan Video, giving the ecosystem two structurally different approaches to the same long-standing problem.</p>
+<h4>Why VA-API matters on Linux</h4>
+<p>VA-API is the standard interface Linux applications such as Firefox, VLC and GStreamer use to request hardware-accelerated video decode and encode. Without a working VA-API driver, those applications fall back to software decoding, which burns CPU cycles, raises power draw and limits how many simultaneous streams a machine can handle.</p>
+<p>For years, NVIDIA's Linux story here was awkward. While the company's Windows stack offered mature hardware video support, Linux users were largely left depending on third-party efforts that wrapped NVIDIA's proprietary NVDEC interfaces — historically exposed through CUDA — behind the VA-API surface.</p>
+<p>The Ultra Direct Edition changes that equation in two practical ways.</p>
+<h4>Zero-copy, fewer dependencies</h4>
+<p>The headline feature is zero-copy decoding. In a conventional pipeline, decoded frames are copied between GPU and system memory as they move through the stack. A direct, zero-copy path keeps those frames where the GPU put them, cutting memory bandwidth use, reducing VRAM overhead and lowering the latency between a frame being decoded and being displayed. For desktop users watching high-bitrate content, that can translate into smoother playback and lower CPU load; for ffmpeg-based transcoding and streaming workflows, it means less unnecessary data movement per frame.</p>
+<p>The second benefit is architectural. Because the driver talks directly to NVIDIA's kernel modules rather than routing through NVIDIA's video acceleration APIs built on CUDA, users no longer need the CUDA toolkit installed just to get working hardware decode. That slims the dependency footprint considerably — a meaningful simplification for minimal containers, embedded images and headless media servers where pulling in a full CUDA stack for video decode was always disproportionate.</p>
+<p>There is a trade-off worth noting. Direct kernel-module interfacing makes the driver more tightly coupled to NVIDIA's driver internals, which may make it more sensitive to updates to the proprietary NVIDIA driver itself. As with any project of this kind, decoding maturity across every codec profile and GPU generation should be verified against the specific hardware in use rather than assumed.</p>
+<h4>Two paths, one decision</h4>
+<p>The result is a fork in more than the codebase sense. Linux users on NVIDIA hardware can now weigh NVIDIA's official, Vulkan Video-based VA-API driver — still in development — against an independent alternative that has shed its CUDA dependency in favour of direct hardware access. Both aim to make VA-API on NVIDIA a first-class citizen; they differ in who maintains them, what they depend on, and how closely they track NVIDIA's internal interfaces.</p>
+<p>For Hong Kong IT professionals and hobbyists running Linux on NVIDIA-based media workstations, edge boxes or compact GPU servers, the practical takeaway is that hardware-accelerated decode no longer forces a choice between heavyweight CUDA installs and sluggish software fallback. Whichever path proves more stable on a given driver version, the ecosystem around VA-API on NVIDIA is finally maturing in two directions at once.</p>
+<p>Details of the release, including the tagged version and project repository, are available via the Phoronix coverage linked below.</p>
+<hr>
+<p>使用 NVIDIA 顯卡進行視頻處理的 Linux 用戶，如今在兩條競爭的 VA-API 路線之間有了更清晰的分野。第三方 NVIDIA VA-API 驅動程式近日迎來重大更新，推出「Ultra Direct Edition」，完全繞過 NVIDIA 基於 CUDA 的視頻 API。</p>
+<p>據 Phoronix 報導，更新後的驅動程式改為直接與 NVIDIA 的核心模組（kernel module）介接，從而毋須依賴 CUDA toolkit，即可透過 Video Acceleration API（VA-API）實現硬件加速解碼。此項改動與 NVIDIA 自身的另一項計劃幾乎同期出現：該公司一直開發基於 Vulkan Video 的開源 VA-API 驅動程式，令整個生態圈面對同一個長久以來的難題，如今出現了兩種結構上截然不同的解決方案。</p>
+<h4>為何 VA-API 對 Linux 至關重要</h4>
+<p>VA-API 是 Firefox、VLC 及 GStreamer 等 Linux 應用程式用以申請硬件加速視頻解碼及編碼的標準介面。若缺乏可用的 VA-API 驅動程式，這些應用程式便會退回到軟件解碼，徒然浪費 CPU 運算資源、增加功耗，並限制一部電腦能同時處理的視頻流數量。</p>
+<p>多年來，NVIDIA 在 Linux 平台上的表現一直頗為尷尬。該公司的 Windows 軟件堆疊提供成熟的硬件視頻支援，但 Linux 用戶大多只能依賴第三方方案，將 NVIDIA 專有的 NVDEC 介面（歷來透過 CUDA 暴露）包裝在 VA-API 表面之下。</p>
+<p>「Ultra Direct Edition」從兩個實際層面改變了這種局面。</p>
+<h4>零複製，更少依賴</h4>
+<p>最矚目的功能是零複製（zero-copy）解碼。在傳統流水線中，已解碼的幀會在 GPU 與系統記憶體之間來回複製，才能穿過整個堆疊。直接的零複製路徑則讓這些幀留在 GPU 放置它們的位置，從而降低記憶體頻寬的使用、減少顯示記憶體（VRAM）的額外負擔，並縮短一幀由解碼到顯示之間的延遲。對於觀看高位元率內容的桌面用戶而言，這可轉化為更流暢的播放體驗及更低的 CPU 負載；至於基於 ffmpeg 的轉碼及串流工作流程，則代表每幀減少不必要的數據搬運。</p>
+<p>第二項好處在於架構層面。由於驅動程式直接與 NVIDIA 的核心模組對話，而毋須經由基於 CUDA 的 NVIDIA 視頻加速 API，用戶日後即使只為取得可用的硬件解碼功能，亦無需安裝 CUDA toolkit。這大幅縮減了依賴項的佔用——對於精簡容器、嵌入式映像以及無顯示器（headless）媒體伺服器而言，是一項頗有意義的簡化，因為以往為視頻解碼引入整套 CUDA 堆疊，成本向來不成比例。</p>
+<p>有一項取捨值得注意。直接與核心模組介接，令驅動程式與 NVIDIA 驅動程式的內部實作緊密耦合，這可能使其對 NVIDIA 專有驅動程式本身的更新更為敏感。與同類項目一樣，每一種 codec profile 及 GPU 世代的解碼成熟度，都應按實際使用的硬件加以驗證，而非想當然。</p>
+<h4>兩條路線，同一個抉擇</h4>
+<p>其結果不單是代碼庫意義上的分岔。使用 NVIDIA 硬件的 Linux 用戶，如今可在 NVIDIA 官方、基於 Vulkan Video 的 VA-API 驅動程式（仍在開發之中）與一個已擺脫 CUDA 依賴、改用直接硬件存取的獨立方案之間作出衡量。兩者都旨在令 VA-API 在 NVIDIA 平台上成為一等公民；它們的差異在於由誰維護、依賴甚麼，以及與 NVIDIA 內部介面的緊密程度。</p>
+<p>對於在香港以 NVIDIA 媒體工作站、邊緣運算裝置或緊湊型 GPU 伺服器運行 Linux 的 IT 專業人士及愛好者而言，實際的啟示是：硬件加速解碼再也不是重型 CUDA 安裝與遲緩軟件回退之間的兩難選擇。無論哪一條路線在特定驅動程式版本下證明更為穩定，NVIDIA 平台上的 VA-API 生態圈終於開始在兩個方向上同步成熟。</p>
+<p>有關此次發布的詳情，包括版本標籤及項目代碼庫，可透過下方連結的 Phoronix 報導查閱。</p>
+<p><a href="https://www.phoronix.com/news/NVIDIA-VA-API-Ultra-Direct" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
