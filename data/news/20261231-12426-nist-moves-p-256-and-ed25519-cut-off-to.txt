@@ -1,0 +1,60 @@
+Date: 2026-12-31 03:24:00
+Author: HKLUG Team
+Title: NIST Moves P-256 and Ed25519 Cut-off to End of 2027, Compressing the Migration Window to Roughly a Year
+Content:
+<p>The U.S. National Institute of Standards and Technology has moved up the sunset date for two of the most widely deployed public-key algorithms, giving organizations until <strong>31 December 2027</strong> to stop using them for new digital signatures and new key establishment. Reporting from The Hacker News, which broke the change, puts the new cutoff eight years ahead of the schedule the agency set on 27 October.</p>
+<p>The algorithms in question are ECDSA P-256 and Ed25519 — staples of TLS certificates, code signing, SSH, VPNs, token systems, and embedded secure elements. NIST has formally deprecated the pair, The Hacker News reports, and will disallow their use in new deployments after the cutoff. Deprecation does not rip existing systems out of service, but it is a clear signal that the agency no longer treats a gradual, open-ended transition as acceptable.</p>
+<p>The report sits alongside an appeal attributed to the NSA and CISA for immediate action on three cryptographic systems, framed in the source headline as following AI-related discoveries. The Hacker News account does not itemise which three systems the agencies flagged, so the scope of that recommendation remains unconfirmed pending further reporting. Practitioners should treat the NIST deprecation as the concrete, dated obligation and the NSA/CISA guidance as directional until the list is published.</p>
+<h5>Why the timeline matters more than the label</h5>
+<p>Deprecations are routine; what makes this one a story is the acceleration. A plan published on 27 October was overtaken within weeks, and the resulting runway from now is essentially one year. That compresses the part of any migration that rarely moves quickly: hardware and vendor lead times.</p>
+<p>HSMs, smart cards, TPMs, hardware security modules in appliances, and IoT secure elements ship on multi-year cycles and often cannot be firmware-updated to new curves at all. Vendor roadmaps for library support, PKI tooling, and managed signing services move on similar schedules. Sequencing decisions made in the next quarter will determine whether a 2027 cutover is a planned project or a forced emergency replacement.</p>
+<h5>A practical checklist</h5>
+<ol>
+<li>
+<p><strong>Inventory first.</strong> Enumerate where P-256 and Ed25519 appear: TLS and mTLS endpoints, certificate authorities, code and firmware signing, SSH host and user keys, VPN and wireless auth, database and application-level encryption, tokens and smart cards, and third-party or SaaS integrations you do not directly control.</p>
+</li>
+<li>
+<p><strong>Separate "existing" from "new."</strong> The hard rule applies to new signatures and new key establishment after 31 December 2027. Map every component that will issue or negotiate a new credential inside that window and prioritise it; legacy traffic can be planned on a longer track.</p>
+</li>
+<li>
+<p><strong>Build in crypto-agility.</strong> Wherever practical, move to algorithm identifiers and configuration-driven suites rather than hard-coded curves, so a future change does not require another forklift upgrade.</p>
+</li>
+<li>
+<p><strong>Trial hybrid and post-quantum modes now.</strong> Run pilots of hybrid key exchange and signature schemes in non-production environments while standards and library support are still settling — this is the cheap window.</p>
+</li>
+<li>
+<p><strong>Engage vendors early.</strong> Ask suppliers for written roadmap commitments covering algorithm support and, where hardware is involved, replacement or refresh dates. Confirm whether your sectoral compliance framework or contractual obligations reference NIST cryptographic minimums, since those obligations typically inherit the change without a separate rulemaking.</p>
+</li>
+</ol>
+<h5>The broader signal</h5>
+<p>For the wider security community, the pattern matters as much as the algorithms. A standards body willing to compress a timeline by eight years suggests that "we'll migrate eventually" is no longer a defensible position for any widely used primitive — and most IT professionals in Hong Kong run P-256 or Ed25519 by default without ever having chosen it. Organisations that treat 31 December 2027 as a fixed external constraint today preserve their options; those that treat it as a target for late planning will discover that hardware does not negotiate.</p>
+<p><em>Source: The Hacker News, reporting on the NIST deprecation and associated NSA/CISA guidance.</em></p>
+<hr>
+<p>美國國家標準與技術研究院（NIST）已將兩款部署最廣泛的公開金鑰演算法的淘汰日期提前，要求各機構須在 <strong>2027 年 12 月 31 日</strong> 前停止將其用於新的數位簽章及新的金鑰建立。率先報道此變動的 The Hacker News 指出，新期限比該院 10 月 27 日訂定的時間表提前了八年。</p>
+<p>涉及的演算法為 ECDSA P-256 及 Ed25519 —— 它們是 TLS 憑證、程式碼簽署、SSH、VPN、token 系統及嵌入式安全晶片的主力。據 The Hacker News 報道，NIST 已正式將兩者列為 deprecated（不再建議使用），並規定截止日期後不得用於新部署。列入 deprecated 不會即時令現有系統停止運作，但明確表明該院已不再接受漸進式、無限期的過渡安排。</p>
+<p>上述報道與一份據稱由 NSA 及 CISA 發出的呼籲並列，要求立即處理三套密碼系統，原始標題指此舉與 AI 相關的發現有關。The Hacker News 的報道未有列出當局點名的三套系統為何，因此該建議的具體範圍仍有待進一步報道確認。業界人士應將 NIST 的 deprecated 狀態視為具明確日期的實質義務，而 NSA/CISA 的指引在名單公布前則只應視為方向性參考。</p>
+<h5>時間表比標籤更重要</h5>
+<p>將演算法列為 deprecated 屬常見操作；今次成為新聞的關鍵在於「加速」。10 月 27 日發表的計劃數週內便被取代，由現時起計的實際緩衝期只剩一年。這壓縮了任何遷移中鮮能加快的部分：硬件及供應商的交貨周期。</p>
+<p>HSM、智能卡、TPM、設備內置的 hardware security modules，以及 IoT 安全元件，均以年為單位出貨，而且往往根本無法透過韌體更新轉用新曲線。程式庫支援、PKI 工具及託管簽署服務的供應商路線圖，亦依相近時間表推進。未來一季所作的先後次序決策，將決定 2027 年的切換是有計劃的項目，還是被迫進行的緊急更換。</p>
+<h5>實務清單</h5>
+<ol>
+<li>
+<p><strong>先做盤點。</strong> 列舉 P-256 及 Ed25519 出現的所有位置：TLS 及 mTLS 端點、憑證機構、程式碼及韌體簽署、SSH 主機及用戶金鑰、VPN 及無線網絡認證、數據庫及應用層加密、token 及智能卡，以及你並非直接控制的第三方或 SaaS 整合。</p>
+</li>
+<li>
+<p><strong>區分「現有」與「新」。</strong> 硬性規定適用於 2027 年 12 月 31 日後的新簽章及新金鑰建立。標示所有會在該期限內簽發或協商新憑證的元件並排定優先次序；舊有流量則可在較長時間表上規劃。</p>
+</li>
+<li>
+<p><strong>建立 crypto-agility（密碼敏捷性）。</strong> 在可行範圍內改用 algorithm identifiers 及由配置驅動的 suites，取代硬編碼曲線，使日後轉換毋須再進行另一次整體升級。</p>
+</li>
+<li>
+<p><strong>即時試行混合及後量子模式。</strong> 在標準及程式庫支援尚未完全落定之際，先於非生產環境試行 hybrid key exchange 及簽章方案 —— 這是成本最低的窗口。</p>
+</li>
+<li>
+<p><strong>及早接觸供應商。</strong> 要求供應商提供書面路線圖承諾，涵蓋演算法支持，涉及硬件者則須列明更換或翻新日期。確認你所屬行業的合規框架或合約義務是否引用 NIST 密碼學最低要求，因為這類義務通常會直接繼承今次變動，無須另行立法。</p>
+</li>
+</ol>
+<h5>更廣泛的信號</h5>
+<p>對整體安全社群而言，這個模式與演算法本身同樣重要。一個標準機構願意將時間表壓縮八年，意味著「我們遲早會遷移」對任何廣泛使用的 primitive 而言已不再是站得住腳的立場 —— 而香港大多數 IT 專業人士都在預設情況下運行 P-256 或 Ed25519，從來未曾主動選擇。今日將 2027 年 12 月 31 日視為固定外部限制的機構，仍保留選擇餘地；視之為遲一步才規劃的目標者，將發現硬件是不會跟你談判的。</p>
+<p><em>來源：The Hacker News，關於 NIST deprecated 決定及相關 NSA/CISA 指引的報道。</em></p>
+<p><a href="https://thehackernews.com/2026/12/nsa-cisa-urge-immediate-action-on-3.html" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
