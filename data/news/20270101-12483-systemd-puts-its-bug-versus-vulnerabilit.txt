@@ -1,0 +1,36 @@
+Date: 2027-01-01 13:22:00
+Author: HKLUG Team
+Title: systemd puts its bug-versus-vulnerability criteria in writing, handing CVE triagers a citable standard
+Content:
+<p>Deciding whether a defect in systemd is a security vulnerability or an ordinary bug no longer hinges solely on informal maintainer judgment: the project has committed documentation setting out its security model and the criteria it uses to classify incoming reports. The documentation, pushed to the <a href="https://github.com/systemd/systemd">systemd repository</a> in the opening days of the year, gives packagers, security teams, and vulnerability researchers their first written reference for what the upstream project will and will not treat as a security issue.</p>
+<p>According to <a href="https://www.phoronix.com/news/systemd-Security-Model">Phoronix, which covered the change</a>, the commit is attributed to systemd maintainer Lennart Poettering and lands as one of the project's first contributions of the year — a New Year documentation push rather than a code change.</p>
+<h4>What the document establishes</h4>
+<p>The core contribution is a defined boundary: a class of defects that systemd considers security vulnerabilities, and a much larger class it considers bugs. Reports falling into the first category follow the project's vulnerability handling process; those falling into the second are handled as ordinary issues, typically fixed in the normal development cycle without a CVE.</p>
+<p>For downstream triagers, the practical shift is from precedent to policy. Until now, deciding whether a systemd issue merited a CVE often depended on how maintainers characterised a particular report in a particular discussion thread. That reasoning was real but undocumented, and it left packagers and researchers to reconstruct the project's standards by reading between the lines of bug reports. The new document gives them something citable instead.</p>
+<h4>Why it matters for triage and patch prioritisation</h4>
+<p>Two consequences follow, and they pull in opposite directions.</p>
+<p>The first is noise reduction. Security teams triaging large volumes of reports will, in principle, have a faster and more consistent basis for rejecting CVE requests that fall outside systemd's stated model — fewer ambiguous exchanges, fewer duplicate identifiers, fewer debates reopened because no one can point to a written rule.</p>
+<p>The second is the corollary risk: issues that the document classifies as in-model for systemd but out-of-model for CVE assignment could be resolved upstream without ever producing a CVE identifier. Downstream distributors that key their patch prioritisation off CVE feeds would then have no marker telling them a fix carries security weight. Administrators who rely on CVE-driven update tooling should therefore treat "no CVE" as a weaker signal than it was, not as an absence of risk.</p>
+<h4>What packagers should do now</h4>
+<p>The actionable step is straightforward: read the committed document and reconcile it against local intake rules. Distributions and internal security teams that maintain their own criteria for requesting or accepting CVEs should check whether those rules still align with upstream's definitions, and where they diverge, decide deliberately whether to follow upstream or maintain a stricter local threshold. Teams that triage systemd reports as part of a broader Linux intake process should note where the new criteria differ from their existing heuristics, so the first ambiguous report after publication does not become an ad-hoc decision.</p>
+<h4>What it does not do</h4>
+<p>It is worth being precise about scope. This is a documentation commit: no code was changed, no subsystems were hardened, and no existing CVE records are being re-evaluated retroactively. Issues already assigned identifiers keep them. The document governs how future reports are classified, not how the project's past vulnerability history is rewritten.</p>
+<p>Nor does the document remove maintainer discretion entirely — it narrows the space in which discretion operates by making the baseline explicit. Edge cases will still be argued; they will simply be argued against a written standard rather than against memory.</p>
+<p>The full Phoronix report and the systemd repository commit are the primary references for the specifics of the document's contents; readers integrating the criteria into their own triage workflows should verify the current text directly in the repository, as upstream documentation of this kind is expected to evolve.</p>
+<hr>
+<p>判定 systemd 中的缺陷屬於安全漏洞還是一般錯誤，如今不再單憑維護者的非正式判斷：該項目已提交文件，闡明其安全模型以及用於分類收到報告的各項標準。這份文件於年初數日內推送至 <a href="https://github.com/systemd/systemd">systemd repository</a>，為打包者、安全團隊及漏洞研究人員提供了首份書面參考，明確上游項目會以及不會把什麼問題視為安全議題。</p>
+<p>據 <a href="https://www.phoronix.com/news/systemd-Security-Model">Phoronix 報導此項變更</a>，該 commit 由 systemd 維護者 Lennart Poettering 署名，是該項目今年首批貢獻之一——一份新年文件推送，而非代碼改動。</p>
+<h4>文件確立了什麼</h4>
+<p>核心貢獻在於劃定了一條明確界線：一類被 systemd 視為安全漏洞的缺陷，以及一類規模大得多的、被視為一般錯誤的缺陷。落入前者的報告須遵循項目的漏洞處理流程；落入後者則按普通問題處理，通常在正常開發週期內修復，無需 CVE。</p>
+<p>對下游分類人員而言，實際轉變是從「先例」走向「政策」。至今，判斷某個 systemd 問題是否值得申請 CVE，往往取決於維護者在特定討論串中如何描述某份報告。該推理過程雖然確實存在，卻從未成文，迫使打包者和研究人員只能透過字裡行間自行重構項目的標準。新文件為他們提供了可引用的依據。</p>
+<h4>對分類及補丁優先次序為何重要</h4>
+<p>由此產生兩項後果，方向恰好相反。</p>
+<p>其一是降低噪音。安全團隊在分類大量報告時，原則上將有更快、更一致的依據，去拒絕那些超出 systemd 既定模型的 CVE 申請——減少含混的往來、重複的識別碼，以及因無人能援引成文規則而反覆重啟的爭論。</p>
+<p>其二是伴隨的風險：文件歸類為「在 systemd 模型之內、但在 CVE 分配模型之外」的問題，可能在上游直接解決，卻從未產生 CVE 識別碼。若下游發行版以 CVE feed 為依據釐定補丁優先次序，屆時便沒有任何標記提示某項修復帶有安全重要性。因此，依賴 CVE 驅動更新工具的管理員應把「沒有 CVE」視為比以往更弱的信號，而非風險不存在的跡象。</p>
+<h4>打包者現階段應做什麼</h4>
+<p>可行的步驟相當直接：閱讀已提交的文件，並與本地接收規則互相核對。發行版及內部安全團隊若自行訂立申請或接納 CVE 的準則，應檢查這些規則是否仍與上游的定義一致；若出現分歧，須審慎決定是跟隨上游，還是維持更嚴格的本地門檻。將 systemd 報告分類工作納入更廣泛 Linux 接收流程的團隊，應記錄新標準與現有啟發式判斷的差異之處，以免文件發布後第一份含混報告淪為臨時拍板的決定。</p>
+<h4>文件沒有做到什麼</h4>
+<p>有必要準確說明其範圍。這是一份文件 commit：沒有改動任何代碼，沒有加固任何子系統，亦沒有追溯性重新評估現有 CVE 紀錄。已獲分配識別碼的問題將保留其識別碼。該文件規管的是未來報告如何分類，而非如何改寫項目過去的漏洞歷史。</p>
+<p>該文件亦未完全取消維護者的酌情權——只是透過明確基線，收窄了酌情權運作的空間。邊界個案仍會有爭議，只不過爭議的依據將是一份成文標準，而非記憶。</p>
+<p>Phoronix 的完整報道及 systemd repository 的 commit，是該文件具體內容的首要參考；讀者如擬將相關標準納入自己的分類工作流程，應直接在 repository 核實最新文本，因為此類上游文件預料會持續演變。</p>
+<p><a href="https://www.phoronix.com/news/systemd-Security-Model" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
