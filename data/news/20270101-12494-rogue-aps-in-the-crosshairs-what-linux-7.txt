@@ -1,0 +1,34 @@
+Date: 2027-01-01 15:23:00
+Author: HKLUG Team
+Title: Rogue APs in the Crosshairs: What Linux 7.5's Wireless Hardening Means for Deployments
+Content:
+<p>```</p>
+<h4>Rogue APs in the Crosshairs: What Linux 7.5's Wireless Hardening Means for Deployments</h4>
+<p>The Linux 7.5 merge window brings another round of hardening to the kernel's networking and WiFi code, continuing a months-long effort to defend clients against malicious access points — work that matters especially in dense wireless environments like Hong Kong's offices, warehouses, and public venues.</p>
+<p>Fixes protecting against rogue APs have landed across the Linux networking subsystem and various WiFi drivers in recent months, and that effort has carried on into the 7.5 cycle with further hardening. The specific changes span the wireless stack's core — cfg80211 and mac80211 — as well as individual drivers.</p>
+<h5>Why malicious APs matter</h5>
+<p>A malicious or compromised access point is a low-cost, high-leverage attack. An adversary who can spoof or intercept a legitimate SSID can push crafted frames at connecting clients, probe for parsing bugs, and position themselves as a man-in-the-middle on traffic that users assume is trusted. For enterprises running dense wireless — high client counts, shared guest networks, overlapping coverage from adjacent premises — the attack surface is large and largely invisible to end users.</p>
+<h5>The layered-trust argument</h5>
+<p>The reason this work lands in the kernel rather than in userspace tooling is a layered-trust one. Validation performed inside cfg80211, mac80211, and the drivers themselves is the only layer that can guarantee the data being inspected is genuine before any higher-level component reasons over it. If frames are already compromised by the time wpa_supplicant or a network manager sees them, userspace hardening cannot fully compensate — it is reasoning over poisoned input. Kernel-level checks close that gap at the point of entry.</p>
+<p>Equally, kernel patches are a backstop rather than a first line of defence. Access-point-side controls — strong authentication, firmware currency, proper segmentation of guest and corporate traffic — remain the primary protection. The kernel work matters most when those controls fail or are absent, as they are in cafés, hotels, and other public venues where staff and visitors routinely connect.</p>
+<h5>The AI angle: an accelerant, not a solution</h5>
+<p>A notable subplot is the role of AI and large language models in this effort. Recent networking and WiFi driver fixes have been described as "fueled on" by AI/LLMs. Read carefully, that is a workflow story rather than a product one: AI tooling has acted as an accelerant for fuzzing campaigns and patch volume across the subsystem, helping maintainers surface and fix defects faster than manual review alone. It does not change the security model — the fixes are still reviewed and merged by human maintainers, and the value lies in coverage and iteration speed, not in any claim that AI has made the wireless stack categorically safer.</p>
+<h5>The real risk: downstream propagation</h5>
+<p>For operators, the more pressing question is timing. Upstream kernel fixes only help once they reach the kernels actually running on production hardware. Linux 7.5's changes are still at merge-window stage; they must complete the cycle before appearing in a released kernel, then propagate to distribution kernels such as Ubuntu and RHEL, and finally be backported onto the older LTS versions many enterprises pin for stability. Vendor-specific and out-of-tree WiFi drivers complicate this further, sometimes lagging upstream by a year or more.</p>
+<p>IT teams should treat the upstream work as confirmation that the threat class is being taken seriously — not as an immediate patch to deploy. The practical posture is unchanged: keep access-point firmware and authentication controls current, segment wireless networks, monitor for rogue APs, and track when the relevant fixes reach your distribution's kernel so they can be folded into the normal patch cycle.</p>
+<hr>
+<p>```</p>
+<h4>狙準流氓 AP：Linux 7.5 無線網絡強化對部署的影響</h4>
+<p>Linux 7.5 的 merge window 為 kernel 的網絡及 WiFi 代碼帶來新一輪強化，延續長達數月的防禦工作，保護用戶端裝置免受惡意 access point 影響——這項工作對於香港辦公室、倉庫及公共場所等密集無線環境尤為重要。</p>
+<p>近數月來，針對流氓 AP 的修復已陸續納入 Linux 網絡子系統及多款 WiFi driver，並延續至 7.5 週期進一步強化。具體改動涵蓋無線協議棧的核心——cfg80211 及 mac80211——以及各個獨立 driver。</p>
+<h5>惪意 AP 為何重要</h5>
+<p>惡意或已被入侵的 access point 是一項低成本、高槓桿的攻擊手段。攻擊者若能偽造或截取合法 SSID，便可向正在連線的用戶端裝置推送經精心構造的 frame、探測 parsing 缺陷，並在用戶認為可信的流量中佔據 man-in-the-middle 位置。對於運作密集無線網絡的企業——用戶端數量龐大、訪客網絡共用、相鄰場地的覆蓋範圍重疊——其 attack surface 既廣泛，又在很大程度上對最終用戶隱而不見。</p>
+<h5>分層信任的理據</h5>
+<p>這項工作之所以落在 kernel 而非用戶空間工具，是基於分層信任的考量。在 cfg80211、mac80211 及 driver 內部執行的驗證，是唯一能保證被檢視數據在任何高層組件據此判斷之前確屬真實的層次。倘若 frame 到達 wpa_supplicant 或 network manager 時已被污染，用戶空間的強化措施便無法完全彌補——因為它是在對被污染的輸入作判斷。Kernel 層面的檢查正好在入口處堵塞這個漏洞。</p>
+<p>與此同時，kernel patch 只是後備保障，而非第一道防線。Access point 端的管控——強身份驗證、韌體保持最新、訪客與公司流量妥善分隔——始終是主要防護。Kernel 工作的重要性，恰恰在於這些管控失效或根本不存在的時候，例如咖啡店、酒店及其他公眾場所，員工與訪客經常在此連接網絡。</p>
+<h5>AI 的角色：催化劑，而非解決方案</h5>
+<p>值得注意的支線，是 AI 及大型語言模型在這項工作中的角色。近期的網絡及 WiFi driver 修復被形容為由 AI／LLM「助推」。仔細閱讀便會發現，這講的是工作流程，而非產品：AI 工具已成為 fuzzing 行動及整個子系統 patch 數量的催化劑，協助維護者比單靠人工審查更快發現及修復缺陷。這並未改變安全模型——修復仍由人類維護者審核及合併，其價值在於覆蓋範圍與迭代速度，而非任何關於 AI 已令無線協議棧從根本上更安全的說法。</p>
+<h5>實際風險：下游傳播</h5>
+<p>對維運人員而言，更迫切的問題是時機。上游 kernel 修復只有在抵達生產硬件實際運行的 kernel 後才會發揮作用。Linux 7.5 的改動目前仍處於 merge window 階段；必須先完成整個週期才會出現在正式發布的 kernel，其後再傳播至 Ubuntu、RHEL 等 distribution kernel，最終移植（backport）至許多企業為求穩定而長期固定的舊版 LTS。廠商專屬及 out-of-tree 的 WiFi driver 更令情況複雜，其落後上游有時達一年或以上。</p>
+<p>IT 團隊應將上游工作視為該威脅類別已獲正視的確認——而非立即部署的補丁。實際操作方針維持不變：保持 access point 韌體及身份驗證管控更新、分隔無線網絡、監控流氓 AP，並追蹤相關修復何時納入所用 distribution 的 kernel，以便納入正常的 patch 週期。</p>
+<p><a href="https://www.phoronix.com/news/Linux-7.5-More-Networking" target="_blank" rel="noopener">新聞來源 / Original News Source</a></p>
